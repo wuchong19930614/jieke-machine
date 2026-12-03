@@ -2783,7 +2783,10 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
   scroll-margin-block-start: 20px;
   text-decoration: none;
 }
-.lp-catalog-categories a[aria-current='true'] {
+/* Match the URL fragment before JavaScript can read it. */
+.lp-catalog-categories a[aria-current='true'],
+.lp-catalog-categories[data-pending-hash] #standalone-machine:target,
+.lp-catalog-categories[data-pending-hash]:not(:has(#standalone-machine:target)) #production-lines {
   border-block-end: 3px solid #008673;
   padding-block-end: 9px;
 }
@@ -2791,7 +2794,11 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
   outline: 2px solid #136154;
   outline-offset: 3px;
 }
-.lp-catalog-panel[hidden] { display: none; }
+.lp-catalog-panel[hidden],
+.lp-catalog-categories[data-pending-hash]:has(#standalone-machine:target) ~ #production-lines-products,
+.lp-catalog-categories[data-pending-hash]:not(:has(#standalone-machine:target)) ~ #standalone-machine-products {
+  display: none;
+}
 .lp-store-lines .lp-store-line {
   border: 1px solid var(--lp-line);
   border-radius: clamp(16px, 3vw, 32px);
