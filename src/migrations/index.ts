@@ -24,6 +24,7 @@ import * as migration_20261122_150100_breadcrumb_typography from './20261122_150
 import * as migration_20261123_120000_home_case_visibility from './20261123_120000_home_case_visibility';
 
 import * as migration_20261124_110000_about_intro_background from './20261124_110000_about_intro_background';
+import * as migration_20261204_113302_home_line_visibility from './20261204_113302_home_line_visibility';
 
 export const migrations = [
   {
@@ -145,5 +146,10 @@ export const migrations = [
     up: migration_20261124_110000_about_intro_background.up,
     down: migration_20261124_110000_about_intro_background.down,
     name: '20261124_110000_about_intro_background',
+  },
+  {
+    up: migration_20261204_113302_home_line_visibility.up,
+    down: migration_20261204_113302_home_line_visibility.down,
+    name: '20261204_113302_home_line_visibility',
   },
 ];

@@ -136,7 +136,13 @@ function BannerSlide({ slide, index, first, ui, L, draft }: { slide: NonNullable
 export default async function HomePageView() {
   const draft = await isDraft()
   const [home, aboutPage, settings, ui, theme, L, catalog, homeCases] = await Promise.all([getHomePage(draft), getAboutPage(draft), getSettings(draft), getUiTexts(draft), getTheme(draft), getLocator(), getProducts(draft), getHomeCases(draft)])
-  const featuredLines = catalog.filter((product) => productCategory(product.category).value === 'production-lines' && mediaOf(product.listImage)).slice(0, 2)
+  const featuredLines = catalog
+    .filter((product) =>
+      productCategory(product.category).value === 'production-lines'
+      && product.showOnHome !== false
+      && mediaOf(product.listImage),
+    )
+    .slice(0, 2)
   // 文字样式要在生成页面内容之前登记（见 lib/locator.ts）
   const textStyles = textStyleSheet(H, home)
   const aboutPhotoStyles = textStyleSheet(globalDoc('about-page'), aboutPage)

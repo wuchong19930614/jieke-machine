@@ -9,7 +9,7 @@ import { rejectChineseOnPublish } from '@/hooks/publishChecks'
 import { PATHS, revalidate } from '@/hooks/revalidate'
 import { rememberPublishedSlug, slugRedirectHook } from '@/hooks/slugRedirect'
 import { PRODUCT_SECTION_DEFAULT_BACKGROUND, PRODUCT_SECTIONS } from '@/lib/constants'
-import { PRODUCT_CATEGORIES } from '@/lib/productCategories'
+import { PRODUCT_CATEGORIES, productCategory } from '@/lib/productCategories'
 import { defaultSpecTable, normalizeSpecTable, validateSpecTable } from '@/lib/specTable'
 import { validateYoutubeUrl } from '@/lib/youtube'
 
@@ -173,6 +173,16 @@ export const Products: CollectionConfig = {
           ],
         },
         textStyleField('name', '英文名称'),
+        {
+          name: 'showOnHome',
+          type: 'checkbox',
+          label: '展示到首页',
+          defaultValue: true,
+          admin: {
+            condition: (data) => productCategory(data.category).value === 'production-lines',
+            description: '有列表图且勾选此项的生产线，发布后可进入首页「核心生产线」。取消勾选并发布只影响首页展示。',
+          },
+        },
         imageField({ name: 'listImage', label: '列表图', location: '首页生产线、产品列表、相关生产线卡片', hint: '首页横滑大图建议 1920×800 px；单机设备建议 1200×1000 px、白底或透明底，主体居中并留少量边距。' }),
         linkField({ name: 'listLink', label: '点击列表图跳转', location: '首页生产线、产品列表里点击列表图时打开的页面', defaultLabel: '本产品详情页（默认）' }),
         {
