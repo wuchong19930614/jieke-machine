@@ -2448,20 +2448,27 @@ body.lp-locating [data-locate] {
 .lp-home .lp-banner-copy {
   width: 100%;
   max-width: none;
-  padding: clamp(20px, 3vw, 56px) max(var(--home-inset), 58px);
-  text-align: left;
+  padding: 0 max(var(--home-inset), 58px) 18px;
+  text-align: center;
+}
+.lp-home .lp-hero:not([data-copy-below]) .lp-banner-copy {
+  align-self: start;
+  top: var(--banner-copy-top);
 }
 .lp-home .lp-banner-copy h1,
 .lp-home .lp-banner-copy .lp-h1 {
-  max-width: 850px;
+  max-width: 1120px;
+  margin-inline: auto;
   font-size: calc(clamp(2.2rem, 4vw, 3rem) * var(--font-scale));
   line-height: 1.04;
   text-wrap: pretty;
   overflow-wrap: anywhere;
 }
-.lp-home .lp-banner-copy p { margin-inline: 0; max-width: 520px; text-shadow: 0 1px 5px rgb(0 0 0 / 75%); }
+.lp-home .lp-banner-copy :is(h1, .lp-h1):first-child { margin-block-start: 0; }
+.lp-home .lp-hero[data-copy-below] .lp-banner-copy { margin-block-start: 20px; }
+.lp-home .lp-banner-copy p { margin-inline: auto; max-width: 520px; text-shadow: 0 1px 5px rgb(0 0 0 / 75%); }
 .lp-home .lp-banner-copy .lp-kicker { text-shadow: 0 1px 5px rgb(0 0 0 / 75%); }
-.lp-home .lp-banner-copy .lp-actions { justify-content: flex-start; margin-top: 20px; }
+.lp-home .lp-banner-copy .lp-actions { justify-content: center; margin-top: 20px; }
 .lp-home .lp-banner-copy .lp-actions a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; }
 .lp-home .lp-banner-copy .lp-actions svg { flex: none; }
 .lp-action, .lp-outline { border-radius: 999px; }
@@ -2603,7 +2610,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
 .lp-photo-gallery--compact { padding: 0 clamp(14px, 2vw, 24px) clamp(14px, 2vw, 24px); font-size: .92em; }
 @media (max-width: 767px) {
   .lp-home .lp-banner-slide::after { background: linear-gradient(180deg, rgb(8 24 35 / 14%), rgb(8 24 35 / clamp(.25, var(--overlay, .5), .85)) 42%, rgb(8 24 35 / 80%) 100%); }
-  .lp-home .lp-banner-copy { padding: 20px var(--home-inset); }
+  .lp-home .lp-banner-copy { padding-inline: var(--home-inset); }
   .lp-home .lp-banner-copy h1,
   .lp-home .lp-banner-copy .lp-h1 { font-size: calc(clamp(1.7rem, 7.5vw, 2.3rem) * var(--font-scale)); overflow-wrap: anywhere; }
   .lp-home .lp-banner-controls {
