@@ -65,7 +65,19 @@ export default async function AboutPageView() {
                   </div>
                 ) : null}
               </div>
-              {photos.length ? <PhotoGallery photos={photos} doc={A} basePath="intro" L={L} zoomLabel={ui.common.clickToEnlarge} /> : <Img media={page.intro?.image} ratio={pickRatio(page.intro, 'image')} fit={page.intro?.imageFit} defaultRatio="original" defaultFit="contain" sizes="(max-width: 767px) 94vw, (max-width: 1319px) 51vw, 640px" attrs={L(A, 'intro.image')} />}
+              {photos.length ? (
+                <PhotoGallery photos={photos} doc={A} basePath="intro" L={L} zoomLabel={ui.common.clickToEnlarge} />
+              ) : (
+                <Img
+                  media={page.intro?.image}
+                  ratio={pickRatio(page.intro, 'image')}
+                  fit={page.intro?.imageFit}
+                  defaultRatio="original"
+                  naturalAspectWhenContained
+                  sizes="(max-width: 767px) 94vw, (max-width: 1319px) 51vw, 640px"
+                  attrs={L(A, 'intro.image')}
+                />
+              )}
             </div>
           </Section>
         )

@@ -23,6 +23,7 @@ type ImageFieldOptions = {
   location: string
   required?: boolean
   hint?: string
+  ratioHint?: string
   documents?: boolean
 }
 
@@ -38,7 +39,7 @@ const IMAGE_SIZE_HINTS: Record<string, string> = {
 }
 
 // 图片位置：媒体引用 + 本位置的图框比例 + 适配方式（技术方案 5.2）
-export function imageField({ name, label, location, required, hint, documents }: ImageFieldOptions): RowField {
+export function imageField({ name, label, location, required, hint, ratioHint, documents }: ImageFieldOptions): RowField {
   return {
     type: 'row',
     fields: [
@@ -53,7 +54,7 @@ export function imageField({ name, label, location, required, hint, documents }:
           description: at(location, documents ? hint : [
             hint,
             hint?.includes(' px') ? null : `建议尺寸：${IMAGE_SIZE_HINTS[name] ?? '1200×900'} px。`,
-            '选择「按原图比例」可随上传图片自动调整图框；手动比例优先。',
+            ratioHint ?? '选择「按原图比例」可随上传图片自动调整图框；手动比例优先。',
           ].filter(Boolean).join(' ')),
           width: '50%',
         },
