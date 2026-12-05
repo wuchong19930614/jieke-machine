@@ -9,6 +9,7 @@ import { CaseCard } from '@/components/CaseCard'
 import { InquiryForm } from '@/components/client/InquiryForm'
 import { ZoomButton } from '@/components/client/Lightbox'
 import { ProcessSteps } from '@/components/client/ProcessSteps'
+import { ProductPreviewSections } from '@/components/client/ProductPreviewSections'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
 import { CurrentProduct } from '@/components/client/WhatsAppLink'
 import { Img, mediaOf, pickRatio } from '@/components/Img'
@@ -79,6 +80,9 @@ export default async function ProductPage({ params }: Params) {
   const formTitle = own(product.formTitleHidden, product.formTitle, t.inquiryTitle)
   const formIntro = own(product.formIntroHidden, product.formIntro, t.inquiryIntro)
   const brochure = mediaOf(product.brochure)
+  const sections = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
+  const hasInquiry = sections.some(({ module, background }) => module === 'inquiry' && (!background.device || background.device === 'all'))
+  const inquiryHref = hasInquiry ? '#inquiry' : '/contact/?product=' + encodeURIComponent(product.slug) + '#inquiry'
   const zoomLabel = ui.common.clickToEnlarge
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube, contactUs: ui.common.contactUs, opensNewTab: ui.common.opensNewTab }
 
@@ -90,7 +94,7 @@ export default async function ProductPage({ params }: Params) {
     return (
       <div className="lp-wide-image">
         <ZoomButton items={[{ src: media.url, alt: media.alt ?? '', caption: media.caption, width: media.width, height: media.height }]} label={zoomLabel}>
-          <Img media={media} ratio={ratio} fit={fit} defaultRatio={ratioKey} defaultFit={defaultFit} sizes="(max-width: 767px) 100vw, 880px" attrs={L(P, field)} />
+          <Img media={media} ratio={ratio} fit={fit} defaultRatio={ratioKey} defaultFit={defaultFit} sizes="(max-width: 1311px) 90vw, 1180px" attrs={L(P, field)} />
         </ZoomButton>
       </div>
     )
@@ -118,7 +122,7 @@ export default async function ProductPage({ params }: Params) {
               {t.heroButton || brochure?.url ? (
               <div className="lp-actions">
                 {t.heroButton ? (
-                  <a href="#inquiry" className="lp-action" {...L(P, 'sectionTexts.heroButton')}>
+                  <a href={inquiryHref} className="lp-action" {...L(P, 'sectionTexts.heroButton')}>
                     {t.heroButton}
                   </a>
                 ) : null}
@@ -199,7 +203,7 @@ export default async function ProductPage({ params }: Params) {
                     ) : null}
                   </div>
                   {proposalButton ? (
-                    <a href="#inquiry" className="lp-action" {...L(P, 'proposalButtonText')}>
+                    <a href={inquiryHref} className="lp-action" {...L(P, 'proposalButtonText')}>
                       {proposalButton}
                     </a>
                   ) : null}
@@ -472,7 +476,10 @@ export default async function ProductPage({ params }: Params) {
     }
   }
 
-  const sections = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
+  const previewSections = draft ? Object.fromEntries(PRODUCT_SECTIONS.map(({ value }) => {
+    const background = sections.find(({ module }) => module === value)?.background
+    return [value, render(value, background ?? { value: PRODUCT_SECTION_DEFAULT_BACKGROUND[value] })]
+  })) : null
   const base = siteUrl()
   const image = mediaOf(product.listImage) ?? mediaOf(product.heroImage)
 
@@ -485,7 +492,9 @@ export default async function ProductPage({ params }: Params) {
           items={[crumbHome(ui.common.home, L), crumbNav('/products/', settings.nav.products, 'products', L), { text: product.name, attrs: L(P, 'name') }]}
         />
       </div>
-      {sections.map(({ module, background }) => render(module, background))}
+      {previewSections ? (
+        <ProductPreviewSections key={product.id} id={String(product.id)} savedOrder={sections.map(({ module }) => module)} sections={previewSections} />
+      ) : sections.map(({ module, background }) => render(module, background))}
       {/* 本页的 WhatsApp 链接预填带产品名的消息 */}
       <CurrentProduct name={product.name} />
       <JsonLd

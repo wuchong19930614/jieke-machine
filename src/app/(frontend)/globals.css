@@ -510,8 +510,15 @@ a.lp-image-link:hover {
   text-decoration: underline;
 }
 .lp-article {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.lp-policy-article {
   max-width: 880px;
-  margin: auto;
+  margin-inline: auto;
+}
+.lp-page-banner:has(+ .lp-section > .lp-policy-article) {
+  padding-inline: max(var(--gutter), calc((100% - 880px) / 2));
 }
 .lp-article h3 {
   margin-top: 28px;
@@ -960,9 +967,6 @@ a.lp-image-link:hover {
 }
 .lp-detail-banner + .lp-solution-heading {
   margin-top: clamp(22px, 3vw, 44px);
-}
-.lp-solution-heading {
-  max-width: 880px;
 }
 .lp-solution-heading h1 {
   font-size: 2.36em;
@@ -1934,6 +1938,9 @@ body.lp-locating [data-locate] {
   .lp-section {
     padding: calc(30px * var(--space-scale)) 6%;
   }
+  .lp-page-banner + .lp-section:has(> .lp-article) {
+    padding-inline: var(--gutter);
+  }
   .lp-grid3,
   .lp-store-factory-grid,
   .lp-split,
@@ -2544,7 +2551,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
 }
 .lp-home-story:not(.lp-bg-custom) { background: #eaf2ef; color: var(--lp-ink); }
 .lp-home-story:not(.lp-bg-custom) h2, .lp-home-story:not(.lp-bg-custom) h3 { color: var(--lp-ink); }
-.lp-home-story-copy { grid-column: 1 / -1; max-width: 710px; min-width: 0; }
+.lp-home-story-copy { grid-column: 1 / -1; min-width: 0; }
 .lp-home-story-copy.has-image { grid-column: auto; }
 .lp-home .lp-home-story .lp-store-about-copy { min-width: 0; padding: 0; background: transparent; border: 0; box-shadow: none; }
 .lp-home-story .lp-frame { border-radius: clamp(16px, 3vw, 32px); overflow: hidden; max-height: 520px; }
@@ -2994,6 +3001,7 @@ main > .lp-section :is(.lp-case-card, .lp-wide-image > .lp-frame, .lp-split > .l
 .lp-about-intro .lp-kicker { margin-bottom: 8px; }
 .lp-about-intro h2 { margin: 0 0 12px; overflow-wrap: anywhere; }
 .lp-about-intro .lp-rich { max-width: 62ch; overflow-wrap: anywhere; }
+.lp-about-intro .lp-split:has(> :only-child) .lp-rich { max-width: none; }
 .lp-about-intro .lp-rich > :first-child { margin-top: 0; }
 .lp-about-intro .lp-actions { margin-top: 22px; }
 .lp-about-intro .lp-action { border-radius: 999px; }

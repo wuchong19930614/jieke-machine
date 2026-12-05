@@ -8,13 +8,13 @@ const SECTION_LABELS: Record<string, string> = Object.fromEntries(
   [...HOME_SECTIONS, ...ABOUT_SECTIONS, ...PRODUCT_SECTIONS, ...IMAGE_SECTION_MODULES].map((s) => [s.value, s.label]),
 )
 
-export function SectionRowLabel() {
+export function SectionRowLabel({ numbered = false }: { numbered?: boolean }) {
   const { data, rowNumber } = useRowLabel<{ module?: string; visible?: boolean; device?: string }>()
   const label = (data?.module && SECTION_LABELS[data.module]) || `模块 ${(rowNumber ?? 0) + 1}`
   const device = data?.device && data.device !== 'all' ? SECTION_DEVICES.find((d) => d.value === data.device)?.label : null
   return (
     <span>
-      {label}
+      {numbered && data?.module ? `${(rowNumber ?? 0) + 1} ${label.replace(/^\d+ /, '')}` : label}
       {device ? `（${device}）` : ''}
       {data?.visible === false ? '（已隐藏）' : ''}
     </span>

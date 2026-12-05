@@ -203,11 +203,12 @@ export const Products: CollectionConfig = {
       admin: { hidden: true },
       fields: productListCardFields(),
     },
-    sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND),
+    { name: 'productEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/ProductEditorOrder#ProductEditorOrder' } } },
+    sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true }),
     {
       type: 'collapsible',
       label: '1 横幅与简介',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-hero', initCollapsed: true },
       fields: [
         moduleTitles('hero'),
         imageField({ name: 'heroImage', label: '横幅图', location: `${D} › 横幅`, hint: '建议 1920×800 px 的生产线或设备场景横图。详情页两侧留边，默认按原图比例完整显示。' }),
@@ -226,7 +227,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '2 可生产成品',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-applications', initCollapsed: true },
       fields: [
         moduleTitles('applications'),
         {
@@ -247,7 +248,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '3 图文介绍',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-introduction', initCollapsed: true },
       fields: [
         moduleTitles('intro'),
         { name: 'introduction', type: 'richText', label: '产品介绍正文', admin: { description: at(`${D} › Product Introduction`) } },
@@ -257,7 +258,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '4 设备特点与报价入口',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-features', initCollapsed: true },
       fields: [
         moduleTitles('features'),
         { name: 'features', type: 'richText', label: '设备特点', admin: { description: at(`${D} › Equipment Features`) } },
@@ -284,7 +285,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '5 工艺流程',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-process', initCollapsed: true },
       fields: [
         moduleTitles('process'),
         { name: 'processText', type: 'richText', label: '工艺流程说明', admin: { description: at(`${D} › Production Process`) } },
@@ -294,7 +295,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '6 参数表',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-specs', initCollapsed: true },
       fields: [
         moduleTitles('specs'),
         {
@@ -313,7 +314,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '7 适用客户与项目支持',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-audience', initCollapsed: true },
       fields: [
         moduleTitles('audience'),
         { name: 'audience', type: 'richText', label: '适用客户', admin: { description: at(`${D} › Who This Line Is For`) } },
@@ -324,7 +325,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '8 FAQ',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-faqs', initCollapsed: true },
       fields: [
         moduleTitles('faq'),
         {
@@ -346,7 +347,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '9 运行视频',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-video', initCollapsed: true },
       fields: [
         { name: 'videoUrl', type: 'text', label: 'YouTube 视频链接', validate: validateYoutubeUrl, admin: { description: at(`${D} › Production Line Video`), components: { afterInput: ['@/admin/components/YouTubePreview#YouTubePreview'] } } },
         {
@@ -360,7 +361,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '10 设备优势',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-advantages', initCollapsed: true },
       fields: [
         moduleTitles('advantages'),
         {
@@ -382,7 +383,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '11 工艺步骤切换',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-processSteps', initCollapsed: true },
       fields: [
         moduleTitles('steps'),
         {
@@ -405,7 +406,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '12 相关生产线',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-relatedProducts', initCollapsed: true },
       fields: [
         moduleTitles('related'),
         {
@@ -422,7 +423,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '13 客户案例',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-relatedCases', initCollapsed: true },
       fields: [
         moduleTitles('cases'),
         {
@@ -438,7 +439,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '14 询盘表单',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-module-inquiry', initCollapsed: true },
       fields: [
         moduleTitles('inquiry'),
         {
@@ -463,7 +464,7 @@ export const Products: CollectionConfig = {
     {
       type: 'collapsible',
       label: '产品手册',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-product-after-modules', initCollapsed: true },
       fields: [
         moduleTitles('brochure'),
         imageField({

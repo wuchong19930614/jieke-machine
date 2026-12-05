@@ -26,6 +26,7 @@ import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { SeoPreview as SeoPreview_609610b5c852fb7d919e0ee8e138fbe0 } from '@/admin/components/SeoPreview'
 import { TitleRowLabel as TitleRowLabel_282cf19e49988f43a779580002416b7b } from '@/admin/components/RowLabel'
+import { ProductEditorOrder as ProductEditorOrder_9053ab0b535855eecc8eafdca1820375 } from '@/admin/components/ProductEditorOrder'
 import { ColorField as ColorField_c694b58ecee621392e18234068458600 } from '@/admin/components/ColorField'
 import { RangeField as RangeField_e33f2537908a939be0874a4ed31ac398 } from '@/admin/components/RangeField'
 import { SectionRowLabel as SectionRowLabel_282cf19e49988f43a779580002416b7b } from '@/admin/components/RowLabel'
@@ -95,6 +96,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@/admin/components/SeoPreview#SeoPreview": SeoPreview_609610b5c852fb7d919e0ee8e138fbe0,
   "@/admin/components/RowLabel#TitleRowLabel": TitleRowLabel_282cf19e49988f43a779580002416b7b,
+  "@/admin/components/ProductEditorOrder#ProductEditorOrder": ProductEditorOrder_9053ab0b535855eecc8eafdca1820375,
   "@/admin/components/ColorField#ColorField": ColorField_c694b58ecee621392e18234068458600,
   "@/admin/components/RangeField#RangeField": RangeField_e33f2537908a939be0874a4ed31ac398,
   "@/admin/components/RowLabel#SectionRowLabel": SectionRowLabel_282cf19e49988f43a779580002416b7b,

@@ -28,7 +28,7 @@ export default async function CookieNoticePage() {
         title={{ text: title, attrs: auxAttrs(SLUG, page, L, 'title') }}
       />
       <Section>
-        <div className="lp-article">
+        <div className="lp-article lp-policy-article">
           <AuxBody slug={SLUG} page={page} L={L} />
         </div>
       </Section>
