@@ -20,10 +20,10 @@ import * as migration_20261121_120000_header_logo_zoom from './20261121_120000_h
 import * as migration_20261122_115352_standalone_machine_card from './20261122_115352_standalone_machine_card';
 import * as migration_20261122_150000_barlow_typography from './20261122_150000_barlow_typography';
 import * as migration_20261122_150100_breadcrumb_typography from './20261122_150100_breadcrumb_typography';
-
 import * as migration_20261123_120000_home_case_visibility from './20261123_120000_home_case_visibility';
-
 import * as migration_20261124_110000_about_intro_background from './20261124_110000_about_intro_background';
+import * as migration_20261204_113302_home_line_visibility from './20261204_113302_home_line_visibility';
+import * as migration_20261205_035936_product_list_editor from './20261205_035936_product_list_editor';
 
 export const migrations = [
   {
@@ -124,7 +124,7 @@ export const migrations = [
   {
     up: migration_20261122_115352_standalone_machine_card.up,
     down: migration_20261122_115352_standalone_machine_card.down,
-    name: '20261122_115352_standalone_machine_card'
+    name: '20261122_115352_standalone_machine_card',
   },
   {
     up: migration_20261122_150000_barlow_typography.up,
@@ -145,5 +145,15 @@ export const migrations = [
     up: migration_20261124_110000_about_intro_background.up,
     down: migration_20261124_110000_about_intro_background.down,
     name: '20261124_110000_about_intro_background',
+  },
+  {
+    up: migration_20261204_113302_home_line_visibility.up,
+    down: migration_20261204_113302_home_line_visibility.down,
+    name: '20261204_113302_home_line_visibility',
+  },
+  {
+    up: migration_20261205_035936_product_list_editor.up,
+    down: migration_20261205_035936_product_list_editor.down,
+    name: '20261205_035936_product_list_editor'
   },
 ];

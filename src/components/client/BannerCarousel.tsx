@@ -20,6 +20,7 @@ type Texts = {
 }
 
 const INTERVAL = 5000
+const COPY_TOP_RATIO = 0.12
 const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
 const subscribeReducedMotion = (onChange: () => void) => {
@@ -66,7 +67,8 @@ export function BannerCarousel({
     const update = () => {
       // Keep the image in normal flow. Move the copy only if it and the controls need more room.
       const controlSpace = controls ? Math.max(48, slider?.offsetHeight ?? 0) + 12 : 0
-      root.toggleAttribute('data-copy-below', !media || media.offsetHeight < copy.offsetHeight + 2 * controlSpace)
+      const availableHeight = (media?.offsetHeight ?? 0) * (1 - COPY_TOP_RATIO)
+      root.toggleAttribute('data-copy-below', !media || availableHeight < copy.offsetHeight + 2 * controlSpace)
     }
     const observer = new ResizeObserver(update)
     observer.observe(copy)
@@ -119,6 +121,7 @@ export function BannerCarousel({
   return (
     <section
       ref={rootRef}
+      style={{ '--banner-copy-top': `${COPY_TOP_RATIO * 100}%` } as React.CSSProperties}
       className={className ? `lp-hero ${className}` : 'lp-hero'}
       aria-roledescription="carousel"
       aria-label={texts.region}

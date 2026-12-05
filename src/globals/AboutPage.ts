@@ -65,6 +65,7 @@ export const AboutPage = editableGlobal({
   label: '关于我们',
   group: '页面管理',
   refresh: [PATHS.about, PATHS.home],
+  editViews: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } },
   fields: [
     { name: 'banner', type: 'group', label: '页头', fields: textFields(ABOUT_BANNER_TEXTS, `${A} › 页头`, { styled: true }) },
     sectionsField(ABOUT_SECTIONS, A, ABOUT_SECTION_DEFAULT_BACKGROUND),
@@ -76,7 +77,13 @@ export const AboutPage = editableGlobal({
         ...textFields(ABOUT_INTRO_TEXTS, `${A} › 公司介绍`, { styled: true }),
         { name: 'body', type: 'richText', label: '正文', admin: { description: at(`${A} › 公司介绍 › 正文`) } },
         textStyleField('body', '正文'),
-        imageField({ name: 'image', label: '公司或工厂图', location: `${A} › 公司介绍右侧` }),
+        imageField({
+          name: 'image',
+          label: '公司或工厂图',
+          location: `${A} › 公司介绍右侧`,
+          hint: '建议上传 1200×800 px 或更大的清晰原图。',
+          ratioHint: '默认和「完整展示」按原图比例显示。选择「填满裁切」时可指定图框比例。',
+        }),
         photoGalleryField(`${A} › 公司介绍 › 公司与工厂图集`),
       ],
     },

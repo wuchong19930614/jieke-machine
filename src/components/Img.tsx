@@ -12,6 +12,7 @@ type Props = {
   fit?: string | null
   defaultRatio?: string
   defaultFit?: Fit
+  naturalAspectWhenContained?: boolean
   sizes: string
   priority?: boolean
   className?: string
@@ -47,11 +48,26 @@ export function mediaOf(value: unknown): Media | null {
   return value && typeof value === 'object' && 'url' in value && (value as Media).url ? (value as Media) : null
 }
 
-export function Img({ media, ratio, fit, defaultRatio = '4/3', defaultFit = 'contain', sizes, priority, className, attrs, alt }: Props) {
+export function Img({ media, ratio, fit, defaultRatio = '4/3', defaultFit = 'contain', naturalAspectWhenContained, sizes, priority, className, attrs, alt }: Props) {
   const m = mediaOf(media)
   if (!m?.url) return null
-  const effectiveRatio = ratio && ratio !== 'default' ? ratio : defaultRatio
   const objectFit: Fit = fit === 'contain' || fit === 'cover' ? fit : defaultFit
+  if (naturalAspectWhenContained && objectFit === 'contain') {
+    return (
+      <div className={`lp-frame ${className ?? ''}`} {...attrs}>
+        <Image
+          src={imageSrc(m.url)}
+          alt={alt ?? m.alt ?? ''}
+          width={m.width || 4}
+          height={m.height || 3}
+          sizes={sizes}
+          priority={priority}
+          style={{ display: 'block', width: '100%', height: 'auto' }}
+        />
+      </div>
+    )
+  }
+  const effectiveRatio = ratio && ratio !== 'default' ? ratio : defaultRatio
   const aspect =
     effectiveRatio === 'original' && m.width && m.height ? `${m.width} / ${m.height}` : effectiveRatio === 'original' ? '4 / 3' : effectiveRatio.replace('/', ' / ')
   const position = `${m.focalX ?? 50}% ${m.focalY ?? 50}%`

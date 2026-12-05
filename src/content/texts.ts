@@ -239,6 +239,15 @@ export const UI_PRODUCT_LIST = {
   emptyButton: ['提示下方按钮', 'Contact Us →'],
 } as const satisfies TextDefs
 
+export const PRODUCT_LIST_CARD_TEXTS = {
+  productionLines: ['生产线分类名称', 'Production Lines'],
+  standaloneMachines: ['单机设备分类名称', 'Standalone Machines'],
+  inquiry: ['默认询价按钮', 'Get a Quote'],
+  whatsapp: ['默认 WhatsApp 按钮', 'WhatsApp'],
+  ...UI_PRODUCT_LIST,
+  viewDetails: ['默认详情按钮', 'Learn More', { hideable: true }],
+} as const satisfies TextDefs
+
 // 产品详情 14 个模块的默认标题和按钮；每条产品可在“模块文案覆盖”里改
 export const UI_PRODUCT = {
   heroKicker: ['横幅小标题默认值', 'PRODUCTION LINE SOLUTION', { hideable: true }],

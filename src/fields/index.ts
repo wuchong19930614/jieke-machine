@@ -23,6 +23,7 @@ type ImageFieldOptions = {
   location: string
   required?: boolean
   hint?: string
+  ratioHint?: string
   documents?: boolean
 }
 
@@ -38,7 +39,7 @@ const IMAGE_SIZE_HINTS: Record<string, string> = {
 }
 
 // 图片位置：媒体引用 + 本位置的图框比例 + 适配方式（技术方案 5.2）
-export function imageField({ name, label, location, required, hint, documents }: ImageFieldOptions): RowField {
+export function imageField({ name, label, location, required, hint, ratioHint, documents }: ImageFieldOptions): RowField {
   return {
     type: 'row',
     fields: [
@@ -53,7 +54,7 @@ export function imageField({ name, label, location, required, hint, documents }:
           description: at(location, documents ? hint : [
             hint,
             hint?.includes(' px') ? null : `建议尺寸：${IMAGE_SIZE_HINTS[name] ?? '1200×900'} px。`,
-            '选择「按原图比例」可随上传图片自动调整图框；手动比例优先。',
+            ratioHint ?? '选择「按原图比例」可随上传图片自动调整图框；手动比例优先。',
           ].filter(Boolean).join(' ')),
           width: '50%',
         },
@@ -338,7 +339,7 @@ export function sectionsField(
   options: readonly SectionOption[],
   location: string,
   defaultBackgrounds: Partial<Record<string, SectionBackground>> = {},
-  { imageModules = false }: { imageModules?: boolean } = {},
+  { imageModules = false, removable = false }: { imageModules?: boolean; removable?: boolean } = {},
 ): ArrayField {
   const moduleOptions = imageModules ? [...options, ...IMAGE_SECTION_MODULES] : options
   return {
@@ -346,7 +347,7 @@ export function sectionsField(
     type: 'array',
     label: '模块顺序',
     labels: { singular: '模块', plural: '模块' },
-    minRows: options.length,
+    minRows: removable ? 1 : options.length,
     ...(imageModules ? {} : { maxRows: options.length }),
     defaultValue: options.map((option) => ({
       module: option.value,
@@ -358,17 +359,22 @@ export function sectionsField(
         location,
         imageModules
           ? '拖动调整模块顺序；点下方“添加模块”可插入图片模块或图片网格（可以插多个）；取消“显示”后整个模块在前台隐藏；模块没有内容时也会自动隐藏'
-          : '拖动调整模块顺序；取消“显示”后整个模块在前台隐藏；模块没有内容时也会自动隐藏',
+          : removable
+            ? '拖动调整顺序；可移除模块，至少保留一个。移除只影响展示，重新添加时可继续使用已有内容。取消“显示”可暂时隐藏模块'
+            : '拖动调整模块顺序；取消“显示”后整个模块在前台隐藏；模块没有内容时也会自动隐藏',
       ),
       initCollapsed: true,
-      components: { RowLabel: '@/admin/components/RowLabel#SectionRowLabel' },
+      components: { RowLabel: removable
+        ? { path: '@/admin/components/RowLabel#SectionRowLabel', clientProps: { numbered: true } }
+        : '@/admin/components/RowLabel#SectionRowLabel' },
     },
     validate: (value) => {
       const rows = (value ?? []) as { module?: string }[]
       // 图片模块可以有多个，其余固定模块各出现一次
       const modules = rows.map((row) => row.module).filter((m) => !isImageSectionModule(m))
       const missing = options.filter((option) => !modules.includes(option.value))
-      if (missing.length) return `缺少模块：${missing.map((m) => m.label).join('、')}`
+      if (!removable && missing.length) return `缺少模块：${missing.map((m) => m.label).join('、')}`
+      if (removable && !rows.length) return '至少保留一个模块'
       if (new Set(modules).size !== modules.length) return '除图片模块和图片网格外，每个模块只能出现一次'
       if (rows.some((row) => !row.module)) return '有一行还没选择模块类型，请在“模块”里选择，或删除这一行'
       return true

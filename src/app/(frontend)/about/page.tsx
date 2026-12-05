@@ -45,27 +45,43 @@ export default async function AboutPageView() {
       case 'intro': {
         const photos = galleryPhotos(page.intro?.photos)
         // 正文和图片都没有时整块不显示（小标题、标题和按钮只是模块外壳）
-        if (!hasRichText(page.intro?.body) && !mediaOf(page.intro?.image) && !photos.length) return null
+        const hasBody = hasRichText(page.intro?.body)
+        if (!hasBody && !mediaOf(page.intro?.image) && !photos.length) return null
+        const hasCopy = intro.kicker || intro.title || hasBody || intro.buttonText
         return (
           <Section key={module} background={background} className="lp-about-intro">
             <div className="lp-split">
-              <div>
-                {intro.kicker ? (
-                  <div className="lp-kicker" {...L(A, 'intro.kicker')}>
-                    {intro.kicker}
-                  </div>
-                ) : null}
-                {intro.title ? <h2 {...L(A, 'intro.title')}>{intro.title}</h2> : null}
-                <RichText data={page.intro?.body} attrs={L(A, 'intro.body')} />
-                {intro.buttonText ? (
-                  <div className="lp-actions">
-                    <Link href="/contact/" className="lp-action" {...L(A, 'intro.buttonText')}>
-                      {intro.buttonText}
-                    </Link>
-                  </div>
-                ) : null}
-              </div>
-              {photos.length ? <PhotoGallery photos={photos} doc={A} basePath="intro" L={L} zoomLabel={ui.common.clickToEnlarge} /> : <Img media={page.intro?.image} ratio={pickRatio(page.intro, 'image')} fit={page.intro?.imageFit} defaultRatio="original" defaultFit="contain" sizes="(max-width: 767px) 94vw, (max-width: 1319px) 51vw, 640px" attrs={L(A, 'intro.image')} />}
+              {hasCopy ? (
+                <div className="lp-about-copy">
+                  {intro.kicker ? (
+                    <div className="lp-kicker" {...L(A, 'intro.kicker')}>
+                      {intro.kicker}
+                    </div>
+                  ) : null}
+                  {intro.title ? <h2 {...L(A, 'intro.title')}>{intro.title}</h2> : null}
+                  <RichText data={page.intro?.body} attrs={L(A, 'intro.body')} />
+                  {intro.buttonText ? (
+                    <div className="lp-actions">
+                      <Link href="/contact/" className="lp-action" {...L(A, 'intro.buttonText')}>
+                        {intro.buttonText}
+                      </Link>
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+              {photos.length ? (
+                <PhotoGallery photos={photos} doc={A} basePath="intro" L={L} zoomLabel={ui.common.clickToEnlarge} />
+              ) : (
+                <Img
+                  media={page.intro?.image}
+                  ratio={pickRatio(page.intro, 'image')}
+                  fit={page.intro?.imageFit}
+                  defaultRatio="original"
+                  naturalAspectWhenContained
+                  sizes={hasCopy ? "(max-width: 767px) 90vw, (max-width: 1319px) 39vw, 500px" : "(max-width: 1319px) 90vw, 1180px"}
+                  attrs={L(A, 'intro.image')}
+                />
+              )}
             </div>
           </Section>
         )
@@ -100,25 +116,25 @@ export default async function AboutPageView() {
                   />
                 )
                 return (
-                  <div key={index}>
+                  <div key={index} className="lp-about-tile">
                     {mediaOf(item.image) ? (
                       <LinkTo link={linkHref(item.link, draft)} className="lp-image-link" label={item.title ?? undefined}>
                         {image}
                       </LinkTo>
                     ) : null}
-                    {item.title ? (
-                      imagesOnly ? (
-                        <p className="lp-image-caption" {...L(A, `${path}.title`)}>
-                          {item.title}
-                        </p>
-                      ) : (
-                        <h3 {...L(A, `${path}.title`)}>{item.title}</h3>
-                      )
-                    ) : null}
-                    {!imagesOnly && item.description ? (
-                      <p className="lp-muted" style={{ whiteSpace: 'pre-line' }} {...L(A, `${path}.description`)}>
-                        {item.description}
-                      </p>
+                    {item.title || (!imagesOnly && item.description) ? (
+                      <div className="lp-about-tile-copy">
+                        {item.title ? (
+                          imagesOnly ? (
+                            <p className="lp-image-caption" {...L(A, `${path}.title`)}>{item.title}</p>
+                          ) : (
+                            <h3 {...L(A, `${path}.title`)}>{item.title}</h3>
+                          )
+                        ) : null}
+                        {!imagesOnly && item.description ? (
+                          <p className="lp-muted" {...L(A, `${path}.description`)}>{item.description}</p>
+                        ) : null}
+                      </div>
                     ) : null}
                   </div>
                 )
@@ -140,7 +156,9 @@ export default async function AboutPageView() {
         title={{ text: banner.title, attrs: L(A, 'banner.title') }}
         subtitle={{ text: banner.subtitle, attrs: L(A, 'banner.subtitle') }}
       />
-      {orderedSections(page.sections, ABOUT_SECTIONS, ABOUT_SECTION_DEFAULT_BACKGROUND).map(({ module, background }) => render(module, background))}
+      <div className="lp-about-content">
+        {orderedSections(page.sections, ABOUT_SECTIONS, ABOUT_SECTION_DEFAULT_BACKGROUND).map(({ module, background }) => render(module, background))}
+      </div>
       <JsonLd data={breadcrumbJsonLd([{ name: ui.common.home, path: '/' }, { name: settings.nav.about, path: '/about/' }])} />
     </>
   )

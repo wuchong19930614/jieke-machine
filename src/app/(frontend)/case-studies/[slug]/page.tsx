@@ -113,7 +113,7 @@ export default async function CaseDetailPage({ params }: Params) {
               fit={item[`${heroField}Fit`]}
               defaultRatio={defaultRatio(theme, 'case')}
               defaultFit="cover"
-              sizes="(max-width: 767px) 100vw, 880px"
+              sizes="(max-width: 1311px) 90vw, 1180px"
               priority
               attrs={L(C, heroField)}
             />
