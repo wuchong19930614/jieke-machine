@@ -7,15 +7,14 @@ import { pickRatio } from '@/components/Img'
 import { ProductListCard } from '@/components/ProductListCard'
 import { Breadcrumbs, crumbHome, crumbNav, PageBanner, Section } from '@/components/Section'
 import { withDefaults } from '@/content/defineTexts'
-import { PRODUCTS_PAGE_TEXTS } from '@/content/texts'
+import { PRODUCT_LIST_CARD_TEXTS, PRODUCTS_PAGE_TEXTS } from '@/content/texts'
 import { getProducts, getProductsPage, getSettings, getUiTexts, isDraft } from '@/lib/data'
-import { collectionDoc, globalDoc } from '@/lib/locate'
+import { globalDoc } from '@/lib/locate'
 import { getLocator, textStyleSheet } from '@/lib/locator'
 import { groupProducts } from '@/lib/productCategories'
 import { breadcrumbJsonLd, buildMetadata, JsonLd } from '@/lib/seo'
 
 const G = globalDoc('products-page')
-const U = globalDoc('ui-texts')
 
 export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
@@ -36,12 +35,15 @@ export default async function ProductsListPage() {
   const texts = withDefaults(PRODUCTS_PAGE_TEXTS, page)
   // 文字样式要在生成页面内容之前登记（见 lib/locator.ts）
   const textStyles = textStyleSheet(G, page)
-  const productStyles = products.map((item) => textStyleSheet(collectionDoc('products', item.id), item))
+  const labels = withDefaults(PRODUCT_LIST_CARD_TEXTS, page.listTexts)
+  const cards = new Map((page.cards ?? []).map((card, index) => [
+    typeof card.product === 'object' ? card.product?.id : card.product,
+    { card, cardIndex: index },
+  ] as const))
   const lineImageRatio = pickRatio(page, 'listImage')
   return (
     <>
       {textStyles}
-      {productStyles}
       <PageBanner
         breadcrumb={<Breadcrumbs label={ui.common.breadcrumb} items={[crumbHome(ui.common.home, L), crumbNav('/products/', settings.nav.products, 'products', L)]} />}
         title={{ text: texts.title, attrs: L(G, 'title') }}
@@ -58,21 +60,22 @@ export default async function ProductsListPage() {
           label={settings.nav.products}
           empty={
             <div className="lp-empty">
-              <p {...L(U, 'productList.emptyText')}>{ui.productList.emptyText}</p>
-              <Link href="/contact/" className="lp-action" {...L(U, 'productList.emptyButton')}>
-                {ui.productList.emptyButton}
+              <p {...L(G, 'listTexts.emptyText')}>{labels.emptyText}</p>
+              <Link href="/contact/" className="lp-action" {...L(G, 'listTexts.emptyButton')}>
+                {labels.emptyButton}
               </Link>
             </div>
           }
-          groups={groupProducts(products).map(({ value, label, products: entries }) => ({
+          groups={groupProducts(products).map(({ value, products: entries }) => ({
             value,
-            label,
+            label: value === 'production-lines' ? labels.productionLines : labels.standaloneMachines,
+            attrs: L(G, value === 'production-lines' ? 'listTexts.productionLines' : 'listTexts.standaloneMachines'),
             content: entries.length ? entries.map((product, index) => (
               <ProductListCard
                 key={product.id}
                 product={product}
-                detailsText={ui.productList.viewDetails}
-                detailsAttrs={L(U, 'productList.viewDetails')}
+                {...cards.get(product.id)}
+                labels={labels}
                 whatsapp={settings.whatsapp}
                 whatsappTexts={settings.whatsappTexts}
                 L={L}

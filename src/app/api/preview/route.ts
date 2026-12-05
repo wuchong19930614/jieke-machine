@@ -26,7 +26,7 @@ export async function GET(request: Request) {
   const payload = await getPayloadClient()
   const auth = await checkStaff(payload, request.headers, ['admin', 'editor', 'sales', 'developer'])
   if (!auth.ok) {
-    const message = auth.code === 'FORBIDDEN' ? '无法打开预览：当前账号没有使用预览的权限。' : '无法打开预览：登录已过期或还没完成双重验证，请回到后台重新登录后再打开预览。'
+    const message = auth.code === 'FORBIDDEN' ? '无法打开预览：当前账号没有使用预览的权限。' : '无法打开预览：登录已过期，请回到后台重新登录后再打开预览。'
     return fail(message, auth.status)
   }
 

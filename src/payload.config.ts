@@ -179,7 +179,7 @@ export default buildConfig({
     payloadTotp({
       collection: 'users',
       forceSetup: true,
-      disabled: process.env.TOTP_DISABLED === 'true' && process.env.NODE_ENV !== 'production',
+      disabled: true,
       totp: { issuer: 'Jieke Website Admin' },
     }),
   ],

@@ -9,11 +9,11 @@ const SYSTEM_KEYS = ['id', 'createdAt', 'updatedAt', 'globalType', '_status']
 
 export type TransferResult = { ok: boolean; message: string; json?: string }
 
-// 权限不足和没通过双重验证分开说，业务人员才知道该找管理员还是重新登录
+// 权限不足和登录失效分开说，业务人员才知道该找管理员还是重新登录
 function denied(code: 'UNAUTHORIZED' | 'FORBIDDEN', action: string): TransferResult {
   return {
     ok: false,
-    message: code === 'FORBIDDEN' ? `当前账号没有${action}权限：只有管理员和开发协作可以${action}` : `登录已过期或还没完成双重验证，请刷新页面重新登录后再${action}`,
+    message: code === 'FORBIDDEN' ? `当前账号没有${action}权限：只有管理员和开发协作可以${action}` : `登录已过期，请刷新页面重新登录后再${action}`,
   }
 }
 

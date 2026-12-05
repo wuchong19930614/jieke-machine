@@ -325,11 +325,11 @@ export interface Product {
    */
   showOnHome?: boolean | null;
   /**
-   * 前台位置：首页生产线、产品列表、相关生产线卡片。首页横滑大图建议 1920×800 px；单机设备建议 1200×1000 px、白底或透明底，主体居中并留少量边距。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+   * 前台位置：首页生产线、产品详情页的相关推荐。首页横滑大图建议 1920×800 px；单机设备建议 1200×1000 px、白底或透明底，主体居中并留少量边距。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
   listImage?: (number | null) | Media;
   /**
-   * 前台位置：首页生产线、产品列表、相关生产线卡片。“按用途默认”取主题里的默认比例
+   * 前台位置：首页生产线、产品详情页的相关推荐。“按用途默认”取主题里的默认比例
    */
   listImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
   /**
@@ -337,11 +337,11 @@ export interface Product {
    */
   listImageRatioCustom?: string | null;
   /**
-   * 前台位置：首页生产线、产品列表、相关生产线卡片
+   * 前台位置：首页生产线、产品详情页的相关推荐
    */
   listImageFit?: ('default' | 'contain' | 'cover') | null;
   /**
-   * 前台位置：首页生产线、产品列表里点击列表图时打开的页面
+   * 前台位置：首页生产线里点击配图时打开的页面
    */
   listLink?: {
     type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
@@ -352,7 +352,7 @@ export interface Product {
     newTab?: boolean | null;
   };
   /**
-   * 前台位置：首页生产线、产品列表卡片里的简介。建议 160 个字符以内
+   * 前台位置：首页生产线和产品详情页的相关推荐。建议 160 个字符以内
    */
   listSummary?: string | null;
   listSummaryStyle?:
@@ -2443,7 +2443,6 @@ export interface User {
     cases?: (number | Case)[] | null;
   };
   totpSecret?: string | null;
-  hasTotp?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -3249,7 +3248,6 @@ export interface UsersSelect<T extends boolean = true> {
         cases?: T;
       };
   totpSecret?: T;
-  hasTotp?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -5636,12 +5634,9 @@ export interface UiText {
       | boolean
       | null;
   };
-  /**
-   * 前台位置：产品列表页。留空时使用默认文案（输入框里的灰色提示）。
-   */
   productList?: {
     /**
-     * 前台位置：产品列表页 › 卡片按钮
+     * 前台位置：历史内容 › 卡片按钮
      */
     viewDetails?: string | null;
     viewDetailsHidden?: boolean | null;
@@ -5655,7 +5650,7 @@ export interface UiText {
       | boolean
       | null;
     /**
-     * 前台位置：产品列表页 › 无已发布产品时的提示
+     * 前台位置：历史内容 › 无已发布产品时的提示
      */
     emptyText?: string | null;
     emptyTextStyle?:
@@ -5668,7 +5663,7 @@ export interface UiText {
       | boolean
       | null;
     /**
-     * 前台位置：产品列表页 › 提示下方按钮
+     * 前台位置：历史内容 › 提示下方按钮
      */
     emptyButton?: string | null;
     emptyButtonStyle?:
@@ -8387,6 +8382,233 @@ export interface ProductsPage {
    */
   listImagePosition?: ('alternate' | 'left' | 'right') | null;
   /**
+   * 前台位置：产品列表 › 分类、卡片和空列表。留空时使用默认文案（输入框里的灰色提示）。
+   */
+  listTexts?: {
+    /**
+     * 前台位置：产品列表 › 分类、卡片和空列表 › 生产线分类名称
+     */
+    productionLines?: string | null;
+    productionLinesStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：产品列表 › 分类、卡片和空列表 › 单机设备分类名称
+     */
+    standaloneMachines?: string | null;
+    standaloneMachinesStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：产品列表 › 分类、卡片和空列表 › 默认询价按钮
+     */
+    inquiry?: string | null;
+    inquiryStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：产品列表 › 分类、卡片和空列表 › 默认 WhatsApp 按钮
+     */
+    whatsapp?: string | null;
+    whatsappStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：产品列表 › 分类、卡片和空列表 › 默认详情按钮
+     */
+    viewDetails?: string | null;
+    viewDetailsHidden?: boolean | null;
+    viewDetailsStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：产品列表 › 分类、卡片和空列表 › 无已发布产品时的提示
+     */
+    emptyText?: string | null;
+    emptyTextStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：产品列表 › 分类、卡片和空列表 › 提示下方按钮
+     */
+    emptyButton?: string | null;
+    emptyButtonStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  /**
+   * 每个产品添加一张卡片。留空标题时显示产品名称。这里只修改产品列表的图片和文字，详情页内容在「产品管理」修改。
+   */
+  cards?:
+    | {
+        product: number | Product;
+        title?: string | null;
+        titleStyle?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        summary?: string | null;
+        summaryStyle?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        /**
+         * 前台位置：产品列表 › 卡片配图。生产线横图建议 1920×800 px；单机设备建议 1200×1000 px。单独上传的卡片主图默认按原图比例显示，可在此手动设置。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+         */
+        image?: (number | null) | Media;
+        /**
+         * 前台位置：产品列表 › 卡片配图。“按用途默认”取主题里的默认比例
+         */
+        imageRatio?:
+          ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+        /**
+         * 图框比例选“自定义…”时填写，例如 5:4、21:9
+         */
+        imageRatioCustom?: string | null;
+        /**
+         * 前台位置：产品列表 › 卡片配图
+         */
+        imageFit?: ('default' | 'contain' | 'cover') | null;
+        /**
+         * 最多三组，例如参数名称 Capacity，参数值 1000–3000 kg/h。
+         */
+        specs?:
+          | {
+              label: string;
+              labelStyle?:
+                | {
+                    [k: string]: unknown;
+                  }
+                | unknown[]
+                | string
+                | number
+                | boolean
+                | null;
+              value: string;
+              valueStyle?:
+                | {
+                    [k: string]: unknown;
+                  }
+                | unknown[]
+                | string
+                | number
+                | boolean
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        materials?:
+          | {
+              label: string;
+              labelStyle?:
+                | {
+                    [k: string]: unknown;
+                  }
+                | unknown[]
+                | string
+                | number
+                | boolean
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        detailsLabel?: string | null;
+        detailsLabelStyle?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        inquiryLabel?: string | null;
+        inquiryLabelStyle?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        whatsappLabel?: string | null;
+        whatsappLabelStyle?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        /**
+         * 前台位置：产品列表 › 点击卡片图片
+         */
+        imageLink?: {
+          type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+          product?: (number | null) | Product;
+          caseStudy?: (number | null) | Case;
+          page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+          url?: string | null;
+          newTab?: boolean | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
+  /**
    * 只影响产品列表页在三个地方的显示：Google 搜索结果里的标题和摘要、浏览器标签页上的名字、把链接发到 WhatsApp / Facebook 时的预览卡片。不填会自动用页面标题和简介，一般不用改。
    */
   seo?: {
@@ -9902,6 +10124,71 @@ export interface ProductsPageSelect<T extends boolean = true> {
   listImageFit?: T;
   listImageWidth?: T;
   listImagePosition?: T;
+  listTexts?:
+    | T
+    | {
+        productionLines?: T;
+        productionLinesStyle?: T;
+        standaloneMachines?: T;
+        standaloneMachinesStyle?: T;
+        inquiry?: T;
+        inquiryStyle?: T;
+        whatsapp?: T;
+        whatsappStyle?: T;
+        viewDetails?: T;
+        viewDetailsHidden?: T;
+        viewDetailsStyle?: T;
+        emptyText?: T;
+        emptyTextStyle?: T;
+        emptyButton?: T;
+        emptyButtonStyle?: T;
+      };
+  cards?:
+    | T
+    | {
+        product?: T;
+        title?: T;
+        titleStyle?: T;
+        summary?: T;
+        summaryStyle?: T;
+        image?: T;
+        imageRatio?: T;
+        imageRatioCustom?: T;
+        imageFit?: T;
+        specs?:
+          | T
+          | {
+              label?: T;
+              labelStyle?: T;
+              value?: T;
+              valueStyle?: T;
+              id?: T;
+            };
+        materials?:
+          | T
+          | {
+              label?: T;
+              labelStyle?: T;
+              id?: T;
+            };
+        detailsLabel?: T;
+        detailsLabelStyle?: T;
+        inquiryLabel?: T;
+        inquiryLabelStyle?: T;
+        whatsappLabel?: T;
+        whatsappLabelStyle?: T;
+        imageLink?:
+          | T
+          | {
+              type?: T;
+              product?: T;
+              caseStudy?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        id?: T;
+      };
   seo?:
     | T
     | {

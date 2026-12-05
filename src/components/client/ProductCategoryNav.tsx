@@ -2,6 +2,8 @@
 
 import { useSyncExternalStore, type ReactNode } from 'react'
 
+import type { LocateAttrs } from '@/lib/locator'
+
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange)
   return () => window.removeEventListener('hashchange', onChange)
@@ -15,7 +17,7 @@ export function ProductCategoryNav({
   label,
   empty,
 }: {
-  groups: { value: string; label: string; content: ReactNode }[]
+  groups: { value: string; label: string; attrs?: LocateAttrs; content: ReactNode }[]
   label: string
   empty: ReactNode
 }) {
@@ -26,8 +28,9 @@ export function ProductCategoryNav({
   return (
     <>
       <nav className="lp-catalog-categories" aria-label={label} data-pending-hash={waitingForHash || undefined}>
-        {groups.map(({ value, label: name }) => (
+        {groups.map(({ value, label: name, attrs }) => (
           <a
+            {...attrs}
             key={value}
             id={value}
             href={`#${value}`}

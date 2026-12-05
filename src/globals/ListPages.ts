@@ -1,7 +1,8 @@
 // 产品列表页、案例列表页、联系我们（技术方案 3.3）
-import { textFields } from '@/content/defineTexts'
-import { CASES_PAGE_TEXTS, CONTACT_PAGE_TEXTS, PRODUCTS_PAGE_TEXTS } from '@/content/texts'
-import { at, imageField, ratioFitFields, seoGroup } from '@/fields'
+import { textFields, textGroup } from '@/content/defineTexts'
+import { CASES_PAGE_TEXTS, CONTACT_PAGE_TEXTS, PRODUCT_LIST_CARD_TEXTS, PRODUCTS_PAGE_TEXTS } from '@/content/texts'
+import { at, imageField, linkField, ratioFitFields, seoGroup, titleRowLabel } from '@/fields'
+import { productListCardFields } from '@/fields/productListCard'
 import { PATHS } from '@/hooks/revalidate'
 import { CASES_PER_PAGE_DEFAULT } from '@/lib/constants'
 
@@ -19,7 +20,7 @@ export const ProductsPage = editableGlobal({
     {
       type: 'collapsible',
       label: '列表图片设置',
-      admin: { description: '生产线列表的图框默认跟随原图比例。这里可为基本信息中的列表图统一设置比例，并调整生产线卡片图片的宽度和位置。单独上传的卡片主图在“产品管理 › 产品列表卡片”设置比例。' },
+      admin: { description: '生产线列表的图框默认跟随原图比例。这里统一设置生产线卡片的图片比例、宽度和位置。可在下方「产品列表卡片」单独调整每张图片。' },
       fields: [
         {
           type: 'row',
@@ -55,6 +56,31 @@ export const ProductsPage = editableGlobal({
             },
           ],
         },
+      ],
+    },
+    textGroup('listTexts', '分类和通用按钮文案', '产品列表 › 分类、卡片和空列表', PRODUCT_LIST_CARD_TEXTS, { styled: true }),
+    {
+      name: 'cards',
+      type: 'array',
+      label: '产品列表卡片',
+      admin: {
+        components: { RowLabel: titleRowLabel('title') },
+        description: '每个产品添加一张卡片。留空标题时显示产品名称。这里只修改产品列表的图片和文字，详情页内容在「产品管理」修改。',
+      },
+      validate: (rows) => {
+        if (!Array.isArray(rows)) return true
+        const ids = rows.flatMap((row) => {
+          if (!row || typeof row !== 'object' || !('product' in row)) return []
+          const { product } = row
+          const id = product && typeof product === 'object' && 'id' in product ? product.id : product
+          return typeof id === 'number' || typeof id === 'string' ? [String(id)] : []
+        })
+        return new Set(ids).size === ids.length || '同一个产品只能配置一张列表卡片。'
+      },
+      fields: [
+        { name: 'product', type: 'relationship', relationTo: 'products', label: '对应产品', required: true },
+        ...productListCardFields(),
+        linkField({ name: 'imageLink', label: '卡片图片跳转', location: '产品列表 › 点击卡片图片', defaultLabel: '本产品详情页（默认）' }),
       ],
     },
     seoGroup('产品列表页'),

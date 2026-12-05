@@ -5,6 +5,7 @@ import { isLoggedIn, recordCreateDeleteAccess, recordEditAccess } from '@/access
 import { overrideGroup } from '@/content/overrideFields'
 import { UI_PRODUCT } from '@/content/texts'
 import { at, hideField, imageField, linkField, sectionsField, seoGroup, slugField, textStyleField, titleRowLabel, visibleField } from '@/fields'
+import { productListCardFields } from '@/fields/productListCard'
 import { rejectChineseOnPublish } from '@/hooks/publishChecks'
 import { PATHS, revalidate } from '@/hooks/revalidate'
 import { rememberPublishedSlug, slugRedirectHook } from '@/hooks/slugRedirect'
@@ -183,15 +184,15 @@ export const Products: CollectionConfig = {
             description: '有列表图且勾选此项的生产线，发布后可进入首页「核心生产线」。取消勾选并发布只影响首页展示。',
           },
         },
-        imageField({ name: 'listImage', label: '列表图', location: '首页生产线、产品列表、相关生产线卡片', hint: '首页横滑大图建议 1920×800 px；单机设备建议 1200×1000 px、白底或透明底，主体居中并留少量边距。' }),
-        linkField({ name: 'listLink', label: '点击列表图跳转', location: '首页生产线、产品列表里点击列表图时打开的页面', defaultLabel: '本产品详情页（默认）' }),
+        imageField({ name: 'listImage', label: '首页和相关推荐配图', location: '首页生产线、产品详情页的相关推荐', hint: '首页横滑大图建议 1920×800 px；单机设备建议 1200×1000 px、白底或透明底，主体居中并留少量边距。' }),
+        linkField({ name: 'listLink', label: '首页配图跳转', location: '首页生产线里点击配图时打开的页面', defaultLabel: '本产品详情页（默认）' }),
         {
           name: 'listSummary',
           type: 'textarea',
-          label: '列表简介',
-          admin: { description: at('首页生产线、产品列表卡片里的简介', '建议 160 个字符以内') },
+          label: '首页和相关推荐简介',
+          admin: { description: at('首页生产线和产品详情页的相关推荐', '建议 160 个字符以内') },
         },
-        textStyleField('listSummary', '列表简介'),
+        textStyleField('listSummary', '首页和相关推荐简介'),
       ],
     },
     slugField('name', '网址 /products/{网址短名}/'),
@@ -199,45 +200,8 @@ export const Products: CollectionConfig = {
       name: 'standaloneCard',
       type: 'group',
       label: '产品列表卡片',
-      admin: {
-        description: '生产线和单机设备都可设置。只影响前台产品列表；留空时沿用基本信息、公开参数和可见成品。',
-      },
-      fields: [
-        { name: 'title', type: 'text', label: '卡片标题' },
-        textStyleField('title', '卡片标题'),
-        { name: 'summary', type: 'textarea', label: '卡片简介' },
-        textStyleField('summary', '卡片简介'),
-        imageField({ name: 'image', label: '卡片主图', location: '产品列表 › 卡片配图', hint: '生产线横图建议 1920×800 px；单机设备建议 1200×1000 px。单独上传的卡片主图默认按原图比例显示，可在此手动设置。' }),
-        {
-          name: 'specs',
-          type: 'array',
-          label: '卡片参数',
-          maxRows: 3,
-          admin: { description: '最多三组，例如参数名称 Capacity，参数值 1000–3000 kg/h。', components: { RowLabel: titleRowLabel('label') } },
-          fields: [
-            { name: 'label', type: 'text', label: '参数名称', required: true },
-            textStyleField('label', '参数名称'),
-            { name: 'value', type: 'text', label: '参数值', required: true },
-            textStyleField('value', '参数值'),
-          ],
-        },
-        {
-          name: 'materials',
-          type: 'array',
-          label: '适用物料标签',
-          admin: { components: { RowLabel: titleRowLabel('label') } },
-          fields: [
-            { name: 'label', type: 'text', label: '物料名称', required: true },
-            textStyleField('label', '物料名称'),
-          ],
-        },
-        { name: 'detailsLabel', type: 'text', label: '详情按钮文案', admin: { placeholder: 'Learn More' } },
-        textStyleField('detailsLabel', '详情按钮', { opacity: false }),
-        { name: 'inquiryLabel', type: 'text', label: '询价按钮文案', admin: { placeholder: 'Get a Quote' } },
-        textStyleField('inquiryLabel', '询价按钮', { opacity: false }),
-        { name: 'whatsappLabel', type: 'text', label: 'WhatsApp 按钮文案', admin: { placeholder: 'WhatsApp' } },
-        textStyleField('whatsappLabel', 'WhatsApp 按钮', { opacity: false }),
-      ],
+      admin: { hidden: true },
+      fields: productListCardFields(),
     },
     sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND),
     {
