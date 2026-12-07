@@ -151,13 +151,15 @@ export default async function AboutPageView() {
   return (
     <>
       {textStyles}
-      <PageBanner
-        breadcrumb={<Breadcrumbs label={ui.common.breadcrumb} items={[crumbHome(ui.common.home, L), crumbNav('/about/', settings.nav.about, 'about', L)]} />}
-        title={{ text: banner.title, attrs: L(A, 'banner.title') }}
-        subtitle={{ text: banner.subtitle, attrs: L(A, 'banner.subtitle') }}
-      />
-      <div className="lp-about-content">
-        {orderedSections(page.sections, ABOUT_SECTIONS, ABOUT_SECTION_DEFAULT_BACKGROUND).map(({ module, background }) => render(module, background))}
+      <div className="lp-about">
+        <PageBanner
+          breadcrumb={<Breadcrumbs label={ui.common.breadcrumb} items={[crumbHome(ui.common.home, L), crumbNav('/about/', settings.nav.about, 'about', L)]} />}
+          title={{ text: banner.title, attrs: L(A, 'banner.title') }}
+          subtitle={{ text: banner.subtitle, attrs: L(A, 'banner.subtitle') }}
+        />
+        <div className="lp-about-content">
+          {orderedSections(page.sections, ABOUT_SECTIONS, ABOUT_SECTION_DEFAULT_BACKGROUND).map(({ module, background }) => render(module, background))}
+        </div>
       </div>
       <JsonLd data={breadcrumbJsonLd([{ name: ui.common.home, path: '/' }, { name: settings.nav.about, path: '/about/' }])} />
     </>

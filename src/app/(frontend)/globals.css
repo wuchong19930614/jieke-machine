@@ -2981,11 +2981,20 @@ main > .lp-section :is(.lp-case-card, .lp-wide-image > .lp-frame, .lp-split > .l
 }
 
 /* ---------- 关于我们 ---------- */
-.lp-about-content {
+.lp-about {
   --about-card-padding: clamp(18px, 2.2vw, 32px);
+  --about-section-gap: clamp(18px, 2.6vw, 36px);
   display: grid;
-  gap: clamp(26px, 4vw, 56px);
-  padding: calc(42px * var(--space-scale)) var(--gutter);
+  gap: var(--about-section-gap);
+  padding: var(--about-section-gap) var(--gutter) calc(42px * var(--space-scale));
+}
+.lp-about > .lp-page-banner {
+  border-radius: 12px;
+  padding: clamp(22px, 3vw, 42px) var(--about-card-padding);
+}
+.lp-about-content {
+  display: grid;
+  gap: var(--about-section-gap);
 }
 .lp-about-content:empty { display: none; }
 .lp-about-intro { padding: var(--about-card-padding); }
@@ -2996,7 +3005,7 @@ main > .lp-section :is(.lp-case-card, .lp-wide-image > .lp-frame, .lp-split > .l
 .lp-about-intro .lp-split {
   grid-template-columns: minmax(0, 57fr) minmax(0, 43fr);
   gap: clamp(20px, 4vw, 52px);
-  align-items: start;
+  align-items: center;
 }
 .lp-about-intro .lp-split:has(> :only-child) { grid-template-columns: minmax(0, 1fr); }
 .lp-about-intro .lp-kicker { margin-bottom: 8px; }
@@ -3055,6 +3064,6 @@ main > .lp-section :is(.lp-case-card, .lp-wide-image > .lp-frame, .lp-split > .l
 .lp-about-tile-copy p { white-space: pre-line; }
 .lp-about-tile-copy .lp-image-caption { text-align: start; }
 @media (max-width: 767px) {
-  .lp-about-content { padding-block: calc(30px * var(--space-scale)); }
+  .lp-about { padding-bottom: calc(30px * var(--space-scale)); }
   .lp-about-intro .lp-split { grid-template-columns: minmax(0, 1fr); }
 }
