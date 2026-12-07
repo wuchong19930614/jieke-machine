@@ -4,7 +4,7 @@ import { type MigrateUpArgs, sql } from '@payloadcms/db-sqlite'
 
 import { normalizeSpecTable, publicRows } from '../specTable'
 
-type Db = MigrateUpArgs['db']
+type Db = Pick<MigrateUpArgs['db'], 'all' | 'run'>
 type Value = string | number | null
 type Row = Record<string, Value>
 type ProductRow = { id: number; version: boolean; row: Row }
@@ -13,7 +13,7 @@ const clean = (value: Value) => typeof value === 'string' ? value.trim() : ''
 async function insert(db: Db, table: string, values: Row) {
   const columns = Object.keys(values).map((key) => sql.identifier(key))
   const parameters = Object.values(values).map((value) => sql`${value ?? null}`)
-  const result = await db.get<{ id: number | string }>(sql`
+  const [result] = await db.all<{ id: number | string }>(sql`
     INSERT INTO ${sql.identifier(table)} (${sql.join(columns, sql`, `)})
     VALUES (${sql.join(parameters, sql`, `)}) RETURNING id
   `)
@@ -128,11 +128,13 @@ export async function backfillProductList(db: Db) {
     draft.set(id, { id, version: true, row: { ...versionValues(row), id: row.id } })
   }
 
-  const liveUi = await db.get<Row>(sql`SELECT * FROM ui_texts WHERE _status IS NULL OR _status = 'published' ORDER BY id LIMIT 1`)
-  const draftUi = await db.get<Row>(sql`SELECT * FROM _ui_texts_v WHERE latest = 1 AND version__status = 'draft' ORDER BY id DESC LIMIT 1`)
-  let page = await db.get<Row>(sql`SELECT * FROM products_page ORDER BY id LIMIT 1`)
+  const [liveUi] = await db.all<Row>(sql`SELECT * FROM ui_texts WHERE _status IS NULL OR _status = 'published' ORDER BY id LIMIT 1`)
+  const [draftUi] = await db.all<Row>(sql`SELECT * FROM _ui_texts_v WHERE latest = 1 AND version__status = 'draft' ORDER BY id DESC LIMIT 1`)
+  let [page] = await db.all<Row>(sql`SELECT * FROM products_page ORDER BY id LIMIT 1`)
   if (!page && live.length) {
-    page = await db.get<Row>(sql`INSERT INTO products_page (_status) VALUES ('published') RETURNING *`)
+    const [created] = await db.all<Row>(sql`INSERT INTO products_page (_status) VALUES ('published') RETURNING *`)
+    if (!created) throw new Error('Failed to create the product list page')
+    page = created
   }
   if (page) {
     await copyCards(db, 'products_page_cards', Number(page.id), live, false)
@@ -160,9 +162,9 @@ export async function backfillProductList(db: Db) {
 }
 
 export async function restoreProductListDraft(db: Db) {
-  const mark = await db.get<Row>(sql`SELECT draft_id, previous_id FROM _product_list_editor_backfill LIMIT 1`)
+  const [mark] = await db.all<Row>(sql`SELECT draft_id, previous_id FROM _product_list_editor_backfill WHERE draft_id IS NOT NULL LIMIT 1`)
   if (!mark) return
-  const copy = await db.get<Row>(sql`SELECT latest, version__status FROM _products_page_v WHERE id = ${mark.draft_id}`)
+  const [copy] = await db.all<Row>(sql`SELECT latest, version__status FROM _products_page_v WHERE id = ${mark.draft_id}`)
   if (copy?.latest === 1 && copy.version__status === 'draft') {
     await db.run(sql`DELETE FROM _products_page_v WHERE id = ${mark.draft_id}`)
     await db.run(sql`UPDATE _products_page_v SET latest = 1 WHERE id = ${mark.previous_id}`)
