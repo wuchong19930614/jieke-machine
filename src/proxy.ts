@@ -10,12 +10,12 @@ export async function proxy(request: NextRequest) {
     const { getBlogRedirect } = await import('@/lib/server/blogPublic')
     const target = await getBlogRedirect(await getPayloadClient(), slug)
     if (target) {
-      const location = request.nextUrl.clone()
+      const location = new URL(request.url)
       location.pathname = target
       return NextResponse.redirect(location, 301)
     }
     if (!pathname.endsWith('/')) {
-      const location = request.nextUrl.clone()
+      const location = new URL(request.url)
       location.pathname = pathname + '/'
       return NextResponse.redirect(location, 308)
     }
