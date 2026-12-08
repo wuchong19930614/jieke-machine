@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
-import { dirname } from 'node:path'
+import { dirname, join } from 'node:path'
+import { pathToFileURL } from 'node:url'
+import { PassThrough, Writable } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import { createGzip } from 'node:zlib'
+import { dumpDatabase } from '../src/lib/server/backup/dump'
+import { decryptBackup, encryptStream } from '../src/lib/server/backup/crypto'
 import sharp from 'sharp'
 import plannedArticles from './jieke-blog-article-plan-v1.0.2.json'
 import { fileURLToPath } from 'node:url'
@@ -40,7 +46,7 @@ try {
       pageId: 'PROD001', productName: 'Fixture', status: 'verified' },
   })
   const category = await payload.create({
-    collection: 'blog-categories', data: { name: 'Acceptance', slug: 'acceptance', description: 'Fixture category', enabled: true },
+    collection: 'blog-categories', data: { name: 'Acceptance', slug: 'acceptance', description: 'Fixture category', enabled: true, allowIndexing: true },
   })
   const imageData = await sharp({ create: { width: 32, height: 32, channels: 3, background: '#ccc' } }).png().toBuffer()
   const media = await payload.create({
@@ -158,9 +164,78 @@ try {
   assert.equal((await getPublicBlogPost(payload, postSlug + '-next'))?.title, 'Reviewed retry')
   await assert.rejects(observer.execute("UPDATE blog_posts SET slug = '' WHERE _status = 'published'"), /Invalid normalized blog slug/)
 
+  const inlineUpload = { type: 'upload', version: 3, relationTo: 'media', value: media.id }
+  await observer.execute({ sql: "UPDATE media SET alt = '' WHERE id = ?", args: [media.id] })
+  const latestDraft = await payload.update({
+    collection: 'blog-posts', id: post.id, req: initialReq, draft: true, data: {
+      title: 'Latest editorial draft',
+      content: { root: { ...post.content!.root, children: [...post.content!.root.children, inlineUpload] } },
+    },
+  })
+  const missingAlt = { postId: post.id, versionId: await latest() }
+  await runEditorialCommand(initialReq, { ...missingAlt, action: 'submit', key: 'submit-alt-' + runID })
+  await assert.rejects(runEditorialCommand(reviewReq, { ...missingAlt, action: 'approve', key: 'approve-alt-' + runID }), /ALT description/)
+  await payload.update({ collection: 'blog-posts', id: post.id, req: initialReq, draft: true, data: {
+    content: { root: { ...latestDraft.content!.root, children: [
+      ...post.content!.root.children,
+      { ...inlineUpload, fields: { decorative: true } },
+      { ...inlineUpload, fields: { alt: 'Isolated latiao machine housing' } },
+    ] } },
+  } })
+  const updated = { postId: post.id, versionId: await latest() }
+  await runEditorialCommand(initialReq, { ...updated, action: 'submit', key: 'submit-decorative-' + runID })
+  await runEditorialCommand(reviewReq, { ...updated, action: 'approve', key: 'approve-decorative-' + runID })
+  const withdrawal = { ...updated, action: 'withdraw' as const, key: 'withdraw-' + runID, comments: 'Isolated withdrawal' }
+  await assert.rejects(runEditorialCommand(reviewReq, withdrawal), /not authorized/)
+  await assert.rejects(runEditorialCommand(publishReq, { ...withdrawal, comments: '' }), /WITHDRAWAL_REASON_REQUIRED/)
+  const removed = await runEditorialCommand(publishReq, withdrawal)
+  assert.equal(removed.status, 'withdrawn')
+  assert.equal(removed.publishedVersionId, winner.publishedVersionId)
+  assert.deepEqual(await runEditorialCommand(publishReq, withdrawal), removed)
+  assert.equal(await getPublicBlogPost(payload, postSlug + '-next'), null)
+  assert.equal(await getBlogRedirect(payload, postSlug), null)
+  assert.equal(await publishCount(), 3)
+  const newest = await payload.findByID({ collection: 'blog-posts', id: post.id, draft: true })
+  assert.equal(newest.title, 'Latest editorial draft')
+  assert.equal(Number((await observer.execute("SELECT COUNT(*) FROM blog_version_events WHERE review_status = 'withdrawn'")).rows[0][0]), 1)
+  const version = { postId: post.id, versionId: await latest() }
+  await runEditorialCommand(initialReq, { ...version, action: 'submit', key: 'submit-restored-' + runID })
+  await runEditorialCommand(reviewReq, { ...version, action: 'approve', key: 'approve-restored-' + runID })
+  await runEditorialCommand(publishReq, { ...version, action: 'publish', key: 'republish-' + runID })
+  assert.equal((await getPublicBlogPost(payload, postSlug + '-next'))?.title, 'Latest editorial draft')
+
+  const backupKey = Buffer.from(randomUUID().replaceAll('-', ''), 'ascii')
+  const dump = new PassThrough()
+  const chunks: Buffer[] = []
+  const archived = pipeline(dump, createGzip(), encryptStream(backupKey), new Writable({
+    write(chunk: Buffer, _encoding, done) { chunks.push(chunk); done() },
+  }))
+  await observer.execute('DROP TABLE acceptance_deferred')
+  try {
+    await dumpDatabase(observer, (chunk) => { dump.write(chunk) })
+  } finally {
+    dump.end()
+    await archived
+  }
+  const restored = createClient({ url: pathToFileURL(join(dirname(fileURLToPath(database)), 'restored.sqlite')).href })
+  try {
+    await restored.executeMultiple(decryptBackup(Buffer.concat(chunks), backupKey))
+    const tables = await observer.execute("SELECT name FROM sqlite_master WHERE type='table' AND (name LIKE 'blog_%' OR name LIKE '_blog_%')")
+    for (const { name } of tables.rows) {
+      assert(typeof name === 'string' && /^_?[a-z_]+$/.test(name))
+      const query = 'SELECT * FROM "' + name + '" ORDER BY rowid'
+      assert.deepEqual((await restored.execute(query)).rows, (await observer.execute(query)).rows, name)
+    }
+    assert.equal((await restored.execute('PRAGMA integrity_check')).rows[0][0], 'ok')
+    assert.equal((await restored.execute('PRAGMA foreign_key_check')).rows.length, 0)
+    assert.equal((await restored.execute({ sql: 'SELECT title FROM blog_posts WHERE id = ? AND _status = ?', args: [post.id, 'published'] })).rows[0].title, 'Latest editorial draft')
+  } finally {
+    restored.close()
+  }
+
   const integrity = await observer.execute('PRAGMA quick_check')
   assert.equal(integrity.rows[0][0], 'ok')
-  console.log('PASS: permission, native drafts, review, publish, public version, replay, conflicts, independent audit, COMMIT rejection, rollback, retry, discarded receipt, concurrent replay, slug history, 45 planned IDs, repeated import and SQLite integrity')
+  console.log('PASS: permission, native drafts, review, publish, public version, replay, conflicts, independent audit, COMMIT rejection, rollback, retry, discarded receipt, concurrent replay, slug history, 45 planned IDs, repeated import, ALT, controlled withdrawal, encrypted backup/restore and SQLite integrity')
 } finally {
   observer.close()
   await payload.destroy()

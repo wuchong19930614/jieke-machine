@@ -1,9 +1,10 @@
+import { lexicalEditor, UploadFeature } from '@payloadcms/richtext-lexical'
 import { APIError, type CollectionConfig } from 'payload'
 
 import { denyAll } from '@/access'
 import { previewUrl } from '@/lib/previewPath'
 import { getBlogPlan, normalizeBlogSlug } from '@/lib/blogEditorial'
-import { blogWriter, guardBlogStorage } from '@/lib/server/blogAccess'
+import { blogWriter, guardBlogStorage, isBlogPublication } from '@/lib/server/blogAccess'
 
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
@@ -20,7 +21,7 @@ export const BlogPosts: CollectionConfig = {
   hooks: {
     beforeOperation: [guardBlogStorage],
     beforeChange: [async ({ data, req }) => {
-      if (data._status === 'published') return data
+      if (isBlogPublication(req)) return data
       const { docs: [claim] } = await req.payload.find({
         collection: 'blog-slug-claims', where: { slug: { equals: data.slug } }, depth: 0, limit: 1, req,
       })
@@ -60,7 +61,18 @@ export const BlogPosts: CollectionConfig = {
     { name: 'excerpt', type: 'textarea' },
     { name: 'coverImage', type: 'upload', relationTo: 'media' },
     { name: 'coverAlt', type: 'text' },
-    { name: 'content', type: 'richText' },
+    {
+      name: 'content', type: 'richText',
+      editor: lexicalEditor({
+        features: ({ rootFeatures }) => [
+          ...rootFeatures.filter((feature) => feature.key !== 'upload'),
+          UploadFeature({ enabledCollections: ['media'], collections: { media: { fields: [
+            { name: 'decorative', type: 'checkbox', label: '纯装饰图片' },
+            { name: 'alt', type: 'text', label: '此位置的图片描述', admin: { condition: (_: unknown, data: { decorative?: boolean }) => !data?.decorative } },
+          ] } } }),
+        ],
+      }),
+    },
     { name: 'seoTitle', type: 'text' },
     { name: 'seoDescription', type: 'textarea' },
     { name: 'focusKeyword', type: 'text' },

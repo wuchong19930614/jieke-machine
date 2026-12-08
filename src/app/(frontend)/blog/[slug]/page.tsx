@@ -10,7 +10,7 @@ import { notFound } from 'next/navigation'
 import { RichText } from '@/components/RichText'
 import { getPayloadClient } from '@/lib/payload'
 import { siteUrl } from '@/lib/previewPath'
-import { indexingAllowed, JsonLd } from '@/lib/seo'
+import { buildMetadata, JsonLd } from '@/lib/seo'
 import { blogPath, getPublicBlogPost, getPublicBlogPosts } from '@/lib/server/blogPublic'
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> }
@@ -34,11 +34,13 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const preview = (await searchParams).preview === '1'
   const article = await getArticle((await params).slug, preview)
   if (!article) notFound()
-  return {
-    title: article.seoTitle || article.title, description: article.seoDescription || article.excerpt || undefined,
-    alternates: { canonical: siteUrl() + blogPath(article.slug) },
-    robots: preview || article.noindex || !indexingAllowed(await getSettings(false)) ? { index: false, follow: true } : undefined,
-  }
+  const cover = typeof article.coverImage === 'object' ? article.coverImage : null
+  const metadata = buildMetadata({
+    settings: await getSettings(false), path: blogPath(article.slug), pageName: article.title,
+    description: article.excerpt, seo: article, image: cover ? { ...cover, alt: article.coverAlt || cover.alt } : null,
+    noindex: preview,
+  })
+  return { ...metadata, openGraph: { ...metadata.openGraph, type: 'article' } }
 }
 
 export default async function BlogArticlePage({ params, searchParams }: Props) {
@@ -60,7 +62,7 @@ export default async function BlogArticlePage({ params, searchParams }: Props) {
     {article.author && <p>{article.author}</p>}
     {article.publishedAt && <time dateTime={article.publishedAt}>{article.publishedAt.slice(0, 10)}</time>}
     {image && <img src={image} alt={article.coverAlt ?? ''} />}
-    <RichText data={article.content} />
+    <RichText data={article.content} articleImages />
     {primary && <p><Link href={'/products/' + primary.slug + '/'}>View related equipment</Link></p>}
     {related.length > 0 && <section><h2>Related articles</h2><ul>
       {related.map((item) => <li key={item.id}><Link href={blogPath(item.slug)}>{item.title}</Link></li>)}

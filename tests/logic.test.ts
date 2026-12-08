@@ -467,8 +467,11 @@ describe('第二批：自定义比例、模块背景、点击跳转', async () =
     // 自定义色没填好时按“默认”处理
     expect(backgroundProps({ value: 'custom', color: 'red' }, 'lp-bg-blue')).toEqual({ className: 'lp-bg-blue' })
     const withImage = backgroundProps({ value: 'cream', image: { url: '/api/cms/media/file/a.jpg' }, overlay: 60 })
-    expect(withImage.className).toBe('lp-bg-dark lp-bg-custom')
-    expect(String(withImage.style?.backgroundImage)).toContain('rgb(10 25 40 / 0.6)')
+    expect(withImage.className).toBe('lp-bg-dark lp-bg-custom lp-bg-image')
+    expect(withImage.style).toMatchObject({
+      '--section-image': expect.stringMatching(/rgb\(10 25 40 \/ 0\.6\).*a\.jpg/),
+      '--section-image-position': '50% 50%',
+    })
   })
 
   it('点击跳转：按类型生成链接，选“默认”或没选完整时交给调用处决定', () => {

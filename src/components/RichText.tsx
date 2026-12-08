@@ -8,8 +8,14 @@ import { frontendPath } from '@/lib/previewPath'
 import { richTextStyles } from '@/lib/richTextStyles'
 
 // 内部链接（指向产品、案例、辅助页面）换成前台网址；不传时 Payload 会输出 href="#"
-const converters: JSXConvertersFunction = ({ defaultConverters }) => ({
+const converters = (articleImages: boolean): JSXConvertersFunction => ({ defaultConverters }) => ({
   ...defaultConverters,
+  ...(articleImages ? {
+    upload: ({ node }) => {
+      const { value, fields } = node as unknown as { value?: { url?: string; alt?: string }; fields?: { decorative?: boolean; alt?: string } }
+      return value?.url ? <img src={value.url} alt={fields?.decorative === true ? '' : (fields?.alt?.trim() ?? value.alt ?? '')} /> : null
+    },
+  } : {}),
   text: (args) => {
     const state = (args.node as unknown as { $?: Record<string, unknown> }).$
     const preset = (key: keyof typeof richTextStyles) => {
@@ -43,11 +49,11 @@ export function hasRichText(value: unknown): boolean {
   return JSON.stringify(root.children).includes('"type":"upload"')
 }
 
-export function RichText({ data, className, attrs }: { data: unknown; className?: string; attrs?: LocateAttrs }) {
+export function RichText({ data, className, attrs, articleImages = false }: { data: unknown; className?: string; attrs?: LocateAttrs; articleImages?: boolean }) {
   if (!hasRichText(data)) return null
   return (
     <div className={`lp-rich ${className ?? ''}`} {...attrs}>
-      <LexicalRichText data={data as SerializedEditorState} converters={converters} disableContainer />
+      <LexicalRichText data={data as SerializedEditorState} converters={converters(articleImages)} disableContainer />
     </div>
   )
 }

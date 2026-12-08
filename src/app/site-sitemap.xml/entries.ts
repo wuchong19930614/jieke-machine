@@ -3,12 +3,7 @@ import type { MetadataRoute } from 'next'
 
 import { casePageCount } from '@/components/CaseList'
 import { getPayloadClient } from '@/lib/payload'
-import { blogCategoryCanIndex, blogCategoryPath, blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
-import { indexingAllowed } from '@/lib/seo'
-import { getSettings } from '@/lib/data'
 import { siteUrl } from '@/lib/previewPath'
-
-export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
@@ -41,20 +36,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pageDates = Object.fromEntries((pages as { slug: string; updatedAt: string }[]).map((p) => [p.slug, p.updatedAt]))
   for (const slug of ['privacy-policy', 'cookie-notice']) entries.push({ url: `${base}/${slug}/`, lastModified: pageDates[slug] })
 
-  if (indexingAllowed(await getSettings(false))) {
-    const where = { noindex: { not_equals: true } }
-    const posts = await getPublicBlogPosts(payload, where, 100)
-    if (posts.totalDocs) entries.push({ url: base + blogPath() })
-    for (let page = 1; page <= posts.totalPages; page++) {
-      const { docs } = page === 1 ? posts : await getPublicBlogPosts(payload, where, 100, page)
-      for (const post of docs) entries.push({ url: base + blogPath(post.slug), lastModified: post.updatedAt })
-    }
-    const { docs: categories } = await payload.find({
-      collection: 'blog-categories', pagination: false, where: { enabled: { equals: true }, allowIndexing: { equals: true } },
-    })
-    for (const category of categories) {
-      if (await blogCategoryCanIndex(payload, category)) entries.push({ url: base + blogCategoryPath(category.slug) })
-    }
-  }
   return entries
 }

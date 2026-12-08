@@ -3,12 +3,13 @@ import { createWriteStream } from 'node:fs'
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { PassThrough } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
 import { createGzip } from 'node:zlib'
 
 import { createClient } from '@libsql/client'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, onTestFinished } from 'vitest'
 
 import { decryptBackup, encryptStream } from '@/lib/server/backup/crypto'
 import { dumpDatabase } from '@/lib/server/backup/dump'
@@ -19,12 +20,13 @@ beforeAll(async () => {
   dir = await mkdtemp(path.join(tmpdir(), 'jk-backup-test-'))
 })
 afterAll(async () => {
-  await rm(dir, { recursive: true, force: true })
+  await rm(dir, { recursive: true, force: true, maxRetries: 6, retryDelay: 100 })
 })
 
 describe('数据库备份', () => {
   it('导出加密后可以完整恢复', async () => {
-    const source = createClient({ url: `file:${path.join(dir, 'source.db')}`, intMode: 'bigint' })
+    const source = createClient({ url: pathToFileURL(path.join(dir, 'source.db')).href, intMode: 'bigint' })
+    onTestFinished(() => source.close())
     await source.executeMultiple(`
       PRAGMA foreign_keys=ON;
       CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL UNIQUE, data TEXT, blob BLOB);
@@ -59,7 +61,8 @@ describe('数据库备份', () => {
 
     // 解密并导入新库
     const sql = decryptBackup(await readFile(encFile), key)
-    const restored = createClient({ url: `file:${path.join(dir, 'restored.db')}`, intMode: 'bigint' })
+    const restored = createClient({ url: pathToFileURL(path.join(dir, 'restored.db')).href, intMode: 'bigint' })
+    onTestFinished(() => restored.close())
     await restored.executeMultiple(sql)
 
     const compare = async (query: string) => {
@@ -81,7 +84,5 @@ describe('数据库备份', () => {
 
     // 密钥错误时无法解密
     expect(() => decryptBackup(Buffer.from('not a backup'), key)).toThrow()
-    source.close()
-    restored.close()
   }, 30000)
 })
