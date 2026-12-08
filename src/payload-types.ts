@@ -2584,7 +2584,7 @@ export interface BlogVersionEvent {
   articleCode: string;
   article: number | BlogPost;
   versionId: number;
-  reviewStatus: 'draft' | 'pending-review' | 'approved' | 'rejected' | 'published';
+  reviewStatus: 'draft' | 'pending-review' | 'approved' | 'rejected' | 'published' | 'withdrawn';
   actor: number | User;
   contentHash: string;
   snapshot: string;

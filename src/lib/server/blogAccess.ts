@@ -9,6 +9,10 @@ export const blogWriter: Access = ({ req }) => {
 
 const publicationRequests = new WeakSet<PayloadRequest>()
 
+export function isBlogPublication(req: PayloadRequest) {
+  return publicationRequests.has(req)
+}
+
 export async function withBlogPublication<T>(req: PayloadRequest, action: () => Promise<T>): Promise<T> {
   publicationRequests.add(req)
   try {

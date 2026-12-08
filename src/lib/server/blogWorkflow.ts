@@ -57,18 +57,37 @@ async function applyEditorialCommand(source: PayloadRequest, command: EditorialC
         const { docs: [latest] } = await payload.findVersions({
           collection: 'blog-posts', where: { parent: { equals: postId } }, depth: 0, limit: 1, sort: '-id', req,
         })
-        if (!latest || Number(latest.id) !== versionId || latest.version._status !== 'draft') {
+        if (!latest || Number(latest.id) !== versionId || (action !== 'withdraw' && latest.version._status !== 'draft')) {
           throw new APIError('VERSION_CONFLICT', 409)
         }
         const candidate = latest.version
-        const { contentHash, snapshot } = snapshotBlogVersion(candidate)
+        let { contentHash, snapshot } = snapshotBlogVersion(candidate)
         const { docs: [event] } = await payload.find({
           collection: 'blog-version-events', where: { article: { equals: postId }, versionId: { equals: versionId } },
           depth: 0, limit: 1, sort: '-id', req,
         })
 
         let result: EditorialResult
-        if (action !== 'publish') {
+        if (action === 'withdraw') {
+          if (!command.comments?.trim()) throw new APIError('WITHDRAWAL_REASON_REQUIRED', 400)
+          const current = await payload.findByID({ collection: 'blog-posts', id: postId, draft: false, depth: 0, req })
+          if (current._status !== 'published') throw new APIError('ARTICLE_NOT_PUBLIC', 409)
+          const { docs: [release] } = await payload.find({
+            collection: 'blog-version-events', req, depth: 0, limit: 1, sort: '-id',
+            where: { article: { equals: postId }, reviewStatus: { equals: 'published' } },
+          })
+          if (!release?.publishedVersionId) throw new APIError('PUBLISHED_SNAPSHOT_REQUIRED', 409)
+          const publicSnapshot = snapshotBlogVersion(current)
+          contentHash = publicSnapshot.contentHash
+          snapshot = publicSnapshot.snapshot
+          const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...data } = candidate
+          const withdrawn = await withBlogPublication(req, () => payload.update({
+            collection: 'blog-posts', id: postId, req, draft: false, publishAllLocales: false, depth: 0,
+            data: { ...data, _status: 'draft' },
+          }))
+          if (withdrawn._status !== 'draft') throw new APIError('WITHDRAWAL_FAILED', 500)
+          result = { postId, versionId, status: 'withdrawn', publishedVersionId: release.publishedVersionId, publicUrl: '/blog/' + current.slug + '/' }
+        } else if (action !== 'publish') {
           if (action === 'submit' ? Boolean(event) : event?.reviewStatus !== 'pending-review') {
             throw new APIError('INVALID_REVIEW_TRANSITION', 409)
           }
@@ -156,7 +175,7 @@ async function applyEditorialCommand(source: PayloadRequest, command: EditorialC
 type EditorialResult = {
   postId: number
   versionId: number
-  status: 'pending-review' | 'approved' | 'rejected' | 'published'
+  status: 'pending-review' | 'approved' | 'rejected' | 'published' | 'withdrawn'
   publishedVersionId?: number
   publicUrl?: string
 }

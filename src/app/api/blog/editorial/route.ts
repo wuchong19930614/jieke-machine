@@ -9,7 +9,7 @@ import { checkBlogAuthority } from '@/lib/server/blogReviewPolicy'
 import { checkStaff } from '@/lib/staffAuth'
 
 const commandSchema = z.object({
-  action: z.enum(['submit', 'approve', 'reject', 'publish']),
+  action: z.enum(['submit', 'approve', 'reject', 'publish', 'withdraw']),
   postId: z.number().int().positive(),
   versionId: z.number().int().positive(),
   key: z.string().min(8).max(120).regex(/^[a-zA-Z0-9:_-]+$/),
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
 
   try {
     const result = await runEditorialCommand(req, parsed.data)
-    if (result.status === 'published') {
+    if (result.status === 'published' || result.status === 'withdrawn') {
       // A replay refreshes the same public paths if a previous request stopped after COMMIT.
       revalidatePath('/blog', 'layout')
       revalidatePath('/sitemap.xml')
@@ -65,9 +65,10 @@ export async function GET(request: Request) {
     depth: 0, limit: 1, sort: '-id', req,
   })
   const status = latest.version._status === 'published' ? 'published' : event?.reviewStatus ?? 'draft'
+  const article = await payload.findByID({ collection: 'blog-posts', id: postId, draft: false, depth: 0, req })
   const transitions = status === 'draft' ? ['submit'] as const : status === 'pending-review' ?
     ['approve', 'reject'] as const : status === 'approved' ? ['publish'] as const : []
-  const available = await Promise.all(transitions.map(async (action) => {
+  const available = await Promise.all([...transitions, ...(article._status === 'published' ? ['withdraw'] as const : [])].map(async (action) => {
     try {
       await checkBlogAuthority(req, action)
       return action

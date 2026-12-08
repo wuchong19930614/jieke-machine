@@ -71,7 +71,7 @@ export const BlogVersionEvents: CollectionConfig = {
     { name: 'articleCode', type: 'text', required: true, index: true },
     { name: 'article', type: 'relationship', relationTo: 'blog-posts', required: true, index: true },
     { name: 'versionId', type: 'number', required: true, index: true },
-    { name: 'reviewStatus', type: 'select', options: ['draft', 'pending-review', 'approved', 'rejected', 'published'], required: true },
+    { name: 'reviewStatus', type: 'select', options: ['draft', 'pending-review', 'approved', 'rejected', 'published', 'withdrawn'], required: true },
     { name: 'actor', type: 'relationship', relationTo: 'users', required: true },
     { name: 'contentHash', type: 'text', required: true },
     { name: 'snapshot', type: 'textarea', required: true },

@@ -3,9 +3,9 @@
 import { useDocumentInfo, useFormModified } from '@payloadcms/ui'
 import { useEffect, useRef, useState } from 'react'
 
-const labels = { submit: '提交审核', approve: '批准', reject: '驳回', publish: '发布已批准版本' }
+const labels = { submit: '提交审核', approve: '批准', reject: '驳回', publish: '发布已批准版本', withdraw: '下架公开版本' }
 const statuses: Record<string, string> = {
-  draft: '草稿', 'pending-review': '待审核', approved: '已批准', rejected: '已驳回', published: '已发布',
+  draft: '草稿', 'pending-review': '待审核', approved: '已批准', rejected: '已驳回', published: '已发布', withdrawn: '已下架',
 }
 type Action = keyof typeof labels
 type State = { versionId: number; status: string; actions: Action[]; comments?: string }
@@ -73,14 +73,14 @@ export function BlogEditorialField() {
     {!id && <p>保存草稿后即可提交审核。</p>}
     {modified && <p>请先保存草稿。</p>}
     {state && <p>版本 {state.versionId} · {statuses[state.status]} {state.comments}</p>}
-    {state?.actions.includes('reject') && <label>审核意见
+    {(state?.actions.includes('reject') || state?.actions.includes('withdraw')) && <label>审核意见或下架原因
       <textarea maxLength={2000} value={comments} onChange={(event) => setComments(event.target.value)} />
     </label>}
     {state?.actions.includes('approve') && <label>
       <input type="checkbox" checked={topicConfirmed} onChange={(event) => setTopicConfirmed(event.target.checked)} /> 已人工确认选题
     </label>}
     <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.5rem' }}>
-      {state?.actions.map((action) => <button key={action} type="button" disabled={action === 'reject' && !comments.trim()}
+      {state?.actions.map((action) => <button key={action} type="button" disabled={(action === 'reject' || action === 'withdraw') && !comments.trim()}
         onClick={() => void send(action)}>{labels[action]}</button>)}
     </div>
     {message && <p role="status">{message}</p>}
