@@ -74,6 +74,8 @@ export interface Config {
     inquiries: Inquiry;
     users: User;
     backups: Backup;
+    'blog-categories': BlogCategory;
+    'blog-posts': BlogPost;
     redirects: Redirect;
     exports: Export;
     imports: Import;
@@ -93,6 +95,8 @@ export interface Config {
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     backups: BackupsSelect<false> | BackupsSelect<true>;
+    'blog-categories': BlogCategoriesSelect<false> | BlogCategoriesSelect<true>;
+    'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
@@ -368,9 +372,6 @@ export interface Product {
    * 前台位置：网址 /products/{网址短名}/。留空时按英文名称自动生成；修改后系统自动把旧网址永久跳转到新网址
    */
   slug: string;
-  /**
-   * 生产线和单机设备都可设置。只影响前台产品列表；留空时沿用基本信息、公开参数和可见成品。
-   */
   standaloneCard?: {
     title?: string | null;
     titleStyle?:
@@ -483,7 +484,7 @@ export interface Product {
       | null;
   };
   /**
-   * 前台位置：产品详情。拖动调整模块顺序；取消“显示”后整个模块在前台隐藏；模块没有内容时也会自动隐藏
+   * 前台位置：产品详情。拖动调整顺序；可移除模块，至少保留一个。移除只影响展示，重新添加时可继续使用已有内容。取消“显示”可暂时隐藏模块
    */
   sections?:
     | {
@@ -2487,6 +2488,74 @@ export interface Backup {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-categories".
+ */
+export interface BlogCategory {
+  id: number;
+  name: string;
+  slug: string;
+  description: string;
+  enabled?: boolean | null;
+  allowIndexing?: boolean | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts".
+ */
+export interface BlogPost {
+  id: number;
+  articleId: string;
+  title: string;
+  slug: string;
+  productId: string;
+  targetPageId: string;
+  primaryProduct?: (number | null) | Product;
+  category?: (number | null) | BlogCategory;
+  excerpt?: string | null;
+  coverImage?: (number | null) | Media;
+  coverAlt?: string | null;
+  content?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
+  focusKeyword?: string | null;
+  supportingKeywords?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  relatedProducts?: (number | Product)[] | null;
+  relatedArticles?: (number | BlogPost)[] | null;
+  author?: string | null;
+  noindex?: boolean | null;
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
  * 产品或案例修改网址短名时自动新增；一般不需要手工维护
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2738,6 +2807,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'backups';
         value: number | Backup;
+      } | null)
+    | ({
+        relationTo: 'blog-categories';
+        value: number | BlogCategory;
+      } | null)
+    | ({
+        relationTo: 'blog-posts';
+        value: number | BlogPost;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -3282,6 +3359,50 @@ export interface BackupsSelect<T extends boolean = true> {
   error?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-categories_select".
+ */
+export interface BlogCategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  description?: T;
+  enabled?: T;
+  allowIndexing?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-posts_select".
+ */
+export interface BlogPostsSelect<T extends boolean = true> {
+  articleId?: T;
+  title?: T;
+  slug?: T;
+  productId?: T;
+  targetPageId?: T;
+  primaryProduct?: T;
+  category?: T;
+  excerpt?: T;
+  coverImage?: T;
+  coverAlt?: T;
+  content?: T;
+  seoTitle?: T;
+  seoDescription?: T;
+  focusKeyword?: T;
+  supportingKeywords?: T;
+  relatedProducts?: T;
+  relatedArticles?: T;
+  author?: T;
+  noindex?: T;
+  publishedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -8018,7 +8139,7 @@ export interface AboutPage {
       | boolean
       | null;
     /**
-     * 前台位置：关于我们 › 公司介绍右侧。建议尺寸：1200×900 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+     * 前台位置：关于我们 › 公司介绍右侧。建议上传 1200×800 px 或更大的清晰原图。 默认和「完整展示」按原图比例显示。选择「填满裁切」时可指定图框比例。
      */
     image?: (number | null) | Media;
     /**
@@ -10315,6 +10436,8 @@ export interface TaskCreateCollectionExport {
       | 'inquiries'
       | 'users'
       | 'backups'
+      | 'blog-categories'
+      | 'blog-posts'
       | 'redirects'
       | 'exports'
       | 'imports';
