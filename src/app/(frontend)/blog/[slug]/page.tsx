@@ -46,6 +46,7 @@ export default async function BlogArticlePage({ params, searchParams }: Props) {
   const preview = (await searchParams).preview === '1'
   const article = await getArticle((await params).slug, preview)
   if (!article) notFound()
+  const publisherName = preview ? '' : (await getSettings(false)).companyName
   const image = typeof article.coverImage === 'object' ? article.coverImage?.url : undefined
   const product = typeof article.primaryProduct === 'object' ? article.primaryProduct : null
   const primary = product?._status === 'published' && product.slug ? product : null
@@ -66,6 +67,8 @@ export default async function BlogArticlePage({ params, searchParams }: Props) {
     </ul></section>}
     {!preview && <JsonLd data={{
       '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
+      description: article.seoDescription || article.excerpt || undefined,
+      publisher: publisherName ? { '@type': 'Organization', name: publisherName } : undefined,
       mainEntityOfPage: siteUrl() + blogPath(article.slug), datePublished: article.publishedAt,
       dateModified: article.updatedAt, image: image ? new URL(image, siteUrl()).href : undefined,
       author: article.author ? { '@type': 'Person', name: article.author } : undefined,
