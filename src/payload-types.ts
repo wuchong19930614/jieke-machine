@@ -2503,6 +2503,7 @@ export interface BlogCategory {
   name: string;
   slug: string;
   description: string;
+  sortOrder?: number | null;
   enabled?: boolean | null;
   allowIndexing?: boolean | null;
   seoTitle?: string | null;
@@ -3438,6 +3439,7 @@ export interface BlogCategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   description?: T;
+  sortOrder?: T;
   enabled?: T;
   allowIndexing?: T;
   seoTitle?: T;

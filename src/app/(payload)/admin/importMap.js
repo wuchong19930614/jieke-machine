@@ -1,4 +1,4 @@
-import { BlogEditorialField } from '@/admin/components/BlogEditorialField'
+import { BlogEditorialField, HideGenericBlogPublication } from '@/admin/components/BlogEditorialField'
 import { TextStyleField as TextStyleField_54b291b1e743e51c38fe93e073d9d564 } from '@/admin/components/TextStyleField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -69,6 +69,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  '@/admin/components/BlogEditorialField#HideGenericBlogPublication': HideGenericBlogPublication,
   '@/admin/components/BlogEditorialField#BlogEditorialField': BlogEditorialField,
   "@/admin/components/TextStyleField#TextStyleField": TextStyleField_54b291b1e743e51c38fe93e073d9d564,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,

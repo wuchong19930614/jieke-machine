@@ -6,7 +6,7 @@ export async function BlogList({ page, category }: { page: number; category?: { 
   const payload = await getPayloadClient()
   const [posts, categories] = await Promise.all([
     getPublicBlogPosts(payload, category ? { category: { equals: category.id } } : {}, 12, page),
-    payload.find({ collection: 'blog-categories', depth: 0, pagination: false, sort: 'id', where: { enabled: { equals: true } } }),
+    payload.find({ collection: 'blog-categories', depth: 0, pagination: false, sort: ['sortOrder', 'id'], where: { enabled: { equals: true } } }),
   ])
   const path = category ? blogCategoryPath(category.slug) : blogPath()
   const pageURL = (number: number) => number === 1 ? path : path + '?page=' + number
@@ -18,7 +18,11 @@ export async function BlogList({ page, category }: { page: number; category?: { 
     </nav>
     {posts.docs.length ? <ul>{posts.docs.map((article) => (
       <li key={article.id}>
-        <Link href={blogPath(article.slug)}><h2>{article.title}</h2></Link>
+        <Link href={blogPath(article.slug)}>
+          {typeof article.coverImage === 'object' && article.coverImage?.url &&
+            <img src={article.coverImage.url} alt={article.coverAlt ?? ''} width={320} loading="lazy" />}
+          <h2>{article.title}</h2>
+        </Link>
         {article.excerpt && <p>{article.excerpt}</p>}
       </li>
     ))}</ul> : <p>No articles are available.</p>}

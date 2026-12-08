@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 
+import { createClient, type Config } from '@libsql/client'
 import { sql } from '@payloadcms/db-sqlite'
 import { APIError, createLocalReq, type PayloadRequest } from 'payload'
 
@@ -123,15 +124,27 @@ async function applyEditorialCommand(source: PayloadRequest, command: EditorialC
     })
   } catch (error) {
     if (!writeCompleted || actorId === undefined) throw error
+    // Use a fresh primary connection after the writer has exited its transaction.
+    let observer: ReturnType<typeof createClient> | undefined
     try {
-      // This query runs after the transaction has exited and uses the main database client.
-      const [previous] = await payload.db.drizzle.all<{ fingerprint: string; result: string }>(sql`
-        SELECT fingerprint, result FROM blog_editorial_receipts WHERE actor_id = ${actorId}
-          AND action = ${action} AND request_key = ${key}`)
-      if (previous?.fingerprint === fingerprint) return JSON.parse(previous.result) as EditorialResult
+      const clientConfig = 'clientConfig' in payload.db ? payload.db.clientConfig : null
+      if (!clientConfig || typeof clientConfig !== 'object' || !('url' in clientConfig) || typeof clientConfig.url !== 'string') {
+        throw new Error('The Payload SQLite adapter does not expose its client configuration')
+      }
+      observer = createClient(clientConfig as Config)
+      const { rows: [previous] } = await observer.execute({
+        sql: 'SELECT fingerprint, result FROM blog_editorial_receipts WHERE actor_id = ? AND action = ? AND request_key = ?',
+        args: [actorId, action, key],
+      })
+      if (previous?.fingerprint === fingerprint && typeof previous.result === 'string') {
+        return JSON.parse(previous.result) as EditorialResult
+      }
       if (previous) throw new APIError('REQUEST_KEY_CONFLICT', 409)
     } catch (verificationError) {
       if (verificationError instanceof APIError) throw verificationError
+      payload.logger.warn({ msg: 'Unable to verify article transaction receipt' })
+    } finally {
+      observer?.close()
     }
     for (let cause: unknown = error; cause instanceof Error; cause = cause.cause) {
       if ('code' in cause && String(cause.code).startsWith('SQLITE_CONSTRAINT')) throw error

@@ -14,6 +14,7 @@ import { fileURLToPath } from 'url'
 
 import { isContentRole, isLoggedIn } from './access'
 import { Backups } from './collections/Backups'
+import { blogEditorialReceipts } from './lib/server/blogSchema'
 import { BlogCategories } from './collections/BlogCategories'
 import { BlogPosts } from './collections/BlogPosts'
 import { BlogSlugClaims, BlogVersionEvents, ProductPageCMSMapping } from './collections/BlogWorkflow'
@@ -125,6 +126,7 @@ export default buildConfig({
   }),
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: sqliteAdapter({
+    afterSchemaInit: [({ schema }) => ({ ...schema, tables: { ...schema.tables, blog_editorial_receipts: blogEditorialReceipts } })],
     client: {
       url: process.env.DATABASE_URI || 'file:./dev.db',
       authToken: process.env.DATABASE_AUTH_TOKEN || undefined,

@@ -86,3 +86,5 @@ export function BlogEditorialField() {
     {message && <p role="status">{message}</p>}
   </fieldset>
 }
+
+export function HideGenericBlogPublication() { return null }

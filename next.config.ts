@@ -86,7 +86,7 @@ const nextConfig: NextConfig = {
       // 前台页面统一补结尾斜杠；排除接口、后台、静态资源和带扩展名的文件（sitemap.xml、robots.txt 等）
       // Next 会在规则末尾自动追加可选斜杠，(?!.*/$) 用来排除已经带斜杠的地址，避免自己跳自己
       {
-        source: '/:path((?!api(?:/|$)|admin(?:/|$)|_next/)(?![^?]*\\.[a-zA-Z0-9]{2,5}$)(?!.*/$).*[^/])',
+        source: '/:path((?!api(?:/|$)|admin(?:/|$)|_next/|blog/[a-z0-9-]+$)(?![^?]*\\.[a-zA-Z0-9]{2,5}$)(?!.*/$).*[^/])',
         destination: '/:path/',
         permanent: true,
       },

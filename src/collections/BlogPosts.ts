@@ -9,6 +9,10 @@ export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
   admin: {
     group: 'Blog', useAsTitle: 'title', defaultColumns: ['title', 'articleId', 'slug', 'updatedAt'],
+    components: { edit: {
+      PublishButton: '@/admin/components/BlogEditorialField#HideGenericBlogPublication',
+      UnpublishButton: '@/admin/components/BlogEditorialField#HideGenericBlogPublication',
+    } },
     preview: (doc) => typeof doc.slug === 'string' ? previewUrl({ collection: 'blog-posts', slug: doc.slug }) : null,
   },
   access: { create: blogWriter, update: blogWriter, read: blogWriter, readVersions: blogWriter, delete: denyAll },

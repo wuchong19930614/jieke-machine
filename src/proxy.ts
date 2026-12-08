@@ -14,6 +14,11 @@ export async function proxy(request: NextRequest) {
       location.pathname = target
       return NextResponse.redirect(location, 301)
     }
+    if (!pathname.endsWith('/')) {
+      const location = request.nextUrl.clone()
+      location.pathname = pathname + '/'
+      return NextResponse.redirect(location, 308)
+    }
     return NextResponse.next()
   }
 

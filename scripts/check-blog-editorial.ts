@@ -15,6 +15,7 @@ assert(!process.env.DATABASE_AUTH_TOKEN)
 process.chdir(dirname(fileURLToPath(database)))
 const { getPayloadClient } = await import('../src/lib/payload')
 const { runEditorialCommand } = await import('../src/lib/server/blogWorkflow')
+const { initializeBlogMappings } = await import('../src/lib/server/blogMapping')
 const { importBlogDrafts } = await import('../src/lib/server/blogImport')
 const { getPublicBlogPost, getBlogRedirect } = await import('../src/lib/server/blogPublic')
 
@@ -122,6 +123,30 @@ try {
     assert.deepEqual(replay, recovered)
   }
   assert.equal(await publishCount(), 2)
+  await payload.update({ collection: 'blog-posts', id: post.id, req: initialReq, draft: true, data: { title: 'Rejected edit' } })
+  const rejected = { postId: post.id, versionId: await latest() }
+  await runEditorialCommand(initialReq, { ...rejected, action: 'submit', key: 'submit-reject-' + runID })
+  await assert.rejects(runEditorialCommand(reviewReq, { ...rejected, action: 'reject', key: 'reject-no-reason-' + runID }), /REJECTION_REASON_REQUIRED/)
+  await runEditorialCommand(reviewReq, { ...rejected, action: 'reject', key: 'reject-' + runID, comments: 'Fixture rejection' })
+  await assert.rejects(runEditorialCommand(publishReq, { ...rejected, action: 'publish', key: 'publish-rejected-' + runID }), /APPROVED_SNAPSHOT_REQUIRED/)
+  assert.equal((await getPublicBlogPost(payload, postSlug + '-next'))?.title, 'Private edit')
+
+  await payload.update({ collection: 'blog-posts', id: post.id, req: initialReq, draft: true, data: { title: 'Reviewed retry' } })
+  const third = { postId: post.id, versionId: await latest() }
+  await runEditorialCommand(initialReq, { ...third, action: 'submit', key: 'submit-third-' + runID })
+  await runEditorialCommand(reviewReq, { ...third, action: 'approve', key: 'approve-third-' + runID })
+  const firstPublish = { ...third, action: 'publish' as const, key: 'publish-concurrent-' + runID }
+  const [winner, follower] = await Promise.all([
+    runEditorialCommand(publishReq, firstPublish), runEditorialCommand(publishReq, firstPublish),
+  ])
+  assert.deepEqual(follower, winner)
+  assert.equal(await publishCount(), 3)
+  assert.equal((await getPublicBlogPost(payload, postSlug + '-next'))?.title, 'Reviewed retry')
+
+  const mapping = await initializeBlogMappings(payload, author.id)
+  assert(mapping.pending.includes('P006') && mapping.pending.includes('P007'))
+  assert.equal((await initializeBlogMappings(payload, author.id)).skipped.length, 7)
+
   const imported = await importBlogDrafts(payload, plannedArticles)
   assert.deepEqual(imported.skipped, ['ART001'])
   assert.equal(imported.created.length, 44)
@@ -130,7 +155,8 @@ try {
   const repeated = await importBlogDrafts(payload, plannedArticles)
   assert.equal(repeated.skipped.length, 45)
   assert.equal(repeated.created.length, 0)
-  assert.equal((await getPublicBlogPost(payload, postSlug + '-next'))?.title, 'Private edit')
+  assert.equal((await getPublicBlogPost(payload, postSlug + '-next'))?.title, 'Reviewed retry')
+  await assert.rejects(observer.execute("UPDATE blog_posts SET slug = '' WHERE _status = 'published'"), /Invalid normalized blog slug/)
 
   const integrity = await observer.execute('PRAGMA quick_check')
   assert.equal(integrity.rows[0][0], 'ok')
