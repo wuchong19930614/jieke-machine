@@ -14,10 +14,6 @@ import { fileURLToPath } from 'url'
 
 import { isContentRole, isLoggedIn } from './access'
 import { Backups } from './collections/Backups'
-import { blogEditorialReceipts } from './lib/server/blogSchema'
-import { BlogCategories } from './collections/BlogCategories'
-import { BlogPosts } from './collections/BlogPosts'
-import { BlogSlugClaims, BlogVersionEvents, ProductPageCMSMapping } from './collections/BlogWorkflow'
 import { Cases } from './collections/Cases'
 import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
@@ -69,6 +65,7 @@ export default buildConfig({
       Nav: '@/admin/components/Nav#Nav',
       providers: ['@/admin/components/LocateProvider#LocateProvider'],
       views: {
+        blog: { Component: '@/admin/views/BlogView#BlogView', path: '/blog', meta: { title: '文章管理' } },
         search: { Component: '@/admin/views/SearchView#SearchView', path: '/search' },
         contentTransfer: { Component: '@/admin/views/ContentTransferView#ContentTransferView', path: '/content-transfer' },
         guide: { Component: '@/admin/views/GuideView#GuideView', path: '/guide', meta: { title: '操作教程' } },
@@ -112,7 +109,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Pages, Products, Cases, Media, Inquiries, Users, Backups, BlogCategories, BlogPosts, BlogSlugClaims, BlogVersionEvents, ProductPageCMSMapping],
+  collections: [Pages, Products, Cases, Media, Inquiries, Users, Backups],
   globals: [SiteSettings, Theme, UiTexts, HomePage, AboutPage, ProductsPage, CasesPage, ContactPage],
   // 富文本的内部链接只允许指向前台有页面的内容（默认会列出全部集合，包括用户和询盘）；
   // 开启表格：隐私政策和 Cookie 说明里有处理目的、服务商和 Cookie 清单三张表
@@ -126,7 +123,6 @@ export default buildConfig({
   }),
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: sqliteAdapter({
-    afterSchemaInit: [({ schema }) => ({ ...schema, tables: { ...schema.tables, blog_editorial_receipts: blogEditorialReceipts } })],
     client: {
       url: process.env.DATABASE_URI || 'file:./dev.db',
       authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
@@ -134,7 +130,7 @@ export default buildConfig({
     migrationDir: path.resolve(dirname, 'migrations'),
     // 只有本地 file: 数据库才在开发模式下自动同步表结构。连 Turso 远程库时（如本地运行 seed、import:legal 加 --allow-remote）
     // 若自动同步，会在库里留下开发模式标记，之后 Vercel 部署执行 payload migrate 时会停下询问并直接退出，迁移不再生效
-    push: (process.env.DATABASE_URI || 'file:./dev.db').startsWith('file:'),
+    push: process.env.PAYLOAD_SCHEMA_PUSH !== 'false' && (process.env.DATABASE_URI || 'file:./dev.db').startsWith('file:'),
   }),
   email: resendEmailAdapter,
   sharp,

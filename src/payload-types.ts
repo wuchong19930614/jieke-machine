@@ -74,11 +74,6 @@ export interface Config {
     inquiries: Inquiry;
     users: User;
     backups: Backup;
-    'blog-categories': BlogCategory;
-    'blog-posts': BlogPost;
-    'blog-slug-claims': BlogSlugClaim;
-    'blog-version-events': BlogVersionEvent;
-    'product-page-cms-mapping': ProductPageCmsMapping;
     redirects: Redirect;
     exports: Export;
     imports: Import;
@@ -98,11 +93,6 @@ export interface Config {
     inquiries: InquiriesSelect<false> | InquiriesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     backups: BackupsSelect<false> | BackupsSelect<true>;
-    'blog-categories': BlogCategoriesSelect<false> | BlogCategoriesSelect<true>;
-    'blog-posts': BlogPostsSelect<false> | BlogPostsSelect<true>;
-    'blog-slug-claims': BlogSlugClaimsSelect<false> | BlogSlugClaimsSelect<true>;
-    'blog-version-events': BlogVersionEventsSelect<false> | BlogVersionEventsSelect<true>;
-    'product-page-cms-mapping': ProductPageCmsMappingSelect<false> | ProductPageCmsMappingSelect<true>;
     redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     exports: ExportsSelect<false> | ExportsSelect<true>;
     imports: ImportsSelect<false> | ImportsSelect<true>;
@@ -2424,7 +2414,6 @@ export interface Inquiry {
 export interface User {
   id: number;
   name?: string | null;
-  blogPermissions?: ('review' | 'publish')[] | null;
   /**
    * 管理员：全部权限；内容编辑：页面、产品、案例和媒体；业务人员：询盘和只读内容；开发协作：内容、设置和备份记录，看不到询盘
    */
@@ -2491,125 +2480,6 @@ export interface Backup {
   durationMs?: number | null;
   filesCopied?: number | null;
   error?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-categories".
- */
-export interface BlogCategory {
-  id: number;
-  name: string;
-  slug: string;
-  description: string;
-  sortOrder?: number | null;
-  enabled?: boolean | null;
-  allowIndexing?: boolean | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-posts".
- */
-export interface BlogPost {
-  id: number;
-  articleId: string;
-  title: string;
-  slug: string;
-  productId: string;
-  targetPageId: string;
-  primaryProduct?: (number | null) | Product;
-  category?: (number | null) | BlogCategory;
-  excerpt?: string | null;
-  coverImage?: (number | null) | Media;
-  coverAlt?: string | null;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  seoTitle?: string | null;
-  seoDescription?: string | null;
-  focusKeyword?: string | null;
-  supportingKeywords?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  relatedProducts?: (number | Product)[] | null;
-  relatedArticles?: (number | BlogPost)[] | null;
-  author?: string | null;
-  noindex?: boolean | null;
-  publishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-slug-claims".
- */
-export interface BlogSlugClaim {
-  id: number;
-  slug: string;
-  articleId: string;
-  status: 'draft' | 'current' | 'historical';
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-version-events".
- */
-export interface BlogVersionEvent {
-  id: number;
-  articleCode: string;
-  article: number | BlogPost;
-  versionId: number;
-  reviewStatus: 'draft' | 'pending-review' | 'approved' | 'rejected' | 'published' | 'withdrawn';
-  actor: number | User;
-  contentHash: string;
-  snapshot: string;
-  comments?: string | null;
-  topicConfirmed?: boolean | null;
-  publicUrl?: string | null;
-  publishedVersionId?: number | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-page-cms-mapping".
- */
-export interface ProductPageCmsMapping {
-  id: number;
-  planningProduct: 'P001' | 'P002' | 'P003' | 'P004' | 'P005' | 'P006' | 'P007';
-  pageId: string;
-  productName: string;
-  product?: (number | null) | Product;
-  currentSlug?: string | null;
-  publicUrl?: string | null;
-  status: 'pending' | 'verified';
-  verifiedAt?: string | null;
-  verifiedBy?: (number | null) | User;
   updatedAt: string;
   createdAt: string;
 }
@@ -2865,26 +2735,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'backups';
         value: number | Backup;
-      } | null)
-    | ({
-        relationTo: 'blog-categories';
-        value: number | BlogCategory;
-      } | null)
-    | ({
-        relationTo: 'blog-posts';
-        value: number | BlogPost;
-      } | null)
-    | ({
-        relationTo: 'blog-slug-claims';
-        value: number | BlogSlugClaim;
-      } | null)
-    | ({
-        relationTo: 'blog-version-events';
-        value: number | BlogVersionEvent;
-      } | null)
-    | ({
-        relationTo: 'product-page-cms-mapping';
-        value: number | ProductPageCmsMapping;
       } | null)
     | ({
         relationTo: 'redirects';
@@ -3385,7 +3235,6 @@ export interface InquiriesSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
-  blogPermissions?: T;
   role?: T;
   editScope?:
     | T
@@ -3428,98 +3277,6 @@ export interface BackupsSelect<T extends boolean = true> {
   durationMs?: T;
   filesCopied?: T;
   error?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-categories_select".
- */
-export interface BlogCategoriesSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  description?: T;
-  sortOrder?: T;
-  enabled?: T;
-  allowIndexing?: T;
-  seoTitle?: T;
-  seoDescription?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-posts_select".
- */
-export interface BlogPostsSelect<T extends boolean = true> {
-  articleId?: T;
-  title?: T;
-  slug?: T;
-  productId?: T;
-  targetPageId?: T;
-  primaryProduct?: T;
-  category?: T;
-  excerpt?: T;
-  coverImage?: T;
-  coverAlt?: T;
-  content?: T;
-  seoTitle?: T;
-  seoDescription?: T;
-  focusKeyword?: T;
-  supportingKeywords?: T;
-  relatedProducts?: T;
-  relatedArticles?: T;
-  author?: T;
-  noindex?: T;
-  publishedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-slug-claims_select".
- */
-export interface BlogSlugClaimsSelect<T extends boolean = true> {
-  slug?: T;
-  articleId?: T;
-  status?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "blog-version-events_select".
- */
-export interface BlogVersionEventsSelect<T extends boolean = true> {
-  articleCode?: T;
-  article?: T;
-  versionId?: T;
-  reviewStatus?: T;
-  actor?: T;
-  contentHash?: T;
-  snapshot?: T;
-  comments?: T;
-  topicConfirmed?: T;
-  publicUrl?: T;
-  publishedVersionId?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "product-page-cms-mapping_select".
- */
-export interface ProductPageCmsMappingSelect<T extends boolean = true> {
-  planningProduct?: T;
-  pageId?: T;
-  productName?: T;
-  product?: T;
-  currentSlug?: T;
-  publicUrl?: T;
-  status?: T;
-  verifiedAt?: T;
-  verifiedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -10555,11 +10312,6 @@ export interface TaskCreateCollectionExport {
       | 'inquiries'
       | 'users'
       | 'backups'
-      | 'blog-categories'
-      | 'blog-posts'
-      | 'blog-slug-claims'
-      | 'blog-version-events'
-      | 'product-page-cms-mapping'
       | 'redirects'
       | 'exports'
       | 'imports';

@@ -6,9 +6,8 @@ export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
   const slug = pathname.match(/^\/blog\/([a-z0-9-]+)\/?$/)?.[1]
   if (slug) {
-    const { getPayloadClient } = await import('@/lib/payload')
     const { getBlogRedirect } = await import('@/lib/server/blogPublic')
-    const target = await getBlogRedirect(await getPayloadClient(), slug)
+    const target = request.nextUrl.searchParams.get('preview') === '1' ? null : await getBlogRedirect(slug)
     if (target) {
       const location = new URL(request.url)
       location.pathname = target

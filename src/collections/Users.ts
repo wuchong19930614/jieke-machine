@@ -65,13 +65,6 @@ export const Users: CollectionConfig = {
   fields: [
     { name: 'name', type: 'text', label: '姓名' },
     {
-      name: 'blogPermissions',
-      type: 'select',
-      hasMany: true,
-      options: [{ label: '审核文章版本', value: 'review' }, { label: '发布批准版本', value: 'publish' }],
-      access: { create: adminFieldOnly, update: adminFieldOnly },
-    },
-    {
       name: 'role',
       type: 'select',
       label: '角色',

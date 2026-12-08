@@ -1,19 +1,20 @@
 import Link from 'next/link'
 import { getPayloadClient } from '@/lib/payload'
-import { blogCategoryPath, blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
+import { blogCategoryPath, blogPath, getPublicBlogPosts, readBlog } from '@/lib/server/blogPublic'
 
 export async function BlogList({ page, category }: { page: number; category?: { id: number; slug: string } }) {
   const payload = await getPayloadClient()
   const [posts, categories] = await Promise.all([
-    getPublicBlogPosts(payload, category ? { category: { equals: category.id } } : {}, 12, page),
-    payload.find({ collection: 'blog-categories', depth: 0, pagination: false, sort: ['sortOrder', 'id'], where: { enabled: { equals: true } } }),
+    getPublicBlogPosts(payload, category ? { category: category.id } : {}, 12, page),
+    readBlog().then((state) => Object.values(state.categories).filter((item) => item.enabled)
+      .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.id - b.id)),
   ])
   const path = category ? blogCategoryPath(category.slug) : blogPath()
   const pageURL = (number: number) => number === 1 ? path : path + '?page=' + number
   return <>
     <nav aria-label="Article categories">
       <ul><li><Link href={blogPath()}>All articles</Link></li>
-        {categories.docs.map((item) => <li key={item.id}><Link href={blogCategoryPath(item.slug)}>{item.name}</Link></li>)}
+        {categories.map((item) => <li key={item.id}><Link href={blogCategoryPath(item.slug)}>{item.name}</Link></li>)}
       </ul>
     </nav>
     {posts.docs.length ? <ul>{posts.docs.map((article) => (
