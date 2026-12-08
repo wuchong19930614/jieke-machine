@@ -1,16 +1,35 @@
 import { APIError, type CollectionConfig } from 'payload'
 
 import { denyAll } from '@/access'
+import { previewUrl } from '@/lib/previewPath'
 import { getBlogPlan, normalizeBlogSlug } from '@/lib/blogEditorial'
 import { blogWriter, guardBlogStorage } from '@/lib/server/blogAccess'
 
 export const BlogPosts: CollectionConfig = {
   slug: 'blog-posts',
-  admin: { group: 'Blog', useAsTitle: 'title', defaultColumns: ['title', 'articleId', 'slug', 'updatedAt'] },
+  admin: {
+    group: 'Blog', useAsTitle: 'title', defaultColumns: ['title', 'articleId', 'slug', 'updatedAt'],
+    preview: (doc) => typeof doc.slug === 'string' ? previewUrl({ collection: 'blog-posts', slug: doc.slug }) : null,
+  },
   access: { create: blogWriter, update: blogWriter, read: blogWriter, readVersions: blogWriter, delete: denyAll },
   versions: { maxPerDoc: 0, drafts: { validate: true } },
   hooks: {
     beforeOperation: [guardBlogStorage],
+    beforeChange: [async ({ data, req }) => {
+      if (data._status === 'published') return data
+      const { docs: [claim] } = await req.payload.find({
+        collection: 'blog-slug-claims', where: { slug: { equals: data.slug } }, depth: 0, limit: 1, req,
+      })
+      if (claim && claim.articleId !== data.articleId) throw new APIError('SLUG_CONFLICT', 409)
+      if (!claim) await req.payload.create({
+        collection: 'blog-slug-claims', data: { slug: data.slug, articleId: data.articleId, status: 'draft' }, req,
+      })
+      await req.payload.delete({
+        collection: 'blog-slug-claims',
+        where: { articleId: { equals: data.articleId }, status: { equals: 'draft' }, slug: { not_equals: data.slug } }, req,
+      })
+      return data
+    }],
     beforeValidate: [
       ({ data, operation, originalDoc }) => {
         if (!data) return data
@@ -26,6 +45,7 @@ export const BlogPosts: CollectionConfig = {
     ],
   },
   fields: [
+    { name: 'editorial', type: 'ui', admin: { components: { Field: '@/admin/components/BlogEditorialField#BlogEditorialField' } } },
     { name: 'articleId', type: 'text', required: true, unique: true },
     { name: 'title', type: 'text', required: true },
     { name: 'slug', type: 'text', required: true, unique: true },

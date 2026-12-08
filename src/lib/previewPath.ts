@@ -22,6 +22,7 @@ export function frontendPath(args: { collection?: string | null; global?: string
   const { collection, global, slug } = args
   if (global) return GLOBAL_PATHS[global] ?? null
   if (collection === 'products') return slug ? `/products/${slug}/` : '/products/'
+  if (collection === 'blog-posts') return slug && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? '/blog/' + slug + '/?preview=1' : null
   if (collection === 'cases') return slug ? `/case-studies/${slug}/` : '/case-studies/'
   if (collection === 'pages') return slug ? (PAGE_PATHS[slug] ?? null) : null
   return null

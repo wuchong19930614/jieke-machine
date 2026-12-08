@@ -1,27 +1,50 @@
+import { cache } from 'react'
+import { draftMode, headers } from 'next/headers'
+import { createLocalReq } from 'payload'
+import { blogWriter } from '@/lib/server/blogAccess'
+import { checkStaff } from '@/lib/staffAuth'
+import { getSettings } from '@/lib/data'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 
 import { RichText } from '@/components/RichText'
 import { getPayloadClient } from '@/lib/payload'
 import { siteUrl } from '@/lib/previewPath'
-import { JsonLd } from '@/lib/seo'
+import { indexingAllowed, JsonLd } from '@/lib/seo'
 import { blogPath, getPublicBlogPost, getPublicBlogPosts } from '@/lib/server/blogPublic'
 
-type Props = { params: Promise<{ slug: string }> }
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ preview?: string }> }
 
-export async function generateMetadata({ params }: Props) {
-  const article = await getPublicBlogPost(await getPayloadClient(), (await params).slug)
+const getArticle = cache(async (slug: string, preview: boolean) => {
+  const payload = await getPayloadClient()
+  if (!preview) return getPublicBlogPost(payload, slug)
+  if (!(await draftMode()).isEnabled) return null
+  const requestHeaders = new Headers(await headers())
+  if (!(await checkStaff(payload, requestHeaders, ['admin', 'editor'])).ok) return null
+  const { user } = await payload.auth({ headers: requestHeaders })
+  const req = await createLocalReq({ user: user ?? undefined }, payload)
+  if (!await blogWriter({ req })) return null
+  const { docs: [article] } = await payload.find({
+    collection: 'blog-posts', draft: true, depth: 1, where: { slug: { equals: slug } }, limit: 1, req, overrideAccess: false,
+  })
+  return article ?? null
+})
+
+export async function generateMetadata({ params, searchParams }: Props) {
+  const preview = (await searchParams).preview === '1'
+  const article = await getArticle((await params).slug, preview)
   if (!article) notFound()
   return {
     title: article.seoTitle || article.title, description: article.seoDescription || article.excerpt || undefined,
     alternates: { canonical: siteUrl() + blogPath(article.slug) },
-    robots: article.noindex ? { index: false, follow: true } : undefined,
+    robots: preview || article.noindex || !indexingAllowed(await getSettings(false)) ? { index: false, follow: true } : undefined,
   }
 }
 
-export default async function BlogArticlePage({ params }: Props) {
+export default async function BlogArticlePage({ params, searchParams }: Props) {
   const payload = await getPayloadClient()
-  const article = await getPublicBlogPost(payload, (await params).slug)
+  const preview = (await searchParams).preview === '1'
+  const article = await getArticle((await params).slug, preview)
   if (!article) notFound()
   const image = typeof article.coverImage === 'object' ? article.coverImage?.url : undefined
   const product = typeof article.primaryProduct === 'object' ? article.primaryProduct : null
@@ -41,11 +64,11 @@ export default async function BlogArticlePage({ params }: Props) {
     {related.length > 0 && <section><h2>Related articles</h2><ul>
       {related.map((item) => <li key={item.id}><Link href={blogPath(item.slug)}>{item.title}</Link></li>)}
     </ul></section>}
-    <JsonLd data={{
+    {!preview && <JsonLd data={{
       '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
       mainEntityOfPage: siteUrl() + blogPath(article.slug), datePublished: article.publishedAt,
       dateModified: article.updatedAt, image: image ? new URL(image, siteUrl()).href : undefined,
       author: article.author ? { '@type': 'Person', name: article.author } : undefined,
-    }} />
+    }} />}
   </article>
 }

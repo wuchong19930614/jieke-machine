@@ -1,3 +1,4 @@
+import * as migration_20261208_023800_blog_editorial_receipts from "./20261208_023800_blog_editorial_receipts";
 import * as migration_20261021_153138_initial from './20261021_153138_initial';
 import * as migration_20261022_003835_hidden_text_flags from './20261022_003835_hidden_text_flags';
 import * as migration_20261022_064852_redirect_type_308 from './20261022_064852_redirect_type_308';
@@ -168,4 +169,5 @@ export const migrations = [
     down: migration_20261208_023537_blog_review.down,
     name: '20261208_023537_blog_review'
   },
+  { up: migration_20261208_023800_blog_editorial_receipts.up, down: migration_20261208_023800_blog_editorial_receipts.down, name: "20261208_023800_blog_editorial_receipts" },
 ];
