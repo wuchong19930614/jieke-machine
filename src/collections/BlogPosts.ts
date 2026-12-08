@@ -12,11 +12,11 @@ export const BlogPosts: CollectionConfig = {
   hooks: {
     beforeOperation: [guardBlogStorage],
     beforeValidate: [
-      ({ data, originalDoc }) => {
+      ({ data, operation, originalDoc }) => {
         if (!data) return data
         const articleId = data.articleId ?? originalDoc?.articleId
         const plan = typeof articleId === 'string' ? getBlogPlan(articleId) : null
-        if (!plan || (originalDoc && originalDoc.articleId !== articleId)) {
+        if (!plan || (operation === 'update' && originalDoc && originalDoc.articleId !== articleId)) {
           throw new APIError('Article ID must match the approved plan and cannot be changed.', 400)
         }
         const slug = normalizeBlogSlug(data.slug ?? originalDoc?.slug ?? '')

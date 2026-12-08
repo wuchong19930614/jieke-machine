@@ -16,6 +16,7 @@ import { isContentRole, isLoggedIn } from './access'
 import { Backups } from './collections/Backups'
 import { BlogCategories } from './collections/BlogCategories'
 import { BlogPosts } from './collections/BlogPosts'
+import { BlogSlugClaims, BlogVersionEvents, ProductPageCMSMapping } from './collections/BlogWorkflow'
 import { Cases } from './collections/Cases'
 import { Inquiries } from './collections/Inquiries'
 import { Media } from './collections/Media'
@@ -110,7 +111,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Pages, Products, Cases, Media, Inquiries, Users, Backups, BlogCategories, BlogPosts],
+  collections: [Pages, Products, Cases, Media, Inquiries, Users, Backups, BlogCategories, BlogPosts, BlogSlugClaims, BlogVersionEvents, ProductPageCMSMapping],
   globals: [SiteSettings, Theme, UiTexts, HomePage, AboutPage, ProductsPage, CasesPage, ContactPage],
   // 富文本的内部链接只允许指向前台有页面的内容（默认会列出全部集合，包括用户和询盘）；
   // 开启表格：隐私政策和 Cookie 说明里有处理目的、服务商和 Cookie 清单三张表

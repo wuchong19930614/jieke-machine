@@ -25,6 +25,7 @@ import * as migration_20261124_110000_about_intro_background from './20261124_11
 import * as migration_20261204_113302_home_line_visibility from './20261204_113302_home_line_visibility';
 import * as migration_20261205_035936_product_list_editor from './20261205_035936_product_list_editor';
 import * as migration_20261208_023222_blog_collections from './20261208_023222_blog_collections';
+import * as migration_20261208_023537_blog_review from './20261208_023537_blog_review';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261208_023222_blog_collections.up,
     down: migration_20261208_023222_blog_collections.down,
-    name: '20261208_023222_blog_collections'
+    name: '20261208_023222_blog_collections',
+  },
+  {
+    up: migration_20261208_023537_blog_review.up,
+    down: migration_20261208_023537_blog_review.down,
+    name: '20261208_023537_blog_review'
   },
 ];
