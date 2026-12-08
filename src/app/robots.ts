@@ -5,7 +5,7 @@ import { getSettings } from '@/lib/data'
 import { siteUrl } from '@/lib/previewPath'
 import { indexingAllowed } from '@/lib/seo'
 
-export const revalidate = 3600
+export const dynamic = 'force-dynamic'
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   const settings = await getSettings(false)
