@@ -21,6 +21,15 @@ let files: BlogFiles
 let repo: BlogRepository
 let observer: BlogRepository
 
+it('allows an empty public article state while rejecting writes without a configured store', async () => {
+  const unconfigured = new BlogRepository(null)
+  expect(publicVersions(await unconfigured.state())).toEqual([])
+  await expect(saveBlogDraft(unconfigured, editor, input)).rejects.toMatchObject({
+    status: 503,
+    message: 'BLOG_STORAGE_NOT_CONFIGURED',
+  })
+})
+
 beforeEach(async () => {
   directory = await mkdtemp(join(tmpdir(), 'jieke-blog-files-'))
   files = localBlogFiles(directory)
