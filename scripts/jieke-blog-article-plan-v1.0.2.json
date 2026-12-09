@@ -1,0 +1,362 @@
+[
+  {
+    "articleId": "ART001",
+    "productId": "P001",
+    "title": "How Is Latiao Made?",
+    "focusKeyword": "How Is Latiao Made",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART002",
+    "productId": "P001",
+    "title": "What Machines Are Needed to Make Latiao?",
+    "focusKeyword": "Machines Needed to Make Latiao",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART003",
+    "productId": "P001",
+    "title": "How to Choose a Latiao Production Line?",
+    "focusKeyword": "Choose a Latiao Production Line",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART004",
+    "productId": "P001",
+    "title": "How Does a Latiao Extruder Work?",
+    "focusKeyword": "Latiao Extruder Working Principle",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART005",
+    "productId": "P001",
+    "title": "Small Scale vs. Industrial Latiao Production Line",
+    "focusKeyword": "Small Scale Latiao Production Line",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART006",
+    "productId": "P001",
+    "title": "How to Set Up a Latiao Production Factory?",
+    "focusKeyword": "Latiao Factory Setup",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART007",
+    "productId": "P001",
+    "title": "What Is the Capacity of a Latiao Production Line?",
+    "focusKeyword": "Latiao Production Capacity",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART008",
+    "productId": "P001",
+    "title": "What Are the Main Processes in Latiao Manufacturing?",
+    "focusKeyword": "Latiao Manufacturing Process",
+    "supportingKeywords": [],
+    "targetPageId": "CAT001"
+  },
+  {
+    "articleId": "ART009",
+    "productId": "P002",
+    "title": "How Does a Fruit and Vegetable Processing Line Work?",
+    "focusKeyword": "Fruit and Vegetable Processing Line",
+    "supportingKeywords": [],
+    "targetPageId": "CAT002"
+  },
+  {
+    "articleId": "ART010",
+    "productId": "P002",
+    "title": "What Machines Are Needed for Vegetable Processing?",
+    "focusKeyword": "Vegetable Processing Machines",
+    "supportingKeywords": [],
+    "targetPageId": "CAT002"
+  },
+  {
+    "articleId": "ART011",
+    "productId": "P002",
+    "title": "How to Choose a Fruit Processing Line?",
+    "focusKeyword": "Fruit Processing Line Selection",
+    "supportingKeywords": [],
+    "targetPageId": "CAT002"
+  },
+  {
+    "articleId": "ART012",
+    "productId": "P002",
+    "title": "How Does an Industrial Vegetable Washing Machine Work?",
+    "focusKeyword": "Industrial Vegetable Washing Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT002"
+  },
+  {
+    "articleId": "ART013",
+    "productId": "P002",
+    "title": "How to Build a Fruit Processing Plant?",
+    "focusKeyword": "Fruit Processing Plant Setup",
+    "supportingKeywords": [],
+    "targetPageId": "CAT002"
+  },
+  {
+    "articleId": "ART014",
+    "productId": "P002",
+    "title": "What Is the Capacity of a Vegetable Processing Line?",
+    "focusKeyword": "Vegetable Processing Line Capacity",
+    "supportingKeywords": [],
+    "targetPageId": "CAT002"
+  },
+  {
+    "articleId": "ART015",
+    "productId": "P003",
+    "title": "How Is Garlic Processed in an Industrial Production Line?",
+    "focusKeyword": "Industrial Garlic Processing",
+    "supportingKeywords": [],
+    "targetPageId": "CAT003"
+  },
+  {
+    "articleId": "ART016",
+    "productId": "P003",
+    "title": "What Machines Are Needed for Garlic Processing?",
+    "focusKeyword": "Garlic Processing Machines",
+    "supportingKeywords": [],
+    "targetPageId": "CAT003"
+  },
+  {
+    "articleId": "ART017",
+    "productId": "P003",
+    "title": "How Does an Automatic Garlic Peeling Machine Work?",
+    "focusKeyword": "Automatic Garlic Peeling Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT003"
+  },
+  {
+    "articleId": "ART018",
+    "productId": "P003",
+    "title": "How to Choose a Garlic Processing Line?",
+    "focusKeyword": "Garlic Processing Line",
+    "supportingKeywords": [],
+    "targetPageId": "CAT003"
+  },
+  {
+    "articleId": "ART019",
+    "productId": "P003",
+    "title": "How Is Onion Processed in a Food Factory?",
+    "focusKeyword": "Industrial Onion Processing",
+    "supportingKeywords": [],
+    "targetPageId": "CAT003"
+  },
+  {
+    "articleId": "ART020",
+    "productId": "P003",
+    "title": "What Machines Are Needed for Onion Processing?",
+    "focusKeyword": "Onion Processing Equipment",
+    "supportingKeywords": [],
+    "targetPageId": "CAT003"
+  },
+  {
+    "articleId": "ART021",
+    "productId": "P003",
+    "title": "Garlic Processing vs. Onion Processing: Key Equipment Differences",
+    "focusKeyword": "Garlic and Onion Processing Equipment",
+    "supportingKeywords": [],
+    "targetPageId": "CAT003"
+  },
+  {
+    "articleId": "ART022",
+    "productId": "P004",
+    "title": "How Does an Industrial Food Drying Line Work?",
+    "focusKeyword": "Industrial Food Drying Line",
+    "supportingKeywords": [],
+    "targetPageId": "CAT004"
+  },
+  {
+    "articleId": "ART023",
+    "productId": "P004",
+    "title": "How to Choose an Industrial Food Dryer?",
+    "focusKeyword": "Industrial Food Dryer",
+    "supportingKeywords": [],
+    "targetPageId": "CAT004"
+  },
+  {
+    "articleId": "ART024",
+    "productId": "P004",
+    "title": "Heat Pump Dryer vs. Conveyor Belt Dryer",
+    "focusKeyword": "Heat Pump Dryer vs Conveyor Belt Dryer",
+    "supportingKeywords": [],
+    "targetPageId": "CAT004"
+  },
+  {
+    "articleId": "ART025",
+    "productId": "P004",
+    "title": "How to Dry Fruits and Vegetables Commercially?",
+    "focusKeyword": "Commercial Fruit and Vegetable Drying",
+    "supportingKeywords": [],
+    "targetPageId": "CAT004"
+  },
+  {
+    "articleId": "ART026",
+    "productId": "P004",
+    "title": "What Factors Affect Food Drying Efficiency?",
+    "focusKeyword": "Food Drying Efficiency",
+    "supportingKeywords": [],
+    "targetPageId": "CAT004"
+  },
+  {
+    "articleId": "ART027",
+    "productId": "P004",
+    "title": "How to Choose a Food Dehydration Production Line?",
+    "focusKeyword": "Food Dehydration Production Line",
+    "supportingKeywords": [],
+    "targetPageId": "CAT004"
+  },
+  {
+    "articleId": "ART028",
+    "productId": "P004",
+    "title": "What Is the Difference Between Batch and Continuous Drying?",
+    "focusKeyword": "Continuous Food Drying System",
+    "supportingKeywords": [],
+    "targetPageId": "CAT004"
+  },
+  {
+    "articleId": "ART029",
+    "productId": "P005",
+    "title": "How Does a Centrifugal Vegetable Cutting Machine Work?",
+    "focusKeyword": "Centrifugal Vegetable Cutting Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT005"
+  },
+  {
+    "articleId": "ART030",
+    "productId": "P005",
+    "title": "How to Choose an Industrial Centrifugal Vegetable Cutter?",
+    "focusKeyword": "Industrial Centrifugal Vegetable Cutter",
+    "supportingKeywords": [],
+    "targetPageId": "CAT005"
+  },
+  {
+    "articleId": "ART031",
+    "productId": "P005",
+    "title": "Centrifugal Vegetable Cutter vs. Traditional Vegetable Cutter",
+    "focusKeyword": "Centrifugal Vegetable Cutter vs Traditional Vegetable Cutter",
+    "supportingKeywords": [],
+    "targetPageId": "CAT005"
+  },
+  {
+    "articleId": "ART032",
+    "productId": "P005",
+    "title": "How Does Centrifugal Vegetable Shredding Work?",
+    "focusKeyword": "Centrifugal Vegetable Shredding",
+    "supportingKeywords": [],
+    "targetPageId": "CAT005"
+  },
+  {
+    "articleId": "ART033",
+    "productId": "P005",
+    "title": "What Factors Affect Vegetable Cutting Efficiency?",
+    "focusKeyword": "Vegetable Cutting Efficiency",
+    "supportingKeywords": [],
+    "targetPageId": "CAT005"
+  },
+  {
+    "articleId": "ART034",
+    "productId": "P005",
+    "title": "Industrial Vegetable Slicer vs. Vegetable Shredder",
+    "focusKeyword": "Vegetable Slicer vs Vegetable Shredder",
+    "supportingKeywords": [],
+    "targetPageId": "CAT005"
+  },
+  {
+    "articleId": "ART035",
+    "productId": "P006",
+    "title": "How Does a 3D Vegetable Dicing Machine Work?",
+    "focusKeyword": "3D Vegetable Dicing Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT006"
+  },
+  {
+    "articleId": "ART036",
+    "productId": "P006",
+    "title": "How to Choose an Industrial Vegetable Dicer?",
+    "focusKeyword": "Industrial Vegetable Dicer",
+    "supportingKeywords": [],
+    "targetPageId": "CAT006"
+  },
+  {
+    "articleId": "ART037",
+    "productId": "P006",
+    "title": "3D Vegetable Dicing Machine vs. Traditional Vegetable Cutter",
+    "focusKeyword": "3D Vegetable Dicing Machine vs Vegetable Cutter",
+    "supportingKeywords": [],
+    "targetPageId": "CAT006"
+  },
+  {
+    "articleId": "ART038",
+    "productId": "P006",
+    "title": "What Vegetables Can Be Processed by a 3D Dicer?",
+    "focusKeyword": "3D Vegetable Dicer Applications",
+    "supportingKeywords": [],
+    "targetPageId": "CAT006"
+  },
+  {
+    "articleId": "ART039",
+    "productId": "P006",
+    "title": "How to Achieve Uniform Vegetable Dicing?",
+    "focusKeyword": "Uniform Vegetable Dicing",
+    "supportingKeywords": [],
+    "targetPageId": "CAT006"
+  },
+  {
+    "articleId": "ART040",
+    "productId": "P007",
+    "title": "How Does a Multi-Station Automatic Fruit Peeling Machine Work?",
+    "focusKeyword": "Multi-Station Automatic Fruit Peeling Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT007"
+  },
+  {
+    "articleId": "ART041",
+    "productId": "P007",
+    "title": "How to Choose an Industrial Automatic Fruit Peeling Machine?",
+    "focusKeyword": "Automatic Fruit Peeling Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT007"
+  },
+  {
+    "articleId": "ART042",
+    "productId": "P007",
+    "title": "Multi-Station vs. Single-Station Fruit Peeling Machines",
+    "focusKeyword": "Multi-Station Fruit Peeling Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT007"
+  },
+  {
+    "articleId": "ART043",
+    "productId": "P007",
+    "title": "What Factors Affect Automatic Fruit Peeling Efficiency?",
+    "focusKeyword": "Automatic Fruit Peeling Efficiency",
+    "supportingKeywords": [],
+    "targetPageId": "CAT007"
+  },
+  {
+    "articleId": "ART044",
+    "productId": "P007",
+    "title": "How Does Automatic Fruit Peeling Improve Processing Efficiency?",
+    "focusKeyword": "Automatic Fruit Peeling",
+    "supportingKeywords": [],
+    "targetPageId": "CAT007"
+  },
+  {
+    "articleId": "ART045",
+    "productId": "P007",
+    "title": "What Fruits Can Be Processed by Automatic Peeling Machines?",
+    "focusKeyword": "Automatic Fruit Peeling Machine",
+    "supportingKeywords": [],
+    "targetPageId": "CAT007"
+  }
+]

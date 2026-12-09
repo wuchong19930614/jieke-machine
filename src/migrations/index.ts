@@ -154,6 +154,6 @@ export const migrations = [
   {
     up: migration_20261205_035936_product_list_editor.up,
     down: migration_20261205_035936_product_list_editor.down,
-    name: '20261205_035936_product_list_editor'
+    name: '20261205_035936_product_list_editor',
   },
 ];

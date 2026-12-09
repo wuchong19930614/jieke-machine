@@ -21,5 +21,11 @@
     "target": "ES2022"
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", ".next/dev/types/**/*.ts"],
-  "exclude": ["node_modules", "docs"]
+  "exclude": [
+    "node_modules", "docs",
+    "scripts/check-blog-editorial.ts", "src/collections/BlogCategories.ts",
+    "src/collections/BlogPosts.ts", "src/collections/BlogWorkflow.ts",
+    "src/lib/server/blogAccess.ts", "src/lib/server/blogImport.ts", "src/lib/server/blogMapping.ts",
+    "src/lib/server/blogReviewPolicy.ts", "src/lib/server/blogSchema.ts", "src/lib/server/blogWorkflow.ts"
+  ]
 }

@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "cross-env NODE_OPTIONS=--no-deprecation next dev",
     "build": "cross-env NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build",
-    "build:vercel": "npm run payload migrate && npm run build",
+    "build:vercel": "npm run build",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",
     "postinstall": "patch-package",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
@@ -43,6 +43,8 @@
     "payload-totp": "3.0.6",
     "react": "19.2.6",
     "react-dom": "19.2.6",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
     "sharp": "0.35.4",
     "web-vitals": "6.2.3",
     "zod": "4.6.7"

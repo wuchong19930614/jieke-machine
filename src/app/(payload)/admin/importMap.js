@@ -59,6 +59,7 @@ import { Nav as Nav_c19b5b672d3a7bb4ff0bbaab4aa0da99 } from '@/admin/components/
 import { BeforeDashboard as BeforeDashboard_0caeb52961e5225418de7a16de968c6d } from '@/admin/components/BeforeDashboard'
 import { LocateProvider as LocateProvider_f723b9312a09cd75ce7de3f082a87b44 } from '@/admin/components/LocateProvider'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
+import { BlogView as BlogView_fd98cf4f16de06c4ea594fb57dc80d66 } from '@/admin/views/BlogView'
 import { SearchView as SearchView_45b6c0a0a8869c3b0035203e60b2c3f1 } from '@/admin/views/SearchView'
 import { ContentTransferView as ContentTransferView_05c91a6443fd758d574fa8902a35c739 } from '@/admin/views/ContentTransferView'
 import { GuideView as GuideView_73ccbd6a0968b06dacbe2308f207d275 } from '@/admin/views/GuideView'
@@ -129,6 +130,7 @@ export const importMap = {
   "@/admin/components/BeforeDashboard#BeforeDashboard": BeforeDashboard_0caeb52961e5225418de7a16de968c6d,
   "@/admin/components/LocateProvider#LocateProvider": LocateProvider_f723b9312a09cd75ce7de3f082a87b44,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
+  "@/admin/views/BlogView#BlogView": BlogView_fd98cf4f16de06c4ea594fb57dc80d66,
   "@/admin/views/SearchView#SearchView": SearchView_45b6c0a0a8869c3b0035203e60b2c3f1,
   "@/admin/views/ContentTransferView#ContentTransferView": ContentTransferView_05c91a6443fd758d574fa8902a35c739,
   "@/admin/views/GuideView#GuideView": GuideView_73ccbd6a0968b06dacbe2308f207d275,

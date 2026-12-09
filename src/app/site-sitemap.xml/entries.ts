@@ -5,8 +5,6 @@ import { casePageCount } from '@/components/CaseList'
 import { getPayloadClient } from '@/lib/payload'
 import { siteUrl } from '@/lib/previewPath'
 
-export const revalidate = 3600
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
   const payload = await getPayloadClient()

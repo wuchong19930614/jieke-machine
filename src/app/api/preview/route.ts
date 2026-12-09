@@ -9,7 +9,7 @@ import { checkStaff } from '@/lib/staffAuth'
 
 export const dynamic = 'force-dynamic'
 
-const COLLECTIONS = ['products', 'cases', 'pages']
+const COLLECTIONS = ['products', 'cases', 'pages', 'blog-posts']
 
 // 提示显示在后台的实时预览窗口里，写清原因和怎么处理
 const fail = (message: string, status: number) => new Response(message, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8' } })
