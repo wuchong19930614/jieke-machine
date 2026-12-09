@@ -1,5 +1,6 @@
 // 案例卡片：首页精选案例、案例列表、产品详情的客户案例块共用
 import Link from 'next/link'
+import type { ReactNode } from 'react'
 
 import { countryName } from '@/lib/countries'
 import { collectionDoc } from '@/lib/locate'
@@ -24,10 +25,11 @@ type Props = {
   photosLabel?: { text: string; attrs?: LocateAttrs }
   zoomLabel?: string
   videoTexts?: { playAria: string; videoError: string; watchOnYouTube: string; contactUs: string; opensNewTab: string }
+  mediaFallback?: ReactNode
   draft: boolean
 }
 
-export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(max-width: 767px) 100vw, 400px', variant, labels, photosLabel, zoomLabel, videoTexts, draft }: Props) {
+export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(max-width: 767px) 100vw, 400px', variant, labels, photosLabel, zoomLabel, videoTexts, mediaFallback, draft }: Props) {
   const doc = collectionDoc('cases', item.id)
   const href = `/case-studies/${item.slug}/`
   const video = variant === 'featured' ? youtubeId(item.videoUrl) : null
@@ -59,7 +61,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
           texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', item.title) }}
           sizes={sizes}
         />
-      ) : (
+      ) : !image && mediaFallback ? mediaFallback : (
         <Link href={href} tabIndex={-1} aria-hidden="true">
           <Img
             media={image}

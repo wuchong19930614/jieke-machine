@@ -229,7 +229,7 @@ export const HomePage = editableGlobal({
           type: 'array',
           label: '图片',
           labels: { singular: '图片', plural: '图片' },
-          admin: { description: at(`${H} › 厂房展示`, '拖动调整顺序；每张图可以设置点击后跳到哪里'), initCollapsed: true },
+          admin: { description: at(`${H} › 厂房展示`, '首页 V2 按文件名前缀匹配素材：F01–F06 为工厂，Q01–Q03 为质检和服务。编号后加短横线；F06、Q03 的链接填 YouTube 视频。'), initCollapsed: true },
           fields: [
             imageField({ name: 'image', label: '图片', location: `${H} › 厂房展示`, required: true }),
             linkField({ location: `${H} › 厂房展示 › 点击图片跳转` }),
@@ -241,7 +241,7 @@ export const HomePage = editableGlobal({
       name: 'productLines',
       type: 'group',
       label: '核心生产线',
-      admin: { description: at(`${H} › 生产线`, '按产品管理顺序展示最多两条有列表图且已勾选「展示到首页」的生产线。') },
+      admin: { description: at(`${H} › 生产线`, '按产品管理顺序展示首页 V2 指定的四条已发布核心生产线。缺图时显示带标记的素材样板。') },
       fields: [
         ...textFields(HOME_LINES_TEXTS, `${H} › 生产线`, { styled: true }),
         linkField({ name: 'inquiryLink', label: '生产线咨询按钮跳转', location: `${H} › 生产线 › 咨询按钮`, defaultLabel: '联系页' }),

@@ -1,18 +1,10 @@
 // 首页（技术方案 3.3、4.3）
 import {
   ArrowRight,
-  Award,
   ClipboardList,
   Factory,
-  Globe,
   Headset,
-  Package,
-  Settings as Gear,
-  ShieldCheck,
-  Truck,
-  Users,
   Wrench,
-  Zap,
 } from 'lucide-react'
 import type { Metadata } from 'next'
 import { getImageProps } from 'next/image'
@@ -22,20 +14,20 @@ import React from 'react'
 import { CaseCard } from '@/components/CaseCard'
 import { BannerCarousel } from '@/components/client/BannerCarousel'
 import { ProductionGallery } from '@/components/client/ProductionGallery'
-import { ImageModule, type ImageModuleRow } from '@/components/ImageModule'
-import { imageSrc, Img, mediaOf, ownOrGroupFit, ownOrGroupRatio, pickRatio } from '@/components/Img'
+import { VideoEmbed } from '@/components/client/VideoEmbed'
+import { blogPath, publicVersions, readBlog } from '@/lib/server/blogPublic'
+import { whatsappLink } from '@/lib/whatsapp'
+import { youtubeId } from '@/lib/youtube'
+import { imageSrc, Img, mediaOf } from '@/components/Img'
 import { linkHref, LinkTo } from '@/components/LinkTo'
-import { galleryPhotos, PhotoGallery } from '@/components/PhotoGallery'
-import { hasRichText, RichText } from '@/components/RichText'
 import { backgroundProps, type BackgroundSpec, deviceClass, orderedSections, Section, SectionTitle } from '@/components/Section'
-import { fill, withDefaults } from '@/content/defineTexts'
+import { withDefaults } from '@/content/defineTexts'
 import * as T from '@/content/texts'
-import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS, IMAGE_SECTION_MODULES, isImageSectionModule } from '@/lib/constants'
-import { getAboutPage, getHomeCases, getHomePage, getProducts, getSettings, getTheme, getUiTexts, isDraft, isVisibleDoc } from '@/lib/data'
+import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS } from '@/lib/constants'
+import { getAboutPage, getHomeCases, getHomePage, getProducts, getSettings, getUiTexts, isDraft, isVisibleDoc } from '@/lib/data'
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, locateGroup, type Locator, textStyleSheet } from '@/lib/locator'
 import { buildMetadata } from '@/lib/seo'
-import { defaultRatio } from '@/lib/theme'
 import { productCategory } from '@/lib/productCategories'
 import type { HomePage, Media, Product } from '@/payload-types'
 
@@ -47,25 +39,49 @@ function BannerButtonLabel({ text }: { text: string }) {
   return <>{text.replace(/(?:\s*[→➜↗›»])+\s*$/u, '')}<ArrowRight size={16} aria-hidden /></>
 }
 
-const ICONS: Record<string, React.ComponentType<{ size?: number; 'aria-hidden'?: boolean }>> = {
-  factory: Factory,
-  settings: Gear,
-  'clipboard-list': ClipboardList,
-  wrench: Wrench,
-  package: Package,
-  headset: Headset,
-  truck: Truck,
-  globe: Globe,
-  'shield-check': ShieldCheck,
-  award: Award,
-  users: Users,
-  zap: Zap,
+const HERO = 'Food Processing Machinery Manufacturer'
+const QUOTE = '/contact/#inquiry'
+
+// Refresh the homepage guide list without coupling it to blog publishing internals.
+export const revalidate = 300
+
+const lineCopy = new Map([
+  ['spicy-bar-production-line', { id: 'P001', title: 'Latiao / Spicy Snack Production Line', text: 'Explore line configurations for producing latiao and related spicy snacks.' }],
+  ['3123', { id: 'P002', title: 'Fruit & Vegetable Processing Line', text: 'Compare line options for preparing fruits and vegetables according to your raw material and finished product.' }],
+  ['123', { id: 'P003', title: 'Garlic Processing Line', text: 'Explore equipment configurations for preparing garlic for further processing or packing.' }],
+  ['food-drying-production-line', { id: 'P004', title: 'Food Drying Production Line', text: 'Discuss a drying line for your material, target output, and desired final moisture.' }],
+])
+
+const factory = ['Factory Overview', 'Mechanical Processing', 'Welding and Fabrication', 'Equipment Assembly', 'Production Line Configuration', 'Factory Video']
+const services = [
+  { name: 'Pre-Dispatch Checks', text: 'Equipment inspection and functional testing before dispatch.', Icon: ClipboardList, media: 'Inspection photo' },
+  { name: 'Installation and Training', text: 'Installation guidance and operator training according to project requirements.', Icon: Wrench, media: 'Equipment trial photo' },
+  { name: 'Spare Parts and Support', text: 'Spare parts supply and technical support for equipment operation and maintenance.', Icon: Headset, media: 'Support video' },
+]
+
+function Sample({ id, label, video = false }: { id: string; label: string; video?: boolean }) {
+  return <div className={video ? 'lp-home-sample lp-home-sample--video' : 'lp-home-sample'}>
+    <Factory size={24} aria-hidden />
+    <span>{id} · {label}</span>
+    <small>SAMPLE – REPLACE WITH REAL PHOTO/VIDEO</small>
+  </div>
+}
+
+async function getHomeGuides() {
+  try {
+    return publicVersions(await readBlog())
+      .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || b.id - a.id)
+      .slice(0, 3)
+  } catch (error) {
+    console.error('Homepage could not load public guides', error instanceof Error ? error.name : 'storage error')
+    return []
+  }
 }
 
 export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
   const [settings, home] = await Promise.all([getSettings(draft), getHomePage(draft)])
-  return buildMetadata({ settings, path: '/', pageName: settings.companyName || 'Home', seo: home.seo, isHome: true })
+  return buildMetadata({ settings, path: '/', pageName: settings.companyName || 'Home', seo: { ...home.seo, seoTitle: HERO + ' | Jetco Machinery', seoDescription: 'Jetco Machinery manufactures food processing lines and standalone equipment. Explore our production lines and request a configuration for your project.' }, isHome: true })
 }
 
 function bannerImageProps(media: Media, first: boolean, quality: number) {
@@ -80,7 +96,8 @@ function bannerImageProps(media: Media, first: boolean, quality: number) {
 }
 
 // index 是后台列表里的序号（用于定位字段）；first 表示显示出来的第一张：它的标题用 h1，图片优先加载
-function BannerSlide({ slide, index, first, ui, L, draft }: { slide: NonNullable<NonNullable<HomePage['banners']>['slides']>[number]; index: number; first: boolean; ui: Awaited<ReturnType<typeof getUiTexts>>; L: Locator; draft: boolean }) {
+function BannerSlide({ slide, index, position, ui, L, draft }: { slide: NonNullable<NonNullable<HomePage['banners']>['slides']>[number]; index: number; position: number; ui: Awaited<ReturnType<typeof getUiTexts>>; L: Locator; draft: boolean }) {
+  const first = position === 0
   const desktop = mediaOf(slide.desktopImage) ?? mediaOf(slide.mobileImage)
   const mobile = mediaOf(slide.mobileImage) ?? desktop
   const product = isVisibleDoc<Product>(slide.product, draft) ? slide.product : null
@@ -97,7 +114,7 @@ function BannerSlide({ slide, index, first, ui, L, draft }: { slide: NonNullable
   return (
     <>
       {desk ? (
-        <div className="lp-banner-slide" style={{ '--overlay': overlay } as React.CSSProperties} {...L(H, `${path}.desktopImage`)}>
+        <div className="lp-banner-slide lp-home-v2-hero" style={{ '--overlay': overlay } as React.CSSProperties} {...L(H, `${path}.desktopImage`)}>
           <picture>
             {mob ? <source media="(max-width: 767px)" sizes="100vw" srcSet={mob.srcSet || mob.src} width={mob.width} height={mob.height} /> : null}
             {/* eslint-disable-next-line jsx-a11y/alt-text */}
@@ -105,16 +122,22 @@ function BannerSlide({ slide, index, first, ui, L, draft }: { slide: NonNullable
           </picture>
           {link ? <LinkTo link={link} className="lp-banner-link" label={slide.title} /> : null}
         </div>
-      ) : null}
+      ) : <div className="lp-banner-slide lp-home-v2-hero"><Sample id={'H0' + (position + 1)} label="Banner photo" /></div>}
       <div className="lp-banner-copy">
         {kicker ? (
           <div className="lp-kicker" {...L(H, `${path}.kicker`)}>
             {kicker}
           </div>
         ) : null}
-        {first ? <h1 {...L(H, `${path}.title`)}>{slide.title}</h1> : <h2 className="lp-h1" {...L(H, `${path}.title`)}>{slide.title}</h2>}
-        {slide.subtitle ? <p {...L(H, `${path}.subtitle`)}>{slide.subtitle}</p> : null}
-        {quoteText || productText ? (
+        {first ? <h1 {...L(H, `${path}.title`)}>{HERO}</h1> : <h2 className="lp-h1" {...L(H, `${path}.title`)}>{slide.title}</h2>}
+        {first ? <p>Jetco Machinery designs and manufactures food processing lines and standalone equipment. Tell us what you process, what you want to produce, and your target output.</p> :
+          slide.subtitle ? <p>{slide.subtitle}</p> : null}
+        {first ? (
+          <div className="lp-actions">
+            <Link href={QUOTE} className="lp-action"><BannerButtonLabel text="Request a Quote" /></Link>
+            <Link href="/products/" className="lp-outline"><BannerButtonLabel text="Explore Equipment" /></Link>
+          </div>
+        ) : quoteText || productText ? (
           <div className="lp-actions">
             {productText ? (
               <LinkTo link={linkHref(slide.productLink, draft) ?? { href: product ? `/products/${product.slug}/` : '/products/', newTab: false }} className="lp-action" attrs={L(H, `${path}.productButtonText`)}>
@@ -135,38 +158,49 @@ function BannerSlide({ slide, index, first, ui, L, draft }: { slide: NonNullable
 
 export default async function HomePageView() {
   const draft = await isDraft()
-  const [home, aboutPage, settings, ui, theme, L, catalog, homeCases] = await Promise.all([getHomePage(draft), getAboutPage(draft), getSettings(draft), getUiTexts(draft), getTheme(draft), getLocator(), getProducts(draft), getHomeCases(draft)])
-  const featuredLines = catalog
-    .filter((product) =>
-      productCategory(product.category).value === 'production-lines'
-      && product.showOnHome !== false
-      && mediaOf(product.listImage),
-    )
-    .slice(0, 2)
-  // 文字样式要在生成页面内容之前登记（见 lib/locator.ts）
+  const [home, aboutPage, settings, ui, L, catalog, featuredCases, guides] = await Promise.all([
+    getHomePage(draft), getAboutPage(draft), getSettings(draft), getUiTexts(draft), getLocator(),
+    getProducts(draft), getHomeCases(draft), getHomeGuides(),
+  ])
+  const featuredLines = catalog.flatMap((product) => {
+    const copy = lineCopy.get(product.slug)
+    return copy && productCategory(product.category).value === 'production-lines'
+      ? [{ product, copy }] : []
+  })
+  const machines = catalog.filter((product) =>
+    productCategory(product.category).value === 'standalone-machine' && product.slug === 'tornado-cutting-machine',
+  )
+  // The existing homepage opt-in is the editorial approval for the homepage.
+  const homeCases = featuredCases.filter((item) => /\p{L}/u.test(item.title) && /\p{L}/u.test(item.summary ?? ''))
   const textStyles = textStyleSheet(H, home)
-  const aboutPhotoStyles = textStyleSheet(globalDoc('about-page'), aboutPage)
-  const productStyles = featuredLines.map((product) => textStyleSheet(collectionDoc('products', product.id), product))
+  const productStyles = [...featuredLines.map(({ product }) => product), ...machines].map((product) => textStyleSheet(collectionDoc('products', product.id), product))
   const caseStyles = homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))
-
-  const services = withDefaults(T.HOME_SERVICES_TEXTS, home.services)
   const stats = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
-  const about = withDefaults(T.HOME_ABOUT_TEXTS, home.aboutIntro)
-  const factory = withDefaults(T.HOME_FACTORY_TEXTS, home.factoryGallery)
   const lines = withDefaults(T.HOME_LINES_TEXTS, home.productLines)
   const cases = withDefaults(T.HOME_CASES_TEXTS, home.featuredCases)
-  const inquiry = home.inquiry?.custom ? withDefaults(T.CONTACT_BAND_TEXTS, home.inquiry) : settings.contactBand
-  const inquiryDoc = home.inquiry?.custom ? H : S
-  const inquiryPath = home.inquiry?.custom ? 'inquiry' : 'contactBand'
-  const inquiryHref = home.inquiry?.custom ? linkHref(home.inquiry.link, draft) : null
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube, contactUs: ui.common.contactUs, opensNewTab: ui.common.opensNewTab }
+  const sections = orderedSections(home.sections, HOME_SECTIONS, HOME_SECTION_DEFAULT_BACKGROUND)
+  const bg = (module: (typeof HOME_SECTIONS)[number]['value']): BackgroundSpec =>
+    sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
+  const bannerSlides = (home.banners?.slides ?? []).map((slide, index) => ({ slide, index }))
+    .filter(({ slide }) => slide.enabled !== false && slide.title && slide.title !== 'Your Trusted Partner in Food Processing Machinery').slice(0, 3)
+  if (!bannerSlides.length) bannerSlides.push({ slide: { title: HERO }, index: 0 })
 
-  const sections = orderedSections(home.sections, HOME_SECTIONS, HOME_SECTION_DEFAULT_BACKGROUND, IMAGE_SECTION_MODULES.map((m) => m.value))
-  const bannerSlides = (home.banners?.slides ?? []).map((slide, index) => ({ slide, index })).filter(({ slide }) => slide.enabled !== false && slide.title)
-  // 主标题 h1 在第一张 Banner 里；Banner 模块隐藏或没有可播放的 Banner 时另给一个读屏可见的 h1（技术方案 8.1）
-  const bannerSection = bannerSlides.length > 0 ? sections.find(({ module }) => module === 'banners') : undefined
-  // Banner 只在某一类设备上显示时，另一类设备也要有 h1
-  const bannerDevice = bannerSection ? deviceClass(bannerSection.background) : ''
+  // Existing homepage gallery fields power the factory and quality media slots.
+  const gallery = home.factoryGallery?.items ?? []
+  const renderMedia = (id: string, label: string, video = false) => {
+    const index = gallery.findIndex((item) => mediaOf(item.image)?.filename?.toUpperCase().startsWith(id + '-'))
+    const item = gallery[index]
+    const image = mediaOf(item?.image) ?? (id === 'F01' ? mediaOf(home.aboutIntro?.image) ?? mediaOf(aboutPage.intro?.image) : null)
+    const videoId = video ? youtubeId(linkHref(item?.link, draft)?.href) : null
+    const attrs = index >= 0 ? L(H, 'factoryGallery.items.' + index + '.image') : L(H, 'aboutIntro.image')
+    if (videoId) return <VideoEmbed videoId={videoId} title={label}
+      cover={image?.url ? { url: image.url, alt: image.alt ?? '' } : null}
+      texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', label) }} attrs={attrs} />
+    return image && !video
+      ? <Img media={image} ratio="4/3" defaultFit="cover" sizes="(max-width: 767px) 92vw, 400px" attrs={attrs} />
+      : <Sample id={id} label={label} video={video} />
+  }
 
   const render = (module: (typeof HOME_SECTIONS)[number]['value'], background: BackgroundSpec): React.ReactNode => {
     switch (module) {
@@ -179,31 +213,25 @@ export default async function HomePageView() {
             texts={ui.banner}
             locate={locateGroup(L, U, 'banner', T.UI_BANNER)}
             slides={bannerSlides.map(({ slide, index }, position) => (
-              <BannerSlide key={index} slide={slide} index={index} first={position === 0} ui={ui} L={L} draft={draft} />
+              <BannerSlide key={index} slide={slide} index={index} position={position} ui={ui} L={L} draft={draft} />
             ))}
           />
         )
       }
-      case 'services': {
-        const items = (home.services?.items ?? []).map((item, index) => ({ item, index })).filter(({ item }) => item.name)
-        if (!items.length) return null
+      case 'services':
         return (
           <Section key={module} id="services" background={background} className="lp-home-services">
-            <SectionTitle title={{ text: services.title, attrs: L(H, 'services.title') }} subtitle={{ text: services.subtitle, attrs: L(H, 'services.subtitle') }} />
-            <ul className="lp-store-service-grid">
-              {items.map(({ item, index }) => {
-                const Icon = ICONS[item.icon ?? 'factory'] ?? Factory
-                return (
-                  <li key={index} {...L(H, `services.items.${index}.name`)}>
-                    <Icon aria-hidden />
-                    <span>{item.name}</span>
-                  </li>
-                )
-              })}
+            <SectionTitle title={{ text: 'Quality Checks and After-Sales Support' }}
+              subtitle={{ text: 'We check equipment during assembly and test key functions before dispatch. Installation guidance, operator training, and spare parts support are available according to the project scope.' }} />
+            <ul className="lp-store-service-grid lp-home-support">
+              {services.map(({ name, text, Icon, media }, index) => (
+                <li key={name}><Icon aria-hidden /><div><h3>{name}</h3><p>{text}</p>
+                  {renderMedia('Q0' + (index + 1), media, index === 2)}
+                </div></li>
+              ))}
             </ul>
           </Section>
         )
-      }
       case 'companyStats': {
         const list = (home.companyStats?.stats ?? []).map((s, index) => ({ s, index })).filter(({ s }) => s.value && s.label)
         const companyName = home.companyStats?.companyNameHidden ? '' : home.companyStats?.companyName?.trim() || settings.companyName
@@ -230,108 +258,46 @@ export default async function HomePageView() {
           </div>
         )
       }
-      case 'aboutIntro': {
-        const tags = home.aboutIntro?.tagsHidden ? [] : (home.aboutIntro?.tags ?? []).map((t, index) => ({ t, index })).filter(({ t }) => t.visible !== false && t.label)
-        const companyTitle = fill(about.companyTitle, { companyName: settings.companyName })
-        const useHomeImage = Boolean(mediaOf(home.aboutIntro?.image))
-        const imageSource = useHomeImage ? home.aboutIntro : aboutPage.intro
-        const image = mediaOf(imageSource?.image)
-        const homePhotos = galleryPhotos(home.aboutIntro?.photos)
-        const photos = homePhotos.length ? homePhotos : useHomeImage ? [] : galleryPhotos(aboutPage.intro?.photos)
-        // 正文、公司名标题、标签都没有时整个模块不显示（小标题、标题和按钮只是模块外壳）
-        if (!companyTitle && !hasRichText(home.aboutIntro?.body) && !tags.length && !image && !photos.length) return null
+      case 'aboutIntro':
         return (
           <Section key={module} id="company" background={background} className="lp-store-about lp-home-story">
-            <div className={image || photos.length ? 'lp-home-story-copy has-image' : 'lp-home-story-copy'}>
-              <aside>
-                {about.kicker ? <div className="lp-kicker" {...L(H, 'aboutIntro.kicker')}>{about.kicker}</div> : null}
-                {about.title ? <h2 {...L(H, 'aboutIntro.title')}>{about.title}</h2> : null}
-                {tags.length ? (
-                  <ul>
-                    {tags.map(({ t, index }) => <li key={index} {...L(H, `aboutIntro.tags.${index}.label`)}>{t.label}</li>)}
-                  </ul>
-                ) : null}
-              </aside>
+            <div className="lp-home-story-copy has-image">
+              <aside><h2>Inside Our Factory</h2></aside>
               <div className="lp-store-about-copy">
-                {companyTitle ? <h3 {...L(H, 'aboutIntro.companyTitle')}>{companyTitle}</h3> : null}
-                <RichText data={home.aboutIntro?.body} attrs={L(H, 'aboutIntro.body')} />
-                {about.buttonText ? (
-                  <LinkTo link={linkHref(home.aboutIntro?.buttonLink, draft) ?? { href: '/about/', newTab: false }} className="lp-store-blue-button" attrs={L(H, 'aboutIntro.buttonText')}>
-                    {about.buttonText}
-                  </LinkTo>
-                ) : null}
+                <p>Our team handles mechanical design, fabrication, welding, and assembly. See how we build equipment and configure production lines for different processing needs.</p>
+                <Link href="/about/" className="lp-store-blue-button">About Jetco Machinery</Link>
               </div>
             </div>
-            {photos.length ? (
-              <PhotoGallery photos={photos} doc={homePhotos.length ? H : globalDoc('about-page')} basePath={homePhotos.length ? 'aboutIntro' : 'intro'} L={L} zoomLabel={ui.common.clickToEnlarge} />
-            ) : (
-              <Img
-                media={image}
-                ratio={pickRatio(imageSource, 'image')}
-                fit={imageSource?.imageFit}
-                defaultRatio="original"
-                sizes="(max-width: 400px) calc(100vw - 40px), (max-width: 767px) 90vw, (max-width: 1800px) 46vw, calc(52.5vw - 128px)"
-                attrs={useHomeImage ? L(H, 'aboutIntro.image') : L(globalDoc('about-page'), 'intro.image')}
-              />
-            )}
-          </Section>
-        )
-      }
-      case 'factoryGallery': {
-        const items = (home.factoryGallery?.items ?? []).map((item, index) => ({ item, index, media: mediaOf(item.image) })).filter(({ media }) => media?.url)
-        if (!items.length) return null
-        return (
-          <Section key={module} background={background}>
-            <SectionTitle
-              kicker={{ text: factory.kicker, attrs: L(H, 'factoryGallery.kicker') }}
-              title={{ text: factory.title, attrs: L(H, 'factoryGallery.title') }}
-              subtitle={{ text: factory.subtitle, attrs: L(H, 'factoryGallery.subtitle') }}
-            />
             <div className="lp-store-factory-grid">
-              {items.map(({ item, index, media }) => {
-                // 单张图片另选了比例 / 适配方式时以单张为准，否则用这一组的统一设置
-                return (
-                  <LinkTo key={item.id ?? index} link={linkHref(item.link, draft)} className="lp-image-link" label={media!.alt || undefined}>
-                    <Img
-                      media={media}
-                      ratio={ownOrGroupRatio(item, 'image', pickRatio(home.factoryGallery, 'images'))}
-                      fit={ownOrGroupFit(item, 'image', home.factoryGallery?.imagesFit)}
-                      defaultRatio={defaultRatio(theme, 'factory')}
-                      defaultFit="cover"
-                      sizes="(max-width: 767px) 100vw, 400px"
-                      attrs={L(H, `factoryGallery.items.${index}.image`)}
-                    />
-                  </LinkTo>
-                )
-              })}
+              {factory.map((label, index) => (
+                <div key={label}>{renderMedia('F0' + (index + 1), label, index === 5)}<h3>{label}</h3></div>
+              ))}
             </div>
           </Section>
         )
-      }
       case 'productLines': {
         const products = featuredLines
         if (!products.length) return null
         return (
           <Section key={module} id="lines" background={background} className="lp-home-production">
-            <ProductionGallery title={<SectionTitle title={{ text: lines.title, attrs: L(H, 'productLines.title') }} subtitle={{ text: lines.subtitle, attrs: L(H, 'productLines.subtitle') }} />} labels={{ prev: ui.banner.prev, next: ui.banner.next }} items={products.map((product) => {
+            <ProductionGallery title={<SectionTitle title={{ text: 'Food Processing Lines', attrs: L(H, 'productLines.title') }} subtitle={{ text: 'Explore four production lines and see which equipment fits your raw material, process, and production goals.', attrs: L(H, 'productLines.subtitle') }} />} labels={{ prev: ui.banner.prev, next: ui.banner.next }} items={products.map(({ product, copy }) => {
               const doc = collectionDoc('products', product.id)
               const href = `/products/${product.slug}/`
               return (
                 <article key={product.id} className="lp-production-slide">
                   {mediaOf(product.listImage) ? (
-                    <LinkTo link={linkHref(product.listLink, draft) ?? { href, newTab: false }} className="lp-production-image" label={product.name}>
-                      <Img media={product.listImage} defaultRatio="original" defaultFit="cover" sizes="(max-width: 767px) 90vw, 80vw" attrs={L(doc, 'listImage')} />
+                    <LinkTo link={{ href, newTab: false }} className="lp-production-image" label={copy.title}>
+                      <Img media={product.listImage} ratio="4/3" defaultFit="cover" sizes="(max-width: 767px) 90vw, 80vw" attrs={L(doc, 'listImage')} />
                     </LinkTo>
-                  ) : null}
+                  ) : <Sample label={copy.title} id={copy.id} />}
                   <div className="lp-production-caption">
-                    <h3 {...L(doc, 'name')}><Link href={href}>{product.name}</Link></h3>
-                    {product.listSummary ? <p {...L(doc, 'listSummary')}>{product.listSummary}</p> : null}
+                    <h3 {...L(doc, 'name')}><Link href={href}>{copy.title}</Link></h3>
+                    <p>{copy.text}</p>
                     {lines.buttonText ? <Link className="lp-link" href={href} {...L(H, 'productLines.buttonText')}>{lines.buttonText}</Link> : null}
                   </div>
                 </article>
               )
             })} />
-            {lines.inquiryButton ? <div className="lp-production-tail"><LinkTo className="lp-link" link={linkHref(home.productLines?.inquiryLink, draft) ?? { href: '/contact/', newTab: false }} attrs={L(H, 'productLines.inquiryButton')}>{lines.inquiryButton}</LinkTo></div> : null}
           </Section>
         )
       }
@@ -343,8 +309,8 @@ export default async function HomePageView() {
             <div className="lp-home-cases-heading">
               <SectionTitle
                 kicker={{ text: cases.kicker, attrs: L(H, 'featuredCases.kicker') }}
-                title={{ text: cases.title, attrs: L(H, 'featuredCases.title') }}
-                subtitle={{ text: cases.subtitle, attrs: L(H, 'featuredCases.subtitle') }}
+                title={{ text: 'Customer Projects', attrs: L(H, 'featuredCases.title') }}
+                subtitle={{ text: 'See how customers configured equipment for their raw materials, site conditions, and production requirements.', attrs: L(H, 'featuredCases.subtitle') }}
               />
               {cases.allButton ? (
                 <LinkTo link={linkHref(home.featuredCases?.allLink, draft) ?? { href: '/case-studies/', newTab: false }} className="lp-link lp-home-cases-all" attrs={L(H, 'featuredCases.allButton')}>
@@ -360,9 +326,10 @@ export default async function HomePageView() {
                   L={L}
                   buttonText={cases.cardButton}
                   buttonAttrs={L(H, 'featuredCases.cardButton')}
-                  ratio={defaultRatio(theme, 'case')}
+                  ratio="16/9"
                   sizes={list.length === 1 ? '(max-width: 620px) 92vw, 560px' : '(max-width: 620px) 92vw, (max-width: 800px) 560px, (max-width: 1200px) 45vw, 470px'}
                   variant="featured"
+                  mediaFallback={<Sample id={'C-' + item.id} label="Project cover" video />}
                   labels={{ country: ui.caseList.countryLabel, equipment: ui.caseList.equipmentLabel }}
                   photosLabel={{ text: ui.caseDetail.photos || 'Project Photos', attrs: L(U, 'caseDetail.photos') }}
                   zoomLabel={ui.common.clickToEnlarge}
@@ -379,38 +346,66 @@ export default async function HomePageView() {
     }
   }
 
-  const content = sections
-    .map(({ module, background, row, index }) =>
-      isImageSectionModule(module) ? (
-        <ImageModule key={row.id ?? `${module}-${index}`} row={row as ImageModuleRow} index={index} background={background} doc={H} L={L} draft={draft} />
-      ) : (
-        render(module, background)
-      ),
-    )
-    .filter(Boolean)
-  // 没有 Banner 时给读屏一个 h1；Banner 只在电脑（或只在手机）显示时，另一类设备上也补一个
-  const srTitle = !bannerSection ? 'sr-only' : bannerDevice === 'lp-only-desktop' ? 'sr-only lp-only-mobile' : bannerDevice === 'lp-only-mobile' ? 'sr-only lp-only-desktop' : null
+  const quoteWhatsapp = settings.whatsapp?.replace(/\D/g, '') ? whatsappLink(settings.whatsapp) : null
   return (
-    <div className="lp-home" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
+    <div className="lp-home lp-home-v2" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
       {textStyles}
-      {aboutPhotoStyles}
       {productStyles}
       {caseStyles}
-      {srTitle ? <h1 className={srTitle}>{settings.companyName || 'Home'}</h1> : null}
-      {content}
-      {inquiry.title || inquiry.text || inquiry.buttonText ? (
-        <section id="quote" className="lp-contact-band lp-home-quote">
-          <div>
-            {inquiry.title ? <h2 {...L(inquiryDoc, `${inquiryPath}.title`)}>{inquiry.title}</h2> : null}
-            {inquiry.text ? <p {...L(inquiryDoc, `${inquiryPath}.text`)}>{inquiry.text}</p> : null}
+      {render('banners', { value: 'default' })}
+      {render('productLines', bg('productLines'))}
+      {machines.length ? (
+        <Section id="standalone-equipment">
+          <SectionTitle title={{ text: 'Standalone Food Processing Equipment' }}
+            subtitle={{ text: 'Looking for a machine for one processing step? Explore our standalone equipment and tell us the raw material and cut you need.' }} />
+          <div className="lp-grid3">
+            {machines.map((machine) => {
+              const href = '/products/' + machine.slug + '/'
+              const doc = collectionDoc('products', machine.id)
+              return <article key={machine.id} className="lp-product">
+                <Link href={href} tabIndex={-1} aria-hidden="true">
+                  {mediaOf(machine.listImage) ? <Img media={machine.listImage} ratio="4/3" defaultFit="contain"
+                    sizes="(max-width: 767px) 92vw, 450px" attrs={L(doc, 'listImage')} /> :
+                    <Sample id="P005" label={machine.name} />}
+                </Link>
+                <div className="lp-product-body">
+                  <h3><Link href={href} {...L(doc, 'name')}>{machine.name}</Link></h3>
+                  {machine.listSummary ? <p {...L(doc, 'listSummary')}>{machine.listSummary}</p> : null}
+                  <Link className="lp-link" href={href}>{ui.productList.viewDetails}</Link>
+                </div>
+              </article>
+            })}
           </div>
-          {inquiry.buttonText ? (
-            <LinkTo link={inquiryHref ?? { href: '/contact/', newTab: false }} className="lp-action" attrs={L(inquiryDoc, `${inquiryPath}.buttonText`)}>
-              {inquiry.buttonText}
-            </LinkTo>
-          ) : null}
-        </section>
+        </Section>
       ) : null}
+      {render('companyStats', bg('companyStats'))}
+      {render('aboutIntro', bg('aboutIntro'))}
+      {render('services', bg('services'))}
+      {render('featuredCases', bg('featuredCases'))}
+      {guides.length ? (
+        <Section id="guides">
+          <SectionTitle title={{ text: 'Food Processing Guides' }}
+            subtitle={{ text: 'Read practical guides on choosing equipment, planning a production line, and preparing a project brief.' }} />
+          <div className="lp-grid3">
+            {guides.map((post) => (
+              <article key={post.id} className="lp-product">
+                <div className="lp-product-body"><h3><Link href={blogPath(post.slug)}>{post.title}</Link></h3></div>
+              </article>
+            ))}
+          </div>
+          <Link href="/blog/" className="lp-link">View All Guides</Link>
+        </Section>
+      ) : null}
+      <section id="quote" className="lp-contact-band lp-home-quote">
+        <div>
+          <h2>Tell Us About Your Project</h2>
+          <p>Share your raw material, desired finished product, target output, and installation country so we can recommend a suitable configuration.</p>
+        </div>
+        <div className="lp-actions">
+          <Link href={QUOTE} className="lp-action">Request a Quote</Link>
+          {quoteWhatsapp ? <Link href={quoteWhatsapp} className="lp-outline" {...L(S, 'whatsapp')}>Chat on WhatsApp</Link> : null}
+        </div>
+      </section>
     </div>
   )
 }
