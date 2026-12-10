@@ -9,7 +9,8 @@ export const NAV_TEXTS = {
   about: ['导航第 2 项', 'About Us'],
   products: ['导航第 3 项', 'Products'],
   cases: ['导航第 4 项', 'Case Studies'],
-  contact: ['导航第 5 项', 'Contact Us'],
+  blog: ['导航第 5 项', 'Blog'],
+  contact: ['导航第 6 项', 'Contact Us'],
 } as const satisfies TextDefs
 
 export const FLOATING_TEXTS = {

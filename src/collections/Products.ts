@@ -1,4 +1,5 @@
 // 产品（生产线）：一条生产线一条记录，共用同一个详情模板（技术方案 3.4）
+import { homeMedia, homeText } from '@/fields/homeMedia'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Field, GroupField } from 'payload'
 
 import { isLoggedIn, recordCreateDeleteAccess, recordEditAccess } from '@/access'
@@ -203,6 +204,14 @@ export const Products: CollectionConfig = {
       admin: { hidden: true },
       fields: productListCardFields(),
     },
+    { name: 'homeCard', type: 'group', label: '首页产品卡片', fields: [
+      { name: 'featuredMachine', type: 'checkbox', label: '将已发布的单机加入首页' },
+      homeText('title', '英文标题'),
+      homeText('summary', '简介和主要用途', undefined, true),
+      homeText('process', '核心工艺或功能'),
+      homeText('application', '加工对象与适用场景'),
+      homeMedia('asset', '首页卡片配图', '1200×900，4:3，设备主体居中'),
+    ] },
     { name: 'productEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/ProductEditorOrder#ProductEditorOrder' } } },
     sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true }),
     {

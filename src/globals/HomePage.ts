@@ -1,4 +1,6 @@
 // 首页配置（技术方案 3.3），模块默认顺序按需求书第二部分
+import { HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
+import { homeMedia, homeText } from '@/fields/homeMedia'
 import { textFields } from '@/content/defineTexts'
 import {
   CONTACT_BAND_TEXTS,
@@ -41,6 +43,8 @@ export const HomePage = editableGlobal({
           labels: { singular: 'Banner', plural: 'Banner' },
           admin: { components: { RowLabel: titleRowLabel('title') } },
           fields: [
+            { name: 'mediaApproved', type: 'checkbox', label: '使用已确认真实图片（默认 SAMPLE）', admin: { description: '桌面 1920×1080，手机 960×1200。文字区预留空间；ALT 在媒体库维护。' } },
+            homeText('replacementNote', '横幅素材替换说明', undefined, true),
             { name: 'enabled', type: 'checkbox', label: '启用', defaultValue: true },
             {
               type: 'row',
@@ -83,7 +87,8 @@ export const HomePage = editableGlobal({
             textStyleField('kicker', '小标题'),
             { name: 'title', type: 'text', label: '标题', required: true },
             textStyleField('title', '标题'),
-            { name: 'subtitle', type: 'textarea', label: '副标题' },
+            { name: 'subtitle', type: 'textarea', label: '副标题', admin: { placeholder: HOME_HERO.subtitle } },
+            homeText('description', '核心价值介绍', HOME_HERO.description, true),
             textStyleField('subtitle', '副标题'),
             {
               type: 'row',
@@ -122,14 +127,7 @@ export const HomePage = editableGlobal({
           label: '服务项目',
           labels: { singular: '服务', plural: '服务' },
           admin: { description: '初始 6 项，图标从内置图标库选择；服务名称请按真实情况确认', components: { RowLabel: titleRowLabel('name') } },
-          defaultValue: [
-            { icon: 'factory', name: 'Factory-Direct Supply' },
-            { icon: 'settings', name: 'Custom Configuration' },
-            { icon: 'clipboard-list', name: 'Project Planning' },
-            { icon: 'wrench', name: 'Installation & Commissioning' },
-            { icon: 'package', name: 'Packing & Shipping' },
-            { icon: 'headset', name: 'After-Sales Support' },
-          ],
+          defaultValue: HOME_SERVICES.map(({ icon, name, description }) => ({ icon, name, description })),
           fields: [
             {
               type: 'row',
@@ -139,6 +137,7 @@ export const HomePage = editableGlobal({
               ],
             },
             textStyleField('name', '服务名称'),
+            homeText('description', '服务详情', undefined, true),
           ],
         },
       ],
@@ -175,6 +174,7 @@ export const HomePage = editableGlobal({
             },
             textStyleField('value', '数值'),
             textStyleField('label', '数据标签'),
+            { name: 'source', type: 'text', label: '数据依据（仅后台）', admin: { description: '记录可核实的来源。留空时该数字不会出现在首页。' } },
           ],
         },
       ],
@@ -206,6 +206,7 @@ export const HomePage = editableGlobal({
             textStyleField('label', '优势标签'),
           ],
         },
+        homeText('summary', '首页公司介绍', HOME_FACTORY.summary, true),
         { name: 'body', type: 'richText', label: '简介正文', admin: { description: at(`${H} › 公司简介 › 正文`) } },
         textStyleField('body', '简介正文'),
         imageField({ name: 'image', label: '公司简介配图', location: `${H} › 公司简介`, hint: '建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。' }),
@@ -265,12 +266,25 @@ export const HomePage = editableGlobal({
       label: '首页询价',
       admin: { description: 'V4 首页底部询价区。关闭独立设置时，跟随全站设置里的报价引导条。' },
       fields: [
+        homeText('whatsappText', 'WhatsApp 按钮文字', HOME_INQUIRY.whatsappText),
         { name: 'custom', type: 'checkbox', label: '使用首页独立文案', defaultValue: false },
         ...textFields(CONTACT_BAND_TEXTS, `${H} › 首页询价`, { styled: true }),
         linkField({ location: `${H} › 首页询价按钮`, defaultLabel: '联系页' }),
       ],
     },
-    seoGroup(H, 'jk-home-seo'),
+    { name: 'standalone', type: 'group', label: '代表性单机设备', fields: [
+      homeText('title', '标题', HOME_MACHINES.title),
+      homeText('subtitle', '说明', HOME_MACHINES.subtitle, true),
+    ] },
+    { name: 'guides', type: 'group', label: '文章中心', fields: [
+      homeText('title', '标题', HOME_GUIDES.title),
+      homeText('subtitle', '说明', HOME_GUIDES.subtitle, true),
+      homeText('buttonText', '查看所有文章', HOME_GUIDES.button),
+    ] },
+    { type: 'collapsible', label: '厂房及服务素材', admin: { initCollapsed: true },
+      fields: HOME_MEDIA.map(({ key, label, video }) =>
+        homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video)) },
+    seoGroup(H, 'jk-home-seo', HOME_SEO),
   ],
 })
 

@@ -1,4 +1,5 @@
 // 客户案例（技术方案 3.5）
+import { homeMedia } from '@/fields/homeMedia'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from 'payload'
 
 import { isLoggedIn, recordCreateDeleteAccess, recordEditAccess } from '@/access'
@@ -54,6 +55,7 @@ export const Cases: CollectionConfig = {
     afterDelete: [refreshAfterDelete],
   },
   fields: [
+    homeMedia('homeAsset', '首页案例封面与视频', '16:9 封面及 1920×1080 视频', true),
     {
       type: 'collapsible',
       label: '基本信息',
