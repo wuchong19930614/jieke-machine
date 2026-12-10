@@ -95,6 +95,7 @@ export function SiteHeader({ settings, ui, L, products }: ChromeProps & { produc
     { href: '/products/', key: 'products' as const },
     { href: '/about/', key: 'about' as const },
     { href: '/case-studies/', key: 'cases' as const },
+    { href: '/blog/', key: 'blog' as const },
     { href: '/contact/', key: 'contact' as const },
   ].map((item) => ({ href: item.href, label: settings.nav[item.key], locate: L(S, `navLabels.${item.key}`) }))
   const productGroups = groupProducts(products).map(({ value, label, products: entries }) => ({

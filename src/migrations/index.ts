@@ -1,3 +1,4 @@
+import * as homeContent from './20261210_090000_home_content';
 import * as migration_20261021_153138_initial from './20261021_153138_initial';
 import * as migration_20261022_003835_hidden_text_flags from './20261022_003835_hidden_text_flags';
 import * as migration_20261022_064852_redirect_type_308 from './20261022_064852_redirect_type_308';
@@ -156,4 +157,5 @@ export const migrations = [
     down: migration_20261205_035936_product_list_editor.down,
     name: '20261205_035936_product_list_editor',
   },
+  { up: homeContent.up, down: homeContent.down, name: '20261210_090000_home_content' },
 ];

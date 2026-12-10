@@ -1,0 +1,27 @@
+import type { Field, GroupField } from 'payload'
+
+export function homeText(name: string, label: string, placeholder?: string, multiline = false): Field {
+  const field = {
+    name, label,
+    admin: { placeholder, description: '填写英文。留空使用示例中的默认文案。' },
+  }
+  return multiline ? { ...field, type: 'textarea' } : { ...field, type: 'text' }
+}
+
+export function homeMedia(name: string, label: string, format: string, video = false): GroupField {
+  return {
+    name, label, type: 'group',
+    admin: { description: `初始素材为 SAMPLE。建议规格：${format}。确认真实素材后再切换状态，留空时显示示意图。` },
+    fields: [
+      {
+        name: 'status', type: 'select', label: '素材状态',
+        defaultValue: 'sample',
+        options: [{ label: 'SAMPLE（示意素材）', value: 'sample' }, { label: '已确认真实素材', value: 'approved' }],
+      },
+      { name: 'image', type: 'upload', relationTo: 'media', label: video ? '真实视频封面' : '真实图片' },
+      { name: 'alt', type: 'text', label: '英文 ALT', admin: { description: '留空时使用媒体库的英文 ALT。' } },
+      { name: 'replacementNote', type: 'textarea', label: '替换说明', admin: { description: '仅在后台显示。描述拍摄内容、构图和替换要求。' } },
+      ...(video ? [{ name: 'videoUrl', type: 'text' as const, label: '真实 YouTube 视频链接' }] : []),
+    ],
+  }
+}

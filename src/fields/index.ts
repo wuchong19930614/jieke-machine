@@ -193,16 +193,16 @@ export function slugField(source: string, location: string): TextField {
 }
 
 // SEO 设置不显示在页面上，业务人员常以为“前台没体现”：分组标题写明这一点，默认收起，并在后台直接预览效果
-export function seoGroup(location: string, className?: string): CollapsibleField {
+export function seoGroup(location: string, className?: string, defaults?: { title: string; description: string }): CollapsibleField {
   return {
     type: 'collapsible',
     label: '搜索引擎与分享设置（不在页面上显示）',
     admin: { initCollapsed: true, className },
-    fields: [seoFields(location)],
+    fields: [seoFields(location, defaults)],
   }
 }
 
-function seoFields(location: string): GroupField {
+function seoFields(location: string, defaults?: { title: string; description: string }): GroupField {
   return {
     name: 'seo',
     type: 'group',
@@ -211,11 +211,12 @@ function seoFields(location: string): GroupField {
       description: `只影响${location}在三个地方的显示：Google 搜索结果里的标题和摘要、浏览器标签页上的名字、把链接发到 WhatsApp / Facebook 时的预览卡片。不填会自动用页面标题和简介，一般不用改。`,
     },
     fields: [
-      { name: 'seoTitle', type: 'text', label: 'SEO 标题', maxLength: 70, admin: { description: at(`${location}的浏览器标签页标题、搜索结果标题`, '建议 60 个字符以内') } },
+      { name: 'seoTitle', type: 'text', label: 'SEO 标题', defaultValue: defaults?.title, maxLength: 70, admin: { description: at(`${location}的浏览器标签页标题、搜索结果标题`, '建议 60 个字符以内') } },
       {
         name: 'seoDescription',
         type: 'textarea',
         label: 'SEO 描述',
+        defaultValue: defaults?.description,
         maxLength: 200,
         admin: { description: at(`${location}在搜索结果和分享预览里的摘要`, '建议 160 个字符以内') },
       },

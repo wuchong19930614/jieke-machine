@@ -479,6 +479,40 @@ export interface Product {
       | boolean
       | null;
   };
+  homeCard?: {
+    featuredMachine?: boolean | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    title?: string | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    summary?: string | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    process?: string | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    application?: string | null;
+    /**
+     * 初始素材为 SAMPLE。建议规格：1200×900，4:3，设备主体居中。确认真实素材后再切换状态，留空时显示示意图。
+     */
+    asset?: {
+      status?: ('sample' | 'approved') | null;
+      image?: (number | null) | Media;
+      /**
+       * 留空时使用媒体库的英文 ALT。
+       */
+      alt?: string | null;
+      /**
+       * 仅在后台显示。描述拍摄内容、构图和替换要求。
+       */
+      replacementNote?: string | null;
+    };
+  };
   /**
    * 前台位置：产品详情。拖动调整顺序；可移除模块，至少保留一个。移除只影响展示，重新添加时可继续使用已有内容。取消“显示”可暂时隐藏模块
    */
@@ -1399,6 +1433,22 @@ export interface Product {
 export interface Case {
   id: number;
   _order?: string | null;
+  /**
+   * 初始素材为 SAMPLE。建议规格：16:9 封面及 1920×1080 视频。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  homeAsset?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+    videoUrl?: string | null;
+  };
   /**
    * 前台位置：案例详情主标题、案例列表、首页精选案例
    */
@@ -2867,6 +2917,23 @@ export interface ProductsSelect<T extends boolean = true> {
         whatsappLabel?: T;
         whatsappLabelStyle?: T;
       };
+  homeCard?:
+    | T
+    | {
+        featuredMachine?: T;
+        title?: T;
+        summary?: T;
+        process?: T;
+        application?: T;
+        asset?:
+          | T
+          | {
+              status?: T;
+              image?: T;
+              alt?: T;
+              replacementNote?: T;
+            };
+      };
   sections?:
     | T
     | {
@@ -3059,6 +3126,15 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface CasesSelect<T extends boolean = true> {
   _order?: T;
+  homeAsset?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+        videoUrl?: T;
+      };
   title?: T;
   titleStyle?: T;
   showOnHome?: T;
@@ -3662,6 +3738,19 @@ export interface SiteSetting {
       | null;
     /**
      * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 5 项
+     */
+    blog?: string | null;
+    blogStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 6 项
      */
     contact?: string | null;
     contactStyle?:
@@ -7114,6 +7203,14 @@ export interface HomePage {
   banners?: {
     slides?:
       | {
+          /**
+           * 桌面 1920×1080，手机 960×1200。文字区预留空间；ALT 在媒体库维护。
+           */
+          mediaApproved?: boolean | null;
+          /**
+           * 填写英文。留空使用示例中的默认文案。
+           */
+          replacementNote?: string | null;
           enabled?: boolean | null;
           /**
            * 建议使用 1920×800 px 的高清原图。每张图会按自身比例完整铺满页面宽度，高度随图片变化。
@@ -7149,6 +7246,10 @@ export interface HomePage {
             | boolean
             | null;
           subtitle?: string | null;
+          /**
+           * 填写英文。留空使用示例中的默认文案。
+           */
+          description?: string | null;
           subtitleStyle?:
             | {
                 [k: string]: unknown;
@@ -7289,6 +7390,10 @@ export interface HomePage {
             | number
             | boolean
             | null;
+          /**
+           * 填写英文。留空使用示例中的默认文案。
+           */
+          description?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -7350,6 +7455,10 @@ export interface HomePage {
             | number
             | boolean
             | null;
+          /**
+           * 记录可核实的来源。留空时该数字不会出现在首页。
+           */
+          source?: string | null;
           id?: string | null;
         }[]
       | null;
@@ -7445,6 +7554,10 @@ export interface HomePage {
           id?: string | null;
         }[]
       | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    summary?: string | null;
     /**
      * 前台位置：首页 › 公司简介 › 正文
      */
@@ -7585,7 +7698,7 @@ export interface HomePage {
      */
     imagesFit?: ('default' | 'contain' | 'cover') | null;
     /**
-     * 前台位置：首页 › 厂房展示。拖动调整顺序；每张图可以设置点击后跳到哪里
+     * 前台位置：首页 › 厂房展示。首页 V2 按文件名前缀匹配素材：F01–F06 为工厂，Q01–Q03 为质检和服务。编号后加短横线；F06、Q03 的链接填 YouTube 视频。
      */
     items?:
       | {
@@ -7622,7 +7735,7 @@ export interface HomePage {
       | null;
   };
   /**
-   * 前台位置：首页 › 生产线。按产品管理顺序展示最多两条有列表图且已勾选「展示到首页」的生产线。
+   * 前台位置：首页 › 生产线。按产品管理顺序展示首页 V2 指定的四条已发布核心生产线。缺图时显示带标记的素材样板。
    */
   productLines?: {
     /**
@@ -7784,6 +7897,10 @@ export interface HomePage {
    * V4 首页底部询价区。关闭独立设置时，跟随全站设置里的报价引导条。
    */
   inquiry?: {
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    whatsappText?: string | null;
     custom?: boolean | null;
     /**
      * 前台位置：首页 › 首页询价 › 标题
@@ -7838,6 +7955,167 @@ export interface HomePage {
       url?: string | null;
       newTab?: boolean | null;
     };
+  };
+  standalone?: {
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    title?: string | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    subtitle?: string | null;
+  };
+  guides?: {
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    title?: string | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    subtitle?: string | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    buttonText?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  factory?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  machining?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  fabrication?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  assembly?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  configuration?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：16:9 封面及 1920×1080 视频。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  factoryVideo?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+    videoUrl?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  inspection?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  testing?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+  };
+  /**
+   * 初始素材为 SAMPLE。建议规格：16:9 封面及 1920×1080 视频。确认真实素材后再切换状态，留空时显示示意图。
+   */
+  supportVideo?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。
+     */
+    alt?: string | null;
+    /**
+     * 仅在后台显示。描述拍摄内容、构图和替换要求。
+     */
+    replacementNote?: string | null;
+    videoUrl?: string | null;
   };
   /**
    * 只影响首页在三个地方的显示：Google 搜索结果里的标题和摘要、浏览器标签页上的名字、把链接发到 WhatsApp / Facebook 时的预览卡片。不填会自动用页面标题和简介，一般不用改。
@@ -8972,6 +9250,8 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         productsStyle?: T;
         cases?: T;
         casesStyle?: T;
+        blog?: T;
+        blogStyle?: T;
         contact?: T;
         contactStyle?: T;
       };
@@ -9696,6 +9976,8 @@ export interface HomePageSelect<T extends boolean = true> {
         slides?:
           | T
           | {
+              mediaApproved?: T;
+              replacementNote?: T;
               enabled?: T;
               desktopImage?: T;
               mobileImage?: T;
@@ -9706,6 +9988,7 @@ export interface HomePageSelect<T extends boolean = true> {
               title?: T;
               titleStyle?: T;
               subtitle?: T;
+              description?: T;
               subtitleStyle?: T;
               quoteButtonText?: T;
               quoteButtonTextHidden?: T;
@@ -9761,6 +10044,7 @@ export interface HomePageSelect<T extends boolean = true> {
               icon?: T;
               name?: T;
               nameStyle?: T;
+              description?: T;
               id?: T;
             };
       };
@@ -9780,6 +10064,7 @@ export interface HomePageSelect<T extends boolean = true> {
               label?: T;
               valueStyle?: T;
               labelStyle?: T;
+              source?: T;
               id?: T;
             };
       };
@@ -9817,6 +10102,7 @@ export interface HomePageSelect<T extends boolean = true> {
               labelStyle?: T;
               id?: T;
             };
+        summary?: T;
         body?: T;
         bodyStyle?: T;
         image?: T;
@@ -9928,6 +10214,7 @@ export interface HomePageSelect<T extends boolean = true> {
   inquiry?:
     | T
     | {
+        whatsappText?: T;
         custom?: T;
         title?: T;
         titleHidden?: T;
@@ -9948,6 +10235,93 @@ export interface HomePageSelect<T extends boolean = true> {
               url?: T;
               newTab?: T;
             };
+      };
+  standalone?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+      };
+  guides?:
+    | T
+    | {
+        title?: T;
+        subtitle?: T;
+        buttonText?: T;
+      };
+  factory?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+      };
+  machining?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+      };
+  fabrication?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+      };
+  assembly?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+      };
+  configuration?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+      };
+  factoryVideo?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+        videoUrl?: T;
+      };
+  inspection?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+      };
+  testing?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+      };
+  supportVideo?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+        videoUrl?: T;
       };
   seo?:
     | T

@@ -8,6 +8,7 @@ const LINKS = [
   { href: '/admin/globals/home-page', label: '编辑首页', roles: CONTENT },
   { href: '/admin/collections/products', label: '产品管理', roles: CONTENT },
   { href: '/admin/collections/cases', label: '案例管理', roles: CONTENT },
+  { href: '/admin/blog', label: '文章管理', roles: ['admin', 'editor', 'sales', 'developer'] },
   { href: '/admin/collections/media', label: '媒体库', roles: CONTENT },
   { href: '/admin/collections/inquiries', label: '询盘管理', roles: ['admin', 'sales'] },
   { href: '/admin/globals/site-settings', label: '全站设置', roles: CONTENT },

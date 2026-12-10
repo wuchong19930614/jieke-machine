@@ -26,10 +26,11 @@ type Props = {
   zoomLabel?: string
   videoTexts?: { playAria: string; videoError: string; watchOnYouTube: string; contactUs: string; opensNewTab: string }
   mediaFallback?: ReactNode
+  mediaOverride?: ReactNode
   draft: boolean
 }
 
-export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(max-width: 767px) 100vw, 400px', variant, labels, photosLabel, zoomLabel, videoTexts, mediaFallback, draft }: Props) {
+export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(max-width: 767px) 100vw, 400px', variant, labels, photosLabel, zoomLabel, videoTexts, mediaFallback, mediaOverride, draft }: Props) {
   const doc = collectionDoc('cases', item.id)
   const href = `/case-studies/${item.slug}/`
   const video = variant === 'featured' ? youtubeId(item.videoUrl) : null
@@ -50,7 +51,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
   const equipmentText = item.equipmentConfiguration || equipment
   return (
     <article className={variant === 'featured' ? 'lp-case-card' : 'lp-product lp-case-card'}>
-      {video && videoTexts ? (
+      {mediaOverride ?? (video && videoTexts ? (
         // 首页精选案例有视频时显示 16:9 封面，点击后在原位播放（技术方案 4.3）
         <VideoEmbed
           key={video}
@@ -73,7 +74,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
             attrs={L(doc, !configuredCover && photoCover?.path ? `${photoCover.path}.image` : 'coverImage')}
           />
         </Link>
-      )}
+      ))}
       <div className={variant === 'featured' ? 'lp-home-case-copy' : 'lp-product-body'}>
         <h3 {...L(doc, 'title')}>
           <Link href={href}>{item.title}</Link>
@@ -103,7 +104,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
           </Link>
         ) : null}
       </div>
-      {photosLabel && zoomLabel && extraPhotos.length ? (
+      {!mediaOverride && photosLabel && zoomLabel && extraPhotos.length ? (
         <details className="lp-case-gallery">
           <summary><span {...photosLabel.attrs}>{photosLabel.text}</span> <span>({extraPhotos.length})</span></summary>
           <PhotoGallery photos={extraPhotos} doc={doc} L={L} zoomLabel={zoomLabel} compact />
