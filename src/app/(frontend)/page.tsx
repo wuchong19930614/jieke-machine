@@ -26,7 +26,7 @@ import { productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
-import { bannerImages } from '@/lib/bannerImages'
+import { bannerImages, versionedImage } from '@/lib/bannerImages'
 import { youtubeId } from '@/lib/youtube'
 import type { HomePage, Media, Product } from '@/payload-types'
 
@@ -138,14 +138,15 @@ export default async function HomePageView() {
   const sections = orderedSections(home.sections, HOME_SECTIONS, HOME_SECTION_DEFAULT_BACKGROUND)
   const bg = (module: (typeof HOME_SECTIONS)[number]['value']) =>
     sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
-  const bannerSlides = (home.banners?.slides ?? []).flatMap((slide, index) =>
-    slide.enabled !== false && (bannerImages(slide).desktop || slide.title !== 'Your Trusted Partner in Food Processing Machinery') ? [{ slide, index }] : [])
-  if (!bannerSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title }, index: 0 })
+  const configuredSlides = home.banners?.slides ?? []
+  const bannerSlides = configuredSlides.flatMap((slide, index) =>
+    slide.enabled !== false ? [{ slide, index }] : [])
+  if (!configuredSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title }, index: 0 })
 
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube,
     contactUs: ui.common.contactUs, opensNewTab: ui.common.opensNewTab }
   function asset(config: Asset | undefined | null, image: keyof typeof HOME_DEFAULTS, label: string, field: Parameters<Locator>[0], path: string, video = false): ReactNode {
-    const media = config?.status === 'approved' ? mediaOf(config.image) : null
+    const media = config?.status === 'approved' ? versionedImage(config.image) : null
     const videoId = video && config?.status === 'approved' ? youtubeId(config.videoUrl) : null
     const attrs = L(field, path + '.image')
     if (videoId) return <VideoEmbed videoId={videoId} title={label} attrs={L(field, path + '.videoUrl')}
@@ -189,10 +190,12 @@ export default async function HomePageView() {
     <div className="lp-home lp-home-v2" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
       {textStyleSheet(H, home)}
       {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
-      <BannerCarousel className={deviceClass(bg('banners'))} texts={ui.banner}
-        locate={locateGroup(L, U, 'banner', T.UI_BANNER)}
-        slides={bannerSlides.map(({ slide, index }, position) =>
-          <BannerSlide key={index} slide={slide} index={index} position={position} L={L} draft={draft} />)} />
+      {sections.some((section) => section.module === 'banners') && bannerSlides.length > 0 ? (
+        <BannerCarousel className={deviceClass(bg('banners'))} texts={ui.banner}
+          locate={locateGroup(L, U, 'banner', T.UI_BANNER)}
+          slides={bannerSlides.map(({ slide, index }, position) =>
+            <BannerSlide key={index} slide={slide} index={index} position={position} L={L} draft={draft} />)} />
+      ) : <h1 className="sr-only">{HOME_HERO.title}</h1>}
       {featuredLines.length ? <Section id="lines" background={bg('productLines')} className="lp-home-production">
         <ProductionGallery title={<SectionTitle
           title={{ text: home.productLines?.titleHidden ? '' : copy(home.productLines?.title, HOME_LINES.title, T.HOME_LINES_TEXTS.title[1]), attrs: L(H, 'productLines.title') }}
