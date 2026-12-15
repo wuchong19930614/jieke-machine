@@ -3084,19 +3084,15 @@ main > .lp-section :is(.lp-case-card, .lp-wide-image > .lp-frame, .lp-split > .l
 }
 .lp-home-v2 figure.lp-home-sample--video { aspect-ratio: 16 / 9; }
 .lp-home-v2 .lp-home-sample img { display: block; width: 100%; height: 100%; object-fit: cover; }
-.lp-home-v2 .lp-home-sample figcaption {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 2;
-  max-width: calc(100% - 24px);
-  padding: 4px 8px;
-  border-radius: 4px;
-  background: #153d43;
-  color: white;
-  font-size: 10px;
-  letter-spacing: .04em;
-  text-align: right;
+/* Only the left-hand photograph of the existing latiao product banner. */
+.lp-home-v2 .lp-home-sample[data-photo="latiao"] img {
+  width: 250%;
+  max-width: none;
+  object-position: left center;
+}
+.lp-home-v2 .lp-home-v2-hero:has(.lp-home-sample)::after {
+  background: linear-gradient(180deg, rgb(8 24 35 / 72%), rgb(8 24 35 / 48%) 36%, transparent 80%);
+  opacity: clamp(0, calc(var(--overlay, .5) * 2), 1);
 }
 .lp-home-v2 .lp-home-v2-hero .lp-home-sample { width: 100%; height: 100%; border-radius: 0; }
 .lp-home-v2 .lp-home-v2-hero figcaption { bottom: 52px; }

@@ -43,7 +43,7 @@ export const HomePage = editableGlobal({
           labels: { singular: 'Banner', plural: 'Banner' },
           admin: { components: { RowLabel: titleRowLabel('title') } },
           fields: [
-            { name: 'mediaApproved', type: 'checkbox', label: '使用已确认真实图片（默认 SAMPLE）', admin: { description: '桌面 1920×1080，手机 960×1200。文字区预留空间；ALT 在媒体库维护。' } },
+            { name: 'mediaApproved', type: 'checkbox', label: '使用上传图片（取消勾选显示 默认实拍图）', admin: { description: '选图时自动勾选。保存草稿后查看预览，发布后同步到首页。手机图优先用于小屏幕。' } },
             homeText('replacementNote', '横幅素材替换说明', undefined, true),
             { name: 'enabled', type: 'checkbox', label: '启用', defaultValue: true },
             {
@@ -55,7 +55,7 @@ export const HomePage = editableGlobal({
                   relationTo: 'media',
                   label: '桌面图',
                   filterOptions: { mimeType: { contains: 'image' } },
-                  admin: { width: '50%', description: '建议使用 1920×800 px 的高清原图。每张图会按自身比例完整铺满页面宽度，高度随图片变化。' },
+                  admin: { components: { Field: '@/admin/components/HomeImageField#HomeImageField' }, width: '50%', description: '建议使用 1920×800 px 的高清原图。每张图会按自身比例完整铺满页面宽度，高度随图片变化。' },
                 },
                 {
                   name: 'mobileImage',
@@ -63,7 +63,7 @@ export const HomePage = editableGlobal({
                   relationTo: 'media',
                   label: '手机图',
                   filterOptions: { mimeType: { contains: 'image' } },
-                  admin: { width: '50%', description: '建议 1080×1440 px。不填时使用桌面图。图片按原比例完整显示，图上放不下文字时，文字和按钮排到图片下方。' },
+                  admin: { components: { Field: '@/admin/components/HomeImageField#HomeImageField' }, width: '50%', description: '建议 1080×1440 px。不填时使用桌面图。图片按原比例完整显示，图上放不下文字时，文字和按钮排到图片下方。' },
                 },
               ],
             },
@@ -183,7 +183,7 @@ export const HomePage = editableGlobal({
       name: 'aboutIntro',
       type: 'group',
       label: '公司简介',
-      admin: { description: at(`${H} › About Us`) },
+      admin: { description: '首页公司简介右侧图片请在「厂房及服务素材」中更换。' },
       fields: [
         ...textFields(HOME_ABOUT_TEXTS, `${H} › 公司简介`, { styled: true }),
         linkField({ name: 'buttonLink', label: '公司简介按钮跳转', location: `${H} › 公司简介按钮`, defaultLabel: '关于我们' }),
@@ -209,15 +209,17 @@ export const HomePage = editableGlobal({
         homeText('summary', '首页公司介绍', HOME_FACTORY.summary, true),
         { name: 'body', type: 'richText', label: '简介正文', admin: { description: at(`${H} › 公司简介 › 正文`) } },
         textStyleField('body', '简介正文'),
-        imageField({ name: 'image', label: '公司简介配图', location: `${H} › 公司简介`, hint: '建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。' }),
-        photoGalleryField(`${H} › 公司简介右侧图集（留空沿用现有单图或关于我们图集）`),
+        { type: 'row', admin: { condition: () => false }, fields: [
+          imageField({ name: 'image', label: '公司简介配图', location: `${H} › 公司简介`, hint: '建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。' }),
+          photoGalleryField(`${H} › 公司简介右侧图集（留空沿用现有单图或关于我们图集）`),
+        ] },
       ],
     },
     {
       name: 'factoryGallery',
       type: 'group',
       label: '厂房展示',
-      admin: { description: at(`${H} › Factory & Workshop`, '初始 6 张，桌面 3 列 2 行') },
+      admin: { condition: () => false },
       fields: [
         ...textFields(HOME_FACTORY_TEXTS, `${H} › 厂房展示`, { styled: true }),
         {
@@ -281,7 +283,7 @@ export const HomePage = editableGlobal({
       homeText('subtitle', '说明', HOME_GUIDES.subtitle, true),
       homeText('buttonText', '查看所有文章', HOME_GUIDES.button),
     ] },
-    { type: 'collapsible', label: '厂房及服务素材', admin: { initCollapsed: true },
+    { type: 'collapsible', label: '厂房及服务素材', admin: { initCollapsed: false },
       fields: HOME_MEDIA.map(({ key, label, video }) =>
         homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video)) },
     seoGroup(H, 'jk-home-seo', HOME_SEO),

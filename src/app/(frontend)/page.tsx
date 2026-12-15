@@ -14,7 +14,7 @@ import { backgroundProps, deviceClass, orderedSections, Section, SectionTitle } 
 import { withDefaults } from '@/content/defineTexts'
 import {
   HOME_CASES, HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_LINES, HOME_MACHINES,
-  HOME_MEDIA, HOME_PRODUCT_COPY, HOME_SEO, HOME_SERVICES, SAMPLE_PHOTO, SAMPLE_VIDEO,
+  HOME_MEDIA, HOME_PRODUCT_COPY, HOME_SEO, HOME_SERVICES, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS,
 } from '@/content/homepage'
 import * as T from '@/content/texts'
 import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS } from '@/lib/constants'
@@ -49,15 +49,13 @@ function ButtonLabel({ text }: { text: string }) {
   return <>{text.replace(/(?:\s*[→➜↗›»])+\s*$/u, '')}<ArrowRight size={16} aria-hidden /></>
 }
 
-function Sample({ image, label, video = false, hero = false, first = false }: {
-  image: string; label: string; video?: boolean; hero?: boolean; first?: boolean
+function DefaultPhoto({ photo, wide, first = false }: {
+  photo: keyof typeof HOME_PHOTOS; wide: boolean; first?: boolean
 }) {
-  const wide = video || hero || image === 'project'
-  return <figure className={`lp-home-sample${wide ? ' lp-home-sample--video' : ''}`}>
-    <Image src={`/home-samples/${image}.webp`} alt={`Illustration: ${label}`}
-      width={hero ? 1600 : 1200} height={hero ? 900 : wide ? 675 : 900} unoptimized
+  return <figure className={`lp-home-sample${wide ? ' lp-home-sample--video' : ''}`} data-photo={photo}>
+    <Image src={`/home-photos/${photo}.webp`} alt={HOME_PHOTOS[photo]}
+      width={1200} height={wide ? 675 : 900} unoptimized
       loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
-    <figcaption>{video ? SAMPLE_VIDEO : SAMPLE_PHOTO}</figcaption>
   </figure>
 }
 
@@ -78,8 +76,8 @@ export async function generateMetadata(): Promise<Metadata> {
     seo: { ...home.seo, seoTitle: copy(home.seo?.seoTitle, HOME_SEO.title), seoDescription: copy(home.seo?.seoDescription, HOME_SEO.description) },
   })
   const og = mediaOf(home.seo?.ogImage)
-  if (!og?.url || og.width !== 1200 || og.height !== 630) {
-    const fallback = { url: '/home-samples/share.webp', width: 1200, height: 630, alt: 'Jetco Machinery food processing equipment illustration' }
+  if (!og?.url && !settings.defaultOgImage?.url) {
+    const fallback = { url: '/home-photos/factory.webp', width: 1920, height: 1000, alt: HOME_PHOTOS.factory }
     return { ...metadata, openGraph: { ...metadata.openGraph, images: [fallback] }, twitter: { ...metadata.twitter, card: 'summary_large_image', images: [fallback.url] } }
   }
   return metadata
@@ -105,7 +103,7 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={desktop.url} alt={desktop.alt ?? ''} width={desktop.width ?? undefined} height={desktop.height ?? undefined}
           loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
-      </picture> : <Sample image="hero" label="Food processing equipment line" hero first={first} />}
+      </picture> : <DefaultPhoto photo={HERO_PHOTOS[position % HERO_PHOTOS.length]} wide first={first} />}
       {link ? <LinkTo link={link} className="lp-banner-link" label={title} /> : null}
     </div>
     <div className="lp-banner-copy">
@@ -141,21 +139,21 @@ export default async function HomePageView() {
   const bg = (module: (typeof HOME_SECTIONS)[number]['value']) =>
     sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
   const bannerSlides = (home.banners?.slides ?? []).flatMap((slide, index) =>
-    slide.enabled !== false && slide.title !== 'Your Trusted Partner in Food Processing Machinery' ? [{ slide, index }] : []).slice(0, 3)
+    slide.enabled !== false && (slide.mediaApproved || slide.title !== 'Your Trusted Partner in Food Processing Machinery') ? [{ slide, index }] : [])
   if (!bannerSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title }, index: 0 })
 
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube,
     contactUs: ui.common.contactUs, opensNewTab: ui.common.opensNewTab }
-  function asset(config: Asset | undefined | null, image: string, label: string, field: Parameters<Locator>[0], path: string, video = false): ReactNode {
+  function asset(config: Asset | undefined | null, image: keyof typeof HOME_DEFAULTS, label: string, field: Parameters<Locator>[0], path: string, video = false): ReactNode {
     const media = config?.status === 'approved' ? mediaOf(config.image) : null
     const videoId = video && config?.status === 'approved' ? youtubeId(config.videoUrl) : null
     const attrs = L(field, path + '.image')
     if (videoId) return <VideoEmbed videoId={videoId} title={label} attrs={L(field, path + '.videoUrl')}
-      cover={{ url: media?.url || `/home-samples/${image}.webp`, alt: config?.alt || media?.alt || `Illustration: ${label}` }}
+      cover={media?.url ? { url: media.url, alt: config?.alt || media.alt || label } : null}
       texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', label) }} />
-    if (!video && media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio="4/3" defaultFit="contain"
+    if (media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio={video || image === 'project' ? '16/9' : '4/3'} defaultFit="contain"
       sizes="(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px" attrs={attrs} />
-    return <div {...attrs}><Sample image={image} label={label} video={video} /></div>
+    return <div {...attrs}><DefaultPhoto photo={HOME_DEFAULTS[image]} wide={video || image === 'project'} /></div>
   }
   function productCard(product: Product, line = false) {
     const fallback = HOME_PRODUCT_COPY.get(product.slug)
@@ -229,7 +227,9 @@ export default async function HomePageView() {
         </div>
         <div className="lp-store-factory-grid">
           {HOME_MEDIA.slice(0, 6).map(({ key, title, video }) => <div key={key}>
-            {asset(home[key], key, title, H, key, video)}<h3>{title}</h3>
+            {asset(home[key], key, title, H, key, video)}
+            <h3>{home[key]?.status === 'approved' && (mediaOf(home[key]?.image)?.url || (video && youtubeId(home[key]?.videoUrl)))
+              ? title : HOME_PHOTOS[HOME_DEFAULTS[key]]}</h3>
           </div>)}
         </div>
       </Section>
@@ -239,7 +239,9 @@ export default async function HomePageView() {
         <ul className="lp-store-service-grid lp-home-support">{services.map((item, index) => {
           const Icon = item.icon ? icons[item.icon] ?? Factory : Factory
           const original = HOME_SERVICES.find((entry) => entry.name === item.name)
-          const media = original && 'asset' in original ? HOME_MEDIA.find((entry) => entry.key === original.asset) : null
+          const slot = HOME_SERVICES[index]
+          const source = original ?? (slot?.icon === item.icon && !services.some((row) => row.name === slot?.name) ? slot : undefined)
+          const media = source && 'asset' in source ? HOME_MEDIA.find((entry) => entry.key === source.asset) : null
           return <li key={index}><Icon aria-hidden /><div>
             <h3 {...L(H, `services.items.${index}.name`)}>{item.name}</h3>
             <p {...L(H, `services.items.${index}.description`)}>{copy(item.description, original?.description ?? '')}</p>
@@ -259,7 +261,7 @@ export default async function HomePageView() {
           const doc = collectionDoc('cases', item.id)
           const hasVideo = Boolean(youtubeId(item.homeAsset?.videoUrl))
           return <CaseCard key={item.id} item={item} L={L} buttonText={caseText.cardButton} buttonAttrs={L(H, 'featuredCases.cardButton')}
-            ratio="16/9" variant="featured" mediaOverride={asset(item.homeAsset, 'project', 'Equipment layout sample', doc, 'homeAsset', hasVideo)}
+            ratio="16/9" variant="featured" mediaOverride={asset(item.homeAsset, 'project', item.title, doc, 'homeAsset', hasVideo)}
             labels={{ country: ui.caseList.countryLabel, equipment: ui.caseList.equipmentLabel }} draft={draft} />
         })}</div> : null}
       </Section>
