@@ -43,7 +43,7 @@ export const HomePage = editableGlobal({
           labels: { singular: 'Banner', plural: 'Banner' },
           admin: { components: { RowLabel: titleRowLabel('title') } },
           fields: [
-            { name: 'mediaApproved', type: 'checkbox', label: '使用上传图片（取消勾选显示 SAMPLE）', admin: { description: '选图时自动勾选。保存草稿后查看预览，发布后同步到首页。手机图优先用于小屏幕。' } },
+            { name: 'mediaApproved', type: 'checkbox', label: '使用上传图片（取消勾选显示 默认实拍图）', admin: { description: '选图时自动勾选。保存草稿后查看预览，发布后同步到首页。手机图优先用于小屏幕。' } },
             homeText('replacementNote', '横幅素材替换说明', undefined, true),
             { name: 'enabled', type: 'checkbox', label: '启用', defaultValue: true },
             {

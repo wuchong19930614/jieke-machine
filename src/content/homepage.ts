@@ -13,31 +13,31 @@ export const HOME_HERO = {
 
 export const HOME_PRODUCT_COPY = new Map([
   ['spicy-bar-production-line', {
-    image: 'latiao', title: 'Latiao Production Line',
+    image: 'latiao' as const, title: 'Latiao Production Line',
     summary: 'Configure equipment to make seasoned wheat-based latiao snacks in the shapes and sizes your product requires.',
     process: 'Dough preparation, extrusion, cutting and seasoning',
     application: 'Spicy snack manufacturers planning a new line or adding a product format',
   }],
   ['3123', {
-    image: 'produce', title: 'Fruit & Vegetable Processing Line',
+    image: 'produce' as const, title: 'Fruit & Vegetable Processing Line',
     summary: 'Build a produce preparation line around the incoming crop, required cut and downstream production steps.',
     process: 'Sorting, washing, trimming or cutting and dewatering',
     application: 'Fresh-cut produce, prepared ingredients and pre-processing before freezing or packing',
   }],
   ['123', {
-    image: 'garlic', title: 'Garlic Processing Line',
+    image: 'garlic' as const, title: 'Garlic Processing Line',
     summary: 'Prepare garlic bulbs or cloves for sale as peeled garlic or for further processing.',
     process: 'Bulb separation, peeling, sorting and washing as required',
     application: 'Garlic packers and processors supplying prepared cloves or garlic ingredients',
   }],
   ['food-drying-production-line', {
-    image: 'drying', title: 'Food Drying Production Line',
+    image: 'drying' as const, title: 'Food Drying Production Line',
     summary: 'Select a drying configuration around the material, initial moisture and finished product requirements.',
     process: 'Material preparation, loading, controlled drying and unloading',
     application: 'Producers of dried vegetables, fruits and herbal ingredients',
   }],
   ['tornado-cutting-machine', {
-    image: 'cutter', title: 'Tornado Cutting Machine',
+    image: 'cutter' as const, title: 'Tornado Cutting Machine',
     summary: 'A standalone machine for cutting vegetables for food preparation and further processing.',
     process: 'Cut raw produce to the shape needed for the next processing step',
     application: 'Vegetable preparation stations handling products such as potatoes and carrots',
@@ -101,5 +101,25 @@ export const HOME_INQUIRY = {
   whatsappText: 'Chat on WhatsApp',
 }
 
-export const SAMPLE_PHOTO = 'SAMPLE – REPLACE WITH REAL PHOTO/VIDEO'
-export const SAMPLE_VIDEO = 'SAMPLE – REPLACE WITH REAL VIDEO'
+// Photos from the public Jetco About, Products and Case Studies pages.
+export const HOME_PHOTOS = {
+  factory: 'Jetco Food Machinery factory',
+  conveyor: 'Conveyor in the equipment showroom',
+  gate: 'Factory entrance',
+  yard: 'Workshop courtyard',
+  line: 'Stainless steel food processing equipment',
+  latiao: 'Seasoned latiao snacks',
+  cutter: 'Cutting machine in the workshop',
+  garlic: 'Peeled garlic cloves',
+  flakes: 'Dried garlic slices',
+  meeting: 'Project meeting room',
+}
+
+export const HOME_DEFAULTS = {
+  garlic: 'garlic', produce: 'conveyor', drying: 'flakes', latiao: 'latiao', cutter: 'cutter',
+  factory: 'factory', machining: 'conveyor', fabrication: 'yard', assembly: 'cutter',
+  configuration: 'line', factoryVideo: 'gate', inspection: 'conveyor', testing: 'line',
+  supportVideo: 'meeting', project: 'line',
+} as const satisfies Record<string, keyof typeof HOME_PHOTOS>
+
+export const HERO_PHOTOS = ['cutter', 'factory', 'latiao', 'flakes'] as const
