@@ -78,7 +78,7 @@ export async function generateMetadata(): Promise<Metadata> {
     seo: { ...home.seo, seoTitle: copy(home.seo?.seoTitle, HOME_SEO.title), seoDescription: copy(home.seo?.seoDescription, HOME_SEO.description) },
   })
   const og = mediaOf(home.seo?.ogImage)
-  if (!og?.url || og.width !== 1200 || og.height !== 630) {
+  if (!og?.url && !settings.defaultOgImage?.url) {
     const fallback = { url: '/home-samples/share.webp', width: 1200, height: 630, alt: 'Jetco Machinery food processing equipment illustration' }
     return { ...metadata, openGraph: { ...metadata.openGraph, images: [fallback] }, twitter: { ...metadata.twitter, card: 'summary_large_image', images: [fallback.url] } }
   }
@@ -141,7 +141,7 @@ export default async function HomePageView() {
   const bg = (module: (typeof HOME_SECTIONS)[number]['value']) =>
     sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
   const bannerSlides = (home.banners?.slides ?? []).flatMap((slide, index) =>
-    slide.enabled !== false && slide.title !== 'Your Trusted Partner in Food Processing Machinery' ? [{ slide, index }] : []).slice(0, 3)
+    slide.enabled !== false && (slide.mediaApproved || slide.title !== 'Your Trusted Partner in Food Processing Machinery') ? [{ slide, index }] : [])
   if (!bannerSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title }, index: 0 })
 
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube,
@@ -151,9 +151,9 @@ export default async function HomePageView() {
     const videoId = video && config?.status === 'approved' ? youtubeId(config.videoUrl) : null
     const attrs = L(field, path + '.image')
     if (videoId) return <VideoEmbed videoId={videoId} title={label} attrs={L(field, path + '.videoUrl')}
-      cover={{ url: media?.url || `/home-samples/${image}.webp`, alt: config?.alt || media?.alt || `Illustration: ${label}` }}
+      cover={media?.url ? { url: media.url, alt: config?.alt || media.alt || label } : null}
       texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', label) }} />
-    if (!video && media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio="4/3" defaultFit="contain"
+    if (media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio={video || image === 'project' ? '16/9' : '4/3'} defaultFit="contain"
       sizes="(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px" attrs={attrs} />
     return <div {...attrs}><Sample image={image} label={label} video={video} /></div>
   }
@@ -239,7 +239,9 @@ export default async function HomePageView() {
         <ul className="lp-store-service-grid lp-home-support">{services.map((item, index) => {
           const Icon = item.icon ? icons[item.icon] ?? Factory : Factory
           const original = HOME_SERVICES.find((entry) => entry.name === item.name)
-          const media = original && 'asset' in original ? HOME_MEDIA.find((entry) => entry.key === original.asset) : null
+          const slot = HOME_SERVICES[index]
+          const source = original ?? (slot?.icon === item.icon && !services.some((row) => row.name === slot?.name) ? slot : undefined)
+          const media = source && 'asset' in source ? HOME_MEDIA.find((entry) => entry.key === source.asset) : null
           return <li key={index}><Icon aria-hidden /><div>
             <h3 {...L(H, `services.items.${index}.name`)}>{item.name}</h3>
             <p {...L(H, `services.items.${index}.description`)}>{copy(item.description, original?.description ?? '')}</p>
