@@ -5,6 +5,9 @@ import { expect, it, vi } from 'vitest'
 
 import { HomeImageField } from '@/admin/components/HomeImageField'
 
+import { bannerImages } from '@/lib/bannerImages'
+import type { Media } from '@/payload-types'
+
 const form = vi.hoisted(() => ({
   fields: {} as Record<string, { value: number | null; initialValue: number | null }>,
   dispatch: vi.fn(),
@@ -17,8 +20,6 @@ vi.mock('@payloadcms/ui', () => ({
 }))
 
 it.each([
-  ['banners.slides.2.desktopImage', 'banners.slides.2.mediaApproved', true],
-  ['banners.slides.0.mobileImage', 'banners.slides.0.mediaApproved', true],
   ['factoryVideo.image', 'factoryVideo.status', 'approved'],
   ['homeCard.asset.image', 'homeCard.asset.status', 'approved'],
   ['homeAsset.image', 'homeAsset.status', 'approved'],
@@ -44,4 +45,28 @@ it.each([
     act(() => root.unmount())
     vi.unstubAllGlobals()
   }
+})
+
+const photo = (id: number, updatedAt = 'v1') => ({ id, url: '/photo-' + id + '.jpg', updatedAt }) as Media
+
+it('uses saved banner photos even with the legacy switch off or missing', () => {
+  for (const mediaApproved of [false, null, undefined, true]) {
+    const slide = { title: 'Banner', mediaApproved, desktopImage: photo(1), mobileImage: photo(2) }
+    expect(bannerImages(slide).desktop?.url).toBe('/photo-1.jpg?v=v1')
+    expect(bannerImages(slide).mobile?.url).toBe('/photo-2.jpg?v=v1')
+  }
+})
+
+it('shares a single photo across devices and only falls back when neither file is available', () => {
+  const base = { title: 'Banner' }
+  const phone = bannerImages({ ...base, mobileImage: photo(2) })
+  expect(phone.desktop).toBe(phone.mobile)
+  expect(phone.desktop?.id).toBe(2)
+  expect(bannerImages({ ...base, desktopImage: photo(1) }).mobile).toBeNull()
+  expect(bannerImages(base)).toEqual({ desktop: null, mobile: null })
+})
+
+it('invalidates the image URL when the same media record changes', () => {
+  const url = (version: string) => bannerImages({ title: 'Banner', desktopImage: photo(1, version) }).desktop?.url
+  expect(url('v2')).not.toBe(url('v1'))
 })

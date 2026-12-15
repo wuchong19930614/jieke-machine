@@ -17,11 +17,10 @@ export const HomeImageField: UploadFieldClientComponent = (props) => {
     previous.current = { path, value }
     if (readOnly || !value || last.path !== path || value === last.value || value === field.initialValue) return
     const parent = path.slice(0, path.lastIndexOf('.'))
-    const banner = parent.startsWith('banners.slides.')
     dispatch({
       type: 'UPDATE',
-      path: parent + (banner ? '.mediaApproved' : '.status'),
-      value: banner ? true : 'approved',
+      path: parent + '.status',
+      value: 'approved',
     })
   }, [dispatch, field, path, readOnly])
   return <UploadField {...props} />

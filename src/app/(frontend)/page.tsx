@@ -26,6 +26,7 @@ import { productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
+import { bannerImages } from '@/lib/bannerImages'
 import { youtubeId } from '@/lib/youtube'
 import type { HomePage, Media, Product } from '@/payload-types'
 
@@ -85,8 +86,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index: number; position: number; L: Locator; draft: boolean }) {
   const first = position === 0
-  const desktop = slide.mediaApproved ? mediaOf(slide.desktopImage) ?? mediaOf(slide.mobileImage) : null
-  const mobile = slide.mediaApproved ? mediaOf(slide.mobileImage) : null
+  const { desktop, mobile } = bannerImages(slide)
   const path = 'banners.slides.' + index
   const title = copy(slide.title, HOME_HERO.title, first ? 'Engineering Smarter Solutions for Food Processing' : undefined)
   const subtitle = copy(slide.subtitle, first ? HOME_HERO.subtitle : '')
@@ -139,7 +139,7 @@ export default async function HomePageView() {
   const bg = (module: (typeof HOME_SECTIONS)[number]['value']) =>
     sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
   const bannerSlides = (home.banners?.slides ?? []).flatMap((slide, index) =>
-    slide.enabled !== false && (slide.mediaApproved || slide.title !== 'Your Trusted Partner in Food Processing Machinery') ? [{ slide, index }] : [])
+    slide.enabled !== false && (bannerImages(slide).desktop || slide.title !== 'Your Trusted Partner in Food Processing Machinery') ? [{ slide, index }] : [])
   if (!bannerSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title }, index: 0 })
 
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube,

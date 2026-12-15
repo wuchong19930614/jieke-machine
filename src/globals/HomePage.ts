@@ -43,7 +43,8 @@ export const HomePage = editableGlobal({
           labels: { singular: 'Banner', plural: 'Banner' },
           admin: { components: { RowLabel: titleRowLabel('title') } },
           fields: [
-            { name: 'mediaApproved', type: 'checkbox', label: '使用上传图片（取消勾选显示 默认实拍图）', admin: { description: '选图时自动勾选。保存草稿后查看预览，发布后同步到首页。手机图优先用于小屏幕。' } },
+            // Keep the legacy column and historical versions without a second image switch.
+            { name: 'mediaApproved', type: 'checkbox', admin: { hidden: true } },
             homeText('replacementNote', '横幅素材替换说明', undefined, true),
             { name: 'enabled', type: 'checkbox', label: '启用', defaultValue: true },
             {
@@ -55,7 +56,7 @@ export const HomePage = editableGlobal({
                   relationTo: 'media',
                   label: '桌面图',
                   filterOptions: { mimeType: { contains: 'image' } },
-                  admin: { components: { Field: '@/admin/components/HomeImageField#HomeImageField' }, width: '50%', description: '建议使用 1920×800 px 的高清原图。每张图会按自身比例完整铺满页面宽度，高度随图片变化。' },
+                  admin: { width: '50%', description: '选图后保存草稿更新预览，发布修改后更新官网。电脑图和手机图都留空时显示默认实拍图。建议 1920×800 px。' },
                 },
                 {
                   name: 'mobileImage',
@@ -63,7 +64,7 @@ export const HomePage = editableGlobal({
                   relationTo: 'media',
                   label: '手机图',
                   filterOptions: { mimeType: { contains: 'image' } },
-                  admin: { components: { Field: '@/admin/components/HomeImageField#HomeImageField' }, width: '50%', description: '建议 1080×1440 px。不填时使用桌面图。图片按原比例完整显示，图上放不下文字时，文字和按钮排到图片下方。' },
+                  admin: { width: '50%', description: '手机上优先显示这张图。想让手机跟随桌面图，请将此处留空。建议 1080×1440 px。' },
                 },
               ],
             },
