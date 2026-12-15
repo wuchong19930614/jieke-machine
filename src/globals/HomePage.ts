@@ -43,9 +43,9 @@ export const HomePage = editableGlobal({
           labels: { singular: 'Banner', plural: 'Banner' },
           admin: { components: { RowLabel: titleRowLabel('title') } },
           fields: [
-            // Keep the legacy column and historical versions without a second image switch.
+            // Keep historical values without exposing obsolete controls to editors.
             { name: 'mediaApproved', type: 'checkbox', admin: { hidden: true } },
-            homeText('replacementNote', '横幅素材替换说明', undefined, true),
+            { name: 'replacementNote', type: 'textarea', admin: { hidden: true } },
             { name: 'enabled', type: 'checkbox', label: '启用', defaultValue: true },
             {
               type: 'row',
@@ -56,7 +56,7 @@ export const HomePage = editableGlobal({
                   relationTo: 'media',
                   label: '桌面图',
                   filterOptions: { mimeType: { contains: 'image' } },
-                  admin: { width: '50%', description: '选图后保存草稿更新预览，发布修改后更新官网。电脑图和手机图都留空时显示默认实拍图。建议 1920×800 px。' },
+                  admin: { width: '50%', description: '有图就用所选图片，两张图都留空时用默认实拍图。保存草稿看预览，发布后更新官网。建议 1920×800 px。' },
                 },
                 {
                   name: 'mobileImage',
