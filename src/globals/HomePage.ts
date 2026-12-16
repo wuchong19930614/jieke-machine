@@ -19,6 +19,7 @@ import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS, SERVICE_ICONS } from '@
 import { editableGlobal } from './helpers'
 
 const H = '首页'
+const homeSections = sectionsField(HOME_SECTIONS, H, HOME_SECTION_DEFAULT_BACKGROUND, { imageModules: true })
 
 export const HomePage = editableGlobal({
   slug: 'home-page',
@@ -27,8 +28,15 @@ export const HomePage = editableGlobal({
   editViews: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } },
   refresh: [PATHS.home],
   fields: [
-    sectionsField(HOME_SECTIONS, H, HOME_SECTION_DEFAULT_BACKGROUND, { imageModules: true }),
-    { name: 'homeEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/HomeEditorOrder#HomeEditorOrder' } } },
+    // The public homepage uses a fixed layout. Keep the settings and editor groups in that same order.
+    {
+      ...homeSections,
+      label: '模块显示与背景设置',
+      admin: {
+        ...homeSections.admin,
+        description: '下方编辑区按首页实际展示顺序排列。',
+      },
+    },
     { name: 'showTopBar', type: 'checkbox', label: '首页显示顶部联系方式细条', defaultValue: false, admin: { description: 'V4 样稿默认隐藏首页顶部细条；右侧联系浮窗仍按原设置显示。' } },
     {
       name: 'banners',
@@ -116,33 +124,20 @@ export const HomePage = editableGlobal({
       ],
     },
     {
-      name: 'services',
+      name: 'productLines',
       type: 'group',
-      label: '需求与服务',
-      admin: { description: at(`${H} › Solutions for Your Requirements`) },
+      label: '核心生产线',
+      admin: { description: at(`${H} › 生产线`, '按产品管理顺序展示首页 V2 指定的四条已发布核心生产线。缺图时显示带标记的素材样板。') },
       fields: [
-        ...textFields(HOME_SERVICES_TEXTS, `${H} › 需求与服务`, { styled: true }),
-        {
-          name: 'items',
-          type: 'array',
-          label: '服务项目',
-          labels: { singular: '服务', plural: '服务' },
-          admin: { description: '初始 6 项，图标从内置图标库选择；服务名称请按真实情况确认', components: { RowLabel: titleRowLabel('name') } },
-          defaultValue: HOME_SERVICES.map(({ icon, name, description }) => ({ icon, name, description })),
-          fields: [
-            {
-              type: 'row',
-              fields: [
-                { name: 'icon', type: 'select', label: '图标', options: [...SERVICE_ICONS], defaultValue: 'factory', admin: { width: '40%' } },
-                { name: 'name', type: 'text', label: '服务名称', required: true, admin: { width: '60%' } },
-              ],
-            },
-            textStyleField('name', '服务名称'),
-            homeText('description', '服务详情', undefined, true),
-          ],
-        },
+        ...textFields(HOME_LINES_TEXTS, `${H} › 生产线`, { styled: true }),
+        linkField({ name: 'inquiryLink', label: '生产线咨询按钮跳转', location: `${H} › 生产线 › 咨询按钮`, defaultLabel: '联系页' }),
+        { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, label: '旧版手动选取', admin: { hidden: true } },
       ],
     },
+    { name: 'standalone', type: 'group', label: '代表性单机设备', fields: [
+      homeText('title', '标题', HOME_MACHINES.title),
+      homeText('subtitle', '说明', HOME_MACHINES.subtitle, true),
+    ] },
     {
       name: 'companyStats',
       type: 'group',
@@ -241,17 +236,40 @@ export const HomePage = editableGlobal({
         },
       ],
     },
+    { type: 'collapsible', label: '厂房素材', admin: { initCollapsed: false },
+      fields: HOME_MEDIA.slice(0, 6).map(({ key, label, video }) =>
+        homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video)) },
     {
-      name: 'productLines',
+      name: 'services',
       type: 'group',
-      label: '核心生产线',
-      admin: { description: at(`${H} › 生产线`, '按产品管理顺序展示首页 V2 指定的四条已发布核心生产线。缺图时显示带标记的素材样板。') },
+      label: '需求与服务',
+      admin: { description: at(`${H} › Solutions for Your Requirements`) },
       fields: [
-        ...textFields(HOME_LINES_TEXTS, `${H} › 生产线`, { styled: true }),
-        linkField({ name: 'inquiryLink', label: '生产线咨询按钮跳转', location: `${H} › 生产线 › 咨询按钮`, defaultLabel: '联系页' }),
-        { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, label: '旧版手动选取', admin: { hidden: true } },
+        ...textFields(HOME_SERVICES_TEXTS, `${H} › 需求与服务`, { styled: true }),
+        {
+          name: 'items',
+          type: 'array',
+          label: '服务项目',
+          labels: { singular: '服务', plural: '服务' },
+          admin: { description: '初始 6 项，图标从内置图标库选择；服务名称请按真实情况确认', components: { RowLabel: titleRowLabel('name') } },
+          defaultValue: HOME_SERVICES.map(({ icon, name, description }) => ({ icon, name, description })),
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'icon', type: 'select', label: '图标', options: [...SERVICE_ICONS], defaultValue: 'factory', admin: { width: '40%' } },
+                { name: 'name', type: 'text', label: '服务名称', required: true, admin: { width: '60%' } },
+              ],
+            },
+            textStyleField('name', '服务名称'),
+            homeText('description', '服务详情', undefined, true),
+          ],
+        },
       ],
     },
+    { type: 'collapsible', label: '服务素材', admin: { initCollapsed: false },
+      fields: HOME_MEDIA.slice(6).map(({ key, label, video }) =>
+        homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video)) },
     {
       name: 'featuredCases',
       type: 'group',
@@ -263,6 +281,11 @@ export const HomePage = editableGlobal({
         { name: 'cases', type: 'relationship', relationTo: 'cases', hasMany: true, maxRows: 3, label: '精选案例', admin: { hidden: true } },
       ],
     },
+    { name: 'guides', type: 'group', label: '文章中心', fields: [
+      homeText('title', '标题', HOME_GUIDES.title),
+      homeText('subtitle', '说明', HOME_GUIDES.subtitle, true),
+      homeText('buttonText', '查看所有文章', HOME_GUIDES.button),
+    ] },
     {
       name: 'inquiry',
       type: 'group',
@@ -275,18 +298,6 @@ export const HomePage = editableGlobal({
         linkField({ location: `${H} › 首页询价按钮`, defaultLabel: '联系页' }),
       ],
     },
-    { name: 'standalone', type: 'group', label: '代表性单机设备', fields: [
-      homeText('title', '标题', HOME_MACHINES.title),
-      homeText('subtitle', '说明', HOME_MACHINES.subtitle, true),
-    ] },
-    { name: 'guides', type: 'group', label: '文章中心', fields: [
-      homeText('title', '标题', HOME_GUIDES.title),
-      homeText('subtitle', '说明', HOME_GUIDES.subtitle, true),
-      homeText('buttonText', '查看所有文章', HOME_GUIDES.button),
-    ] },
-    { type: 'collapsible', label: '厂房及服务素材', admin: { initCollapsed: false },
-      fields: HOME_MEDIA.map(({ key, label, video }) =>
-        homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video)) },
     seoGroup(H, 'jk-home-seo', HOME_SEO),
   ],
 })
