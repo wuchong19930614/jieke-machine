@@ -1,4 +1,6 @@
 // 首页配置（技术方案 3.3），模块默认顺序按需求书第二部分
+import type { Field } from 'payload'
+
 import { HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
 import { homeMedia, homeText } from '@/fields/homeMedia'
 import { textFields } from '@/content/defineTexts'
@@ -21,21 +23,32 @@ import { editableGlobal } from './helpers'
 const H = '首页'
 const homeSections = sectionsField(HOME_SECTIONS, H, HOME_SECTION_DEFAULT_BACKGROUND, { imageModules: true })
 
+// Unnamed wrappers keep the saved field paths and live preview bindings intact.
+function collapsibleEditor(field: Field): Field {
+  if (field.type === 'group' && !field.admin?.condition && typeof field.label === 'string') {
+    return { type: 'collapsible', label: field.label, fields: [{ ...field, label: false }] }
+  }
+  return field
+}
+
+function homeEditors(fields: Field[]): Field[] {
+  return fields.map(collapsibleEditor)
+}
+
 export const HomePage = editableGlobal({
   slug: 'home-page',
   label: '首页',
   group: '页面管理',
   editViews: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } },
   refresh: [PATHS.home],
-  fields: [
+  fields: homeEditors([
     // The public homepage uses a fixed layout. Keep the settings and editor groups in that same order.
     {
-      ...homeSections,
-      label: '模块显示与背景设置',
-      admin: {
-        ...homeSections.admin,
-        description: '下方编辑区按首页实际展示顺序排列。',
-      },
+      type: 'collapsible', label: '模块显示与背景设置',
+      fields: [{
+        ...homeSections, label: '模块',
+        admin: { ...homeSections.admin, description: '下方编辑区按首页实际展示顺序排列。' },
+      }],
     },
     { name: 'showTopBar', type: 'checkbox', label: '首页显示顶部联系方式细条', defaultValue: false, admin: { description: 'V4 样稿默认隐藏首页顶部细条；右侧联系浮窗仍按原设置显示。' } },
     {
@@ -179,7 +192,7 @@ export const HomePage = editableGlobal({
       name: 'aboutIntro',
       type: 'group',
       label: '公司简介',
-      admin: { description: '首页公司简介右侧图片请在「厂房及服务素材」中更换。' },
+      admin: { description: '首页公司简介右侧图片请在「厂房素材」中更换。' },
       fields: [
         ...textFields(HOME_ABOUT_TEXTS, `${H} › 公司简介`, { styled: true }),
         linkField({ name: 'buttonLink', label: '公司简介按钮跳转', location: `${H} › 公司简介按钮`, defaultLabel: '关于我们' }),
@@ -238,7 +251,7 @@ export const HomePage = editableGlobal({
     },
     { type: 'collapsible', label: '厂房素材', admin: { initCollapsed: false },
       fields: HOME_MEDIA.slice(0, 6).map(({ key, label, video }) =>
-        homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video)) },
+        collapsibleEditor(homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video))) },
     {
       name: 'services',
       type: 'group',
@@ -269,7 +282,7 @@ export const HomePage = editableGlobal({
     },
     { type: 'collapsible', label: '服务素材', admin: { initCollapsed: false },
       fields: HOME_MEDIA.slice(6).map(({ key, label, video }) =>
-        homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video)) },
+        collapsibleEditor(homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video))) },
     {
       name: 'featuredCases',
       type: 'group',
@@ -299,6 +312,6 @@ export const HomePage = editableGlobal({
       ],
     },
     seoGroup(H, 'jk-home-seo', HOME_SEO),
-  ],
+  ]),
 })
 
