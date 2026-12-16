@@ -1,46 +1,46 @@
 export const HOME_SEO = {
-  title: 'Food Processing Machinery Manufacturer | Jetco Machinery',
-  description: 'Jetco Machinery manufactures food processing lines and standalone equipment. Explore our production lines and request a configuration for your project.',
+  title: 'Snack and Produce Processing Equipment | JIEKE',
+  description: 'Explore JIEKE equipment for spicy snacks, fruit and vegetable processing, garlic preparation and food drying. Tell us about your project.',
 }
 
 export const HOME_HERO = {
-  title: 'Food Processing Machinery Manufacturer',
-  subtitle: 'Industrial food processing equipment, from individual machines to complete lines.',
-  description: 'Jetco Machinery designs and manufactures equipment for your raw material, finished product and target output.',
+  title: 'Processing Equipment for Snacks, Fruits and Vegetables',
+  subtitle: 'Compare spicy snack lines, fruit and vegetable processing systems, and food drying equipment.',
+  description: 'Tell us what you process, the finished product you need and your target output. We can help you choose a single machine or plan a complete line.',
   quote: 'Request a Quote',
-  products: 'Explore Products',
+  products: 'Compare Production Lines',
 }
 
 export const HOME_PRODUCT_COPY = new Map([
   ['spicy-bar-production-line', {
     image: 'latiao' as const, title: 'Latiao Production Line',
-    summary: 'Configure equipment to make seasoned wheat-based latiao snacks in the shapes and sizes your product requires.',
+    summary: 'Turn wheat dough into seasoned latiao strips. Choose the forming and cutting steps to suit your snack shape.',
     process: 'Dough preparation, extrusion, cutting and seasoning',
     application: 'Spicy snack manufacturers planning a new line or adding a product format',
   }],
   ['3123', {
-    image: 'produce' as const, title: 'Fruit & Vegetable Processing Line',
-    summary: 'Build a produce preparation line around the incoming crop, required cut and downstream production steps.',
+    image: 'produce' as const, title: 'Fruit and Vegetable Processing Line',
+    summary: 'Prepare fresh produce for packing, freezing or further processing. Select washing and cutting stages to suit the crop.',
     process: 'Sorting, washing, trimming or cutting and dewatering',
     application: 'Fresh-cut produce, prepared ingredients and pre-processing before freezing or packing',
   }],
   ['123', {
     image: 'garlic' as const, title: 'Garlic Processing Line',
-    summary: 'Prepare garlic bulbs or cloves for sale as peeled garlic or for further processing.',
+    summary: 'Separate garlic bulbs into cloves and remove the skins for packing or further processing.',
     process: 'Bulb separation, peeling, sorting and washing as required',
     application: 'Garlic packers and processors supplying prepared cloves or garlic ingredients',
   }],
   ['food-drying-production-line', {
     image: 'drying' as const, title: 'Food Drying Production Line',
-    summary: 'Select a drying configuration around the material, initial moisture and finished product requirements.',
+    summary: 'Plan drying for fruit, vegetables or herbs based on the starting moisture and the finish you need.',
     process: 'Material preparation, loading, controlled drying and unloading',
     application: 'Producers of dried vegetables, fruits and herbal ingredients',
   }],
   ['tornado-cutting-machine', {
     image: 'cutter' as const, title: 'Tornado Cutting Machine',
-    summary: 'A standalone machine for cutting vegetables for food preparation and further processing.',
+    summary: 'Add a vegetable cutting step to an existing preparation area. Share a sample of the cut you need to check suitability.',
     process: 'Cut raw produce to the shape needed for the next processing step',
-    application: 'Vegetable preparation stations handling products such as potatoes and carrots',
+    application: 'Vegetable preparation before cooking or further processing',
   }],
 ])
 
@@ -65,54 +65,54 @@ export const HOME_SERVICES = [
 ] as const
 
 export const HOME_FACTORY = {
-  title: 'Food Machinery Manufacturing and Custom Configuration',
-  summary: 'Jetco Machinery builds industrial food processing equipment and complete lines. We configure equipment around your raw material, target output, finished product and available space. Our work covers mechanical design, fabrication, assembly and technical support.',
+  title: 'How We Configure Your Line',
+  summary: 'Jetco Machinery designs and builds equipment for snack producers and produce processors. We match each processing step to your raw material, output requirements and available floor space. Our work includes fabrication, assembly and technical support.',
   button: 'About Jetco Machinery',
 }
 
 export const HOME_LINES = {
-  title: 'Food Processing Lines',
-  subtitle: 'Compare four production lines by raw material, processing steps and finished product.',
-  button: 'Learn More',
+  title: 'Production Lines for Snacks and Produce',
+  subtitle: 'Choose a line by what you want to make, from seasoned snacks and prepared vegetables to peeled garlic and dried ingredients.',
+  button: 'View Production Line',
 }
 
 export const HOME_CASES = {
   kicker: 'Customer Cases',
-  title: 'Customer Projects',
-  subtitle: 'See how customers configured equipment for their raw materials, site conditions and production requirements.',
+  title: 'Customer Processing Projects',
+  subtitle: 'Compare project requirements, equipment choices and factory layouts with your own plans.',
   allButton: 'View All Case Studies',
 }
 
 export const HOME_GUIDES = {
-  title: 'Food Processing Guides',
-  subtitle: 'Read practical guides on equipment selection, line planning and preparing a project brief.',
+  title: 'Equipment Selection Guides',
+  subtitle: 'Learn how to compare machines, plan processing steps and prepare a project brief.',
   button: 'View All Articles',
 }
 
 export const HOME_MACHINES = {
-  title: 'Standalone Food Processing Equipment',
-  subtitle: 'Choose a machine for a specific processing step based on your raw material and finished product.',
+  title: 'Standalone Equipment for Vegetable Preparation',
+  subtitle: 'Need just one processing step? Check how a standalone machine fits into your existing workflow.',
 }
 
 export const HOME_INQUIRY = {
-  title: 'Get a Customized Solution',
-  text: 'Share your raw material, desired finished product, target output and installation country so we can recommend a suitable configuration.',
+  title: 'Request a Line or Machine Quote',
+  text: 'Tell us what you process, the finished product, your target hourly output and the installation country. Include any space limits or existing machines.',
   buttonText: 'Request a Quote',
   whatsappText: 'Chat on WhatsApp',
 }
 
 // Photos from the public Jetco About, Products and Case Studies pages.
 export const HOME_PHOTOS = {
-  factory: 'Jetco Food Machinery factory',
-  conveyor: 'Conveyor in the equipment showroom',
-  gate: 'Factory entrance',
-  yard: 'Workshop courtyard',
-  line: 'Stainless steel food processing equipment',
-  latiao: 'Seasoned latiao snacks',
-  cutter: 'Cutting machine in the workshop',
+  factory: 'Jetco factory building with the company sign above the entrance',
+  conveyor: 'Blue conveyor belt in the equipment workshop',
+  gate: 'Red sliding gate at the factory entrance',
+  yard: 'Paved courtyard between workshop buildings',
+  line: 'Stainless steel processing machine with a blue inclined conveyor',
+  latiao: 'Seasoned latiao strips beside a snack processing diagram',
+  cutter: 'Stainless steel cutting machine with a feed hopper in the workshop',
   garlic: 'Peeled garlic cloves',
   flakes: 'Dried garlic slices',
-  meeting: 'Project meeting room',
+  meeting: 'Meeting table and chairs in the factory office',
 }
 
 export const HOME_DEFAULTS = {
