@@ -12,7 +12,7 @@ const SLUG = 'privacy-policy' as const
 export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
   const [page, settings] = await Promise.all([getAuxPage(SLUG, draft), getSettings(draft)])
-  return buildMetadata({ settings, path: `/${SLUG}/`, pageName: auxTitle(SLUG, page), seo: page?.seo })
+  return buildMetadata({ settings, path: `/${SLUG}/`, pageName: auxTitle(SLUG, page), description: 'Read how JIEKE handles personal information submitted through this website and how to contact us about privacy.', seo: page?.seo })
 }
 
 export default async function PrivacyPolicyPage() {

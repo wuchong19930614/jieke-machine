@@ -1,5 +1,6 @@
 // 产品详情（技术方案 3.4、4.4）：14 个模块按本产品的“模块顺序”渲染，没有内容的模块整块不输出
 import { Download } from 'lucide-react'
+import { meaningful, productCopy } from '@/content/productSeo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
@@ -45,12 +46,13 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const draft = await isDraft()
   const [product, settings] = await Promise.all([getProduct(slug, draft), getSettings(draft)])
   if (!product) return notFoundMetadata(draft)
+  const copy = productCopy(product.slug, product.name)
   return buildMetadata({
     settings,
     path: `/products/${product.slug}/`,
-    pageName: product.name,
-    description: product.listSummary || product.heroSummary,
-    seo: product.seo,
+    pageName: copy?.title ?? product.name,
+    description: meaningful(product.listSummary) || meaningful(product.heroSummary) || copy?.summary,
+    seo: { ...product.seo, seoTitle: meaningful(product.seo?.seoTitle) || (copy && copy.title + ' | JIEKE') },
     image: mediaOf(product.listImage) ?? mediaOf(product.heroImage),
   })
 }
@@ -66,6 +68,9 @@ export default async function ProductPage({ params }: Params) {
   const [product, settings, ui, theme, L] = await Promise.all([getProduct(slug, draft), getSettings(draft), getUiTexts(draft), getTheme(draft), getLocator()])
   if (!product) return redirectOr404(`/products/${slug}/`)
 
+  const copy = productCopy(product.slug, product.name)
+  const heading = copy?.title ?? product.name
+  const intro = meaningful(product.heroSummary) || copy?.summary || product.heroSummary
   const P = collectionDoc('products', product.id)
   // 文字样式要在生成页面内容之前登记（见 lib/locator.ts）
   const textStyles = textStyleSheet(P, product)
@@ -81,6 +86,11 @@ export default async function ProductPage({ params }: Params) {
   const formIntro = own(product.formIntroHidden, product.formIntro, t.inquiryIntro)
   const brochure = mediaOf(product.brochure)
   const sections = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
+  const pair = slug === '3123' ? 'tornado-cutting-machine' : slug === 'tornado-cutting-machine' ? '3123' : null
+  const linked = sections.some(s => s.module === 'relatedProducts') && product.relatedProducts?.some(
+    item => isVisibleDoc<Product>(item, draft) && item.slug === pair,
+  )
+  const companion = pair && copy && !linked && sections.some(s => s.module === 'hero') ? await getProduct(pair, false) : null
   const hasInquiry = sections.some(({ module, background }) => module === 'inquiry' && (!background.device || background.device === 'all'))
   const inquiryHref = hasInquiry ? '#inquiry' : '/contact/?product=' + encodeURIComponent(product.slug) + '#inquiry'
   const zoomLabel = ui.common.clickToEnlarge
@@ -106,19 +116,23 @@ export default async function ProductPage({ params }: Params) {
         const bg = backgroundProps(background)
         return (
           <div key={module} className={`lp-solution-hero ${bg.className}`} style={bg.style}>
-            <Img media={product.heroImage} ratio={pickRatio(product, 'heroImage')} fit={product.heroImageFit} defaultRatio="original" defaultFit="contain" sizes="(max-width: 1311px) 90vw, 1180px" className="lp-detail-banner" priority attrs={L(P, 'heroImage')} />
+            <Img media={product.heroImage} alt={meaningful(mediaOf(product.heroImage)?.alt) || heading} ratio={pickRatio(product, 'heroImage')} fit={product.heroImageFit} defaultRatio="original" defaultFit="contain" sizes="(max-width: 1311px) 90vw, 1180px" className="lp-detail-banner" priority attrs={L(P, 'heroImage')} />
             <div className="lp-solution-heading">
               {heroKicker ? (
                 <div className="lp-kicker" {...L(P, 'heroKicker')}>
                   {heroKicker}
                 </div>
               ) : null}
-              <h1 {...L(P, 'name')}>{product.name}</h1>
-              {product.heroSummary ? (
+              <h1 {...L(P, 'name')}>{heading}</h1>
+              {intro ? (
                 <p className="lp-muted" style={{ whiteSpace: 'pre-line' }} {...L(P, 'heroSummary')}>
-                  {product.heroSummary}
+                  {intro}
                 </p>
               ) : null}
+              {copy && !meaningful(product.heroSummary) && <p>{copy.guidance}</p>}
+              {companion && productCopy(companion.slug, companion.name) && <Link className="lp-link" href={'/products/' + companion.slug + '/'}>
+                {slug === '3123' ? 'Explore the vegetable shredding step' : 'See the complete produce preparation line'}
+              </Link>}
               {t.heroButton || brochure?.url ? (
               <div className="lp-actions">
                 {t.heroButton ? (
@@ -492,6 +506,7 @@ export default async function ProductPage({ params }: Params) {
           items={[crumbHome(ui.common.home, L), crumbNav('/products/', settings.nav.products, 'products', L), { text: product.name, attrs: L(P, 'name') }]}
         />
       </div>
+      {!draft && !sections.some(s => s.module === 'hero') && <h1 className="sr-only">{heading}</h1>}
       {previewSections ? (
         <ProductPreviewSections key={product.id} id={String(product.id)} savedOrder={sections.map(({ module }) => module)} sections={previewSections} />
       ) : sections.map(({ module, background }) => render(module, background))}
@@ -507,10 +522,10 @@ export default async function ProductPage({ params }: Params) {
           {
             '@context': 'https://schema.org',
             '@type': 'Product',
-            name: product.name,
+            name: heading,
             sku: product.productCode || undefined,
-            description: product.listSummary || product.heroSummary || undefined,
-            image: image?.url || undefined,
+            description: meaningful(product.listSummary) || meaningful(intro),
+            image: image?.url ? new URL(image.url, base).href : undefined,
             brand: settings.companyName ? { '@type': 'Brand', name: settings.companyName } : undefined,
             url: `${base}/products/${product.slug}/`,
           },

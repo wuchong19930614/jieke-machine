@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
   const [settings, page] = await Promise.all([getSettings(draft), getProductsPage(draft)])
   const texts = withDefaults(PRODUCTS_PAGE_TEXTS, page)
-  return buildMetadata({ settings, path: '/products/', pageName: texts.title, description: texts.intro, seo: page.seo })
+  return buildMetadata({ settings, path: '/products/', pageName: texts.title, description: texts.intro === 'Solution For Food Processing Production Line' || !texts.intro ? 'Compare production lines and individual machines by processing step, raw material and finished product. View equipment details or request a quote.' : texts.intro, seo: page.seo })
 }
 
 export default async function ProductsListPage() {

@@ -12,7 +12,7 @@ const SLUG = 'cookie-notice' as const
 export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
   const [page, settings] = await Promise.all([getAuxPage(SLUG, draft), getSettings(draft)])
-  return buildMetadata({ settings, path: `/${SLUG}/`, pageName: auxTitle(SLUG, page), seo: page?.seo })
+  return buildMetadata({ settings, path: `/${SLUG}/`, pageName: auxTitle(SLUG, page), description: 'Learn about cookies used on the JIEKE website and how to manage them in your browser.', seo: page?.seo })
 }
 
 export default async function CookieNoticePage() {

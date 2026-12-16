@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { notFound } from 'next/navigation'
 import { getPayloadClient } from '@/lib/payload'
 import { blogCategoryPath, blogPath, getPublicBlogPosts, readBlog } from '@/lib/server/blogPublic'
 
@@ -9,6 +10,7 @@ export async function BlogList({ page, category }: { page: number; category?: { 
     readBlog().then((state) => Object.values(state.categories).filter((item) => item.enabled)
       .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0) || a.id - b.id)),
   ])
+  if (page > 1 && page > posts.totalPages) notFound()
   const path = category ? blogCategoryPath(category.slug) : blogPath()
   const pageURL = (number: number) => number === 1 ? path : path + '?page=' + number
   return <>

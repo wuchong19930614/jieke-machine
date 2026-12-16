@@ -7,7 +7,7 @@ import { buildMetadata } from '@/lib/seo'
 
 export async function generateMetadata(): Promise<Metadata> {
   const { settings, texts, page } = await caseListMeta(await isDraft())
-  return buildMetadata({ settings, path: '/case-studies/', pageName: texts.title, description: texts.listSubtitle, seo: page.seo })
+  return buildMetadata({ settings, path: '/case-studies/', pageName: texts.title, description: texts.listSubtitle, seo: { ...page.seo, seoTitle: page.seo?.seoTitle?.trim() || 'Food Processing Machinery Projects | JIEKE' } })
 }
 
 export default function CaseStudiesPage() {

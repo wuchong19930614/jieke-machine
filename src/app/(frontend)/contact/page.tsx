@@ -7,6 +7,7 @@ import { InquiryForm } from '@/components/client/InquiryForm'
 import { Img, pickRatio } from '@/components/Img'
 import { Breadcrumbs, crumbHome, crumbNav, PageBanner, Section } from '@/components/Section'
 import { withDefaults } from '@/content/defineTexts'
+import { meaningful } from '@/content/productSeo'
 import { CONTACT_PAGE_TEXTS, FORM_TEXTS } from '@/content/texts'
 import { getCountries } from '@/lib/countries'
 import { getContactPage, getProducts, getSettings, getTheme, getUiTexts, isDraft } from '@/lib/data'
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
   const [settings, page] = await Promise.all([getSettings(draft), getContactPage(draft)])
   const t = withDefaults(CONTACT_PAGE_TEXTS, page)
-  return buildMetadata({ settings, path: '/contact/', pageName: t.title, description: t.intro, seo: page.seo })
+  return buildMetadata({ settings, path: '/contact/', pageName: t.title, description: meaningful(t.intro) || 'Contact JIEKE for an equipment quote. Share your raw material, finished product and target output to discuss a suitable machine or line.', seo: page.seo })
 }
 
 export default async function ContactPageView() {

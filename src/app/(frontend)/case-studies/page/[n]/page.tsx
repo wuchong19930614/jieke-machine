@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const n = parse((await params).n)
   const { settings, texts, ui, page } = await caseListMeta(await isDraft())
   const pageName = fill(ui.pageTitles.casesPaged, { n }) || `${texts.title} – Page ${n}`
-  return buildMetadata({ settings, path: `/case-studies/page/${n}/`, pageName, seo: { ...page.seo, seoTitle: null } })
+  return buildMetadata({ settings, path: `/case-studies/page/${n}/`, pageName, description: [page.seo?.seoDescription || texts.listSubtitle, 'Page ' + n].filter(Boolean).join(' '), seo: { ...page.seo, seoTitle: null, seoDescription: null } })
 }
 
 export default async function CaseStudiesPagedPage({ params }: Params) {
