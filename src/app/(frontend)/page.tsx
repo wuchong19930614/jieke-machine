@@ -74,7 +74,11 @@ export async function generateMetadata(): Promise<Metadata> {
   const [settings, home] = await Promise.all([getSettings(draft), getHomePage(draft)])
   const metadata = buildMetadata({
     settings, path: '/', pageName: settings.companyName || 'Home', isHome: true,
-    seo: { ...home.seo, seoTitle: copy(home.seo?.seoTitle, HOME_SEO.title), seoDescription: copy(home.seo?.seoDescription, HOME_SEO.description) },
+    seo: {
+      ...home.seo,
+      seoTitle: copy(home.seo?.seoTitle, HOME_SEO.title, 'Food Processing Machinery Manufacturer | Jetco Machinery'),
+      seoDescription: copy(home.seo?.seoDescription, HOME_SEO.description, 'Jetco Machinery manufactures food processing lines and standalone equipment. Explore our production lines and request a configuration for your project.'),
+    },
   })
   const og = mediaOf(home.seo?.ogImage)
   if (!og?.url && !settings.defaultOgImage?.url) {
@@ -88,7 +92,10 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
   const first = position === 0
   const { desktop, mobile } = bannerImages(slide)
   const path = 'banners.slides.' + index
-  const title = copy(slide.title, HOME_HERO.title, first ? 'Engineering Smarter Solutions for Food Processing' : undefined)
+  const heading = copy(slide.title, HOME_HERO.title, 'Engineering Smarter Solutions for Food Processing')
+  const title = heading === 'Food Processing Machinery Manufacturer' ? HOME_HERO.title
+    : heading === 'Your Trusted Partner in Food Processing Machinery' ? 'Plan a Line for Your Raw Material'
+    : heading
   const subtitle = copy(slide.subtitle, first ? HOME_HERO.subtitle : '')
   const description = copy(slide.description, first ? HOME_HERO.description : '')
   const quote = slide.quoteButtonTextHidden ? '' : copy(slide.quoteButtonText, HOME_HERO.quote)
@@ -114,7 +121,7 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
       <div className="lp-actions">
         {quote ? <LinkTo link={linkHref(slide.quoteLink, draft) ?? { href: product && !first ? `/contact/?product=${encodeURIComponent(product.slug)}#inquiry` : QUOTE, newTab: false }}
           className="lp-action" attrs={L(H, path + '.quoteButtonText')}><ButtonLabel text={quote} /></LinkTo> : null}
-        {products ? <LinkTo link={linkHref(slide.productLink, draft) ?? { href: product && !first ? `/products/${product.slug}/` : '/products/', newTab: false }}
+        {products ? <LinkTo link={linkHref(slide.productLink, draft) ?? { href: product && !first ? `/products/${product.slug}/` : '/products/#production-lines', newTab: false }}
           className="lp-outline" attrs={L(H, path + '.productButtonText')}><ButtonLabel text={products} /></LinkTo> : null}
       </div>
     </div>
@@ -132,6 +139,8 @@ export default async function HomePageView() {
     (product.slug === 'tornado-cutting-machine' || product.homeCard?.featuredMachine))
   const homeCases = featuredCases.filter((item) => /\p{L}/u.test(item.title) && /\p{L}/u.test(item.summary ?? ''))
   const stats = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
+  const supplierLabel = ['Food Processing Machinery Supplier', 'Food Processing Machinery Manufacturer', 'Professional Food Machinery Manufacturer'].includes(stats.supplierLabel ?? '')
+    ? 'Equipment Design and Assembly' : stats.supplierLabel
   const numbers = (home.companyStats?.stats ?? []).flatMap((row, index) =>
     row.value && row.label && row.source?.trim() ? [{ row, index }] : [])
   const companyName = home.companyStats?.companyNameHidden ? '' : home.companyStats?.companyName?.trim() || settings.companyName
@@ -162,6 +171,7 @@ export default async function HomePageView() {
     const href = `/products/${product.slug}/`
     const card = product.homeCard
     const title = copy(card?.title, fallback?.title ?? product.name)
+    const buttonLabel = line ? copy(home.productLines?.buttonText, HOME_LINES.button, T.HOME_LINES_TEXTS.buttonText[1]) : ui.productList.viewDetails
     const summary = copy(card?.summary, fallback?.summary ?? product.listSummary ?? '')
     const process = copy(card?.process, fallback?.process ?? '')
     const application = copy(card?.application, fallback?.application ?? '')
@@ -175,8 +185,8 @@ export default async function HomePageView() {
         {process ? <p {...L(doc, 'homeCard.process')}><strong>{line ? 'Process:' : 'Function:'}</strong> {process}</p> : null}
         {application ? <p {...L(doc, 'homeCard.application')}><strong>Applications:</strong> {application}</p> : null}
         {home.productLines?.buttonTextHidden && line ? null :
-          <Link className="lp-link" href={href} {...L(H, 'productLines.buttonText')}>
-            {line ? copy(home.productLines?.buttonText, HOME_LINES.button, T.HOME_LINES_TEXTS.buttonText[1]) : ui.productList.viewDetails}
+          <Link className="lp-link" href={href} aria-label={buttonLabel + ' — ' + title} {...L(H, 'productLines.buttonText')}>
+            {buttonLabel}
           </Link>}
       </div>
     </article>
@@ -207,9 +217,9 @@ export default async function HomePageView() {
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
         <div className="lp-grid3">{machines.map((product) => productCard(product))}</div>
       </Section> : null}
-      {companyName || stats.supplierLabel || numbers.length ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
+      {companyName || supplierLabel || numbers.length ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
         <div className="lp-store-brandline">
-          {stats.supplierLabel ? <span {...L(H, 'companyStats.supplierLabel')}>{stats.supplierLabel}</span> : null}
+          {supplierLabel ? <span {...L(H, 'companyStats.supplierLabel')}>{supplierLabel}</span> : null}
           {companyName ? <strong {...L(H, 'companyStats.companyName')}>{companyName}</strong> : null}
         </div>
         {numbers.length ? <ul className="lp-store-stats">{numbers.map(({ row, index }) => <li key={index}>
@@ -237,8 +247,8 @@ export default async function HomePageView() {
         </div>
       </Section>
       <Section id="services" background={bg('services')} className="lp-home-services">
-        <SectionTitle title={{ text: home.services?.titleHidden ? '' : copy(home.services?.title, 'Quality Checks and After-Sales Support', T.HOME_SERVICES_TEXTS.title[1]), attrs: L(H, 'services.title') }}
-          subtitle={{ text: copy(home.services?.subtitle, 'Support from equipment inspection and testing through installation and maintenance.'), attrs: L(H, 'services.subtitle') }} />
+        <SectionTitle title={{ text: home.services?.titleHidden ? '' : copy(home.services?.title, 'Equipment Testing and After-Sales Support', T.HOME_SERVICES_TEXTS.title[1]), attrs: L(H, 'services.title') }}
+          subtitle={{ text: copy(home.services?.subtitle, 'Discuss material trials, installation and maintenance needs before you choose a configuration.'), attrs: L(H, 'services.subtitle') }} />
         <ul className="lp-store-service-grid lp-home-support">{services.map((item, index) => {
           const Icon = item.icon ? icons[item.icon] ?? Factory : Factory
           const original = HOME_SERVICES.find((entry) => entry.name === item.name)
