@@ -2153,7 +2153,7 @@ body.lp-locating [data-locate] {
   }
 }
 
-/* 横幅整张图可点击（第 3 点）：链接铺在图片上、文字下面，点文字以外的地方跳转；文字仍可选中，按钮照常可点 */
+/* One link covers both grid rows. Keep carousel controls and editor targeting independent. */
 .lp-banner-link {
   position: absolute;
   inset: 0;
@@ -2164,7 +2164,10 @@ body.lp-locating [data-locate] {
   z-index: 1;
   pointer-events: none;
 }
-.lp-banner-copy :is(.lp-kicker, h1, .lp-h1, p, a) { pointer-events: auto; }
+.lp-banner-link:focus-visible { outline: 3px solid white; outline-offset: -5px; }
+.lp-banner-copy:not(.lp-banner-link + .lp-banner-copy),
+body.lp-locating .lp-banner-copy [data-locate] { pointer-events: auto; }
+body.lp-locating .lp-banner-link { pointer-events: none; }
 
 /* ---------- 首页版式优化 ---------- */
 .lp-home {
@@ -2476,7 +2479,7 @@ body.lp-locating [data-locate] {
 .lp-home .lp-banner-copy p { margin-inline: auto; max-width: 520px; text-shadow: 0 1px 5px rgb(0 0 0 / 75%); }
 .lp-home .lp-banner-copy .lp-kicker { text-shadow: 0 1px 5px rgb(0 0 0 / 75%); }
 .lp-home .lp-banner-copy .lp-actions { justify-content: center; margin-top: 20px; }
-.lp-home .lp-banner-copy .lp-actions a { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; }
+.lp-home .lp-banner-copy .lp-actions .lp-action { display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px; }
 .lp-home .lp-banner-copy .lp-actions svg { flex: none; }
 .lp-action, .lp-outline { border-radius: 999px; }
 .lp-home .lp-banner-copy .lp-action, .lp-home .lp-home-quote .lp-action {

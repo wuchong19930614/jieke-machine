@@ -495,9 +495,9 @@ export const LINK_PAGES = [
 // 本站路径必须是单个 / 开头；//域名 是外部地址，容易误填，不接受
 const LINK_URL = /^(https?:\/\/\S+|\/(?!\/)\S*|mailto:\S+|tel:\S+)$/
 
-type LinkFieldOptions = { name?: string; label?: string; location: string; defaultLabel?: string }
+type LinkFieldOptions = { name?: string; label?: string; location: string; defaultLabel?: string; allowNone?: boolean }
 
-export function linkField({ name = 'link', label = '点击跳转', location, defaultLabel = '不跳转' }: LinkFieldOptions): GroupField {
+export function linkField({ name = 'link', label = '点击跳转', location, defaultLabel = '不跳转', allowNone = false }: LinkFieldOptions): GroupField {
   const when = (type: string) => (_data: unknown, siblingData: Record<string, unknown>) => siblingData?.type === type
   const requiredWhen =
     (type: string, message: string) =>
@@ -519,6 +519,7 @@ export function linkField({ name = 'link', label = '点击跳转', location, def
             defaultValue: 'default',
             options: [
               { label: defaultLabel, value: 'default' },
+              ...(allowNone ? [{ label: '不跳转', value: 'none' }] : []),
               { label: '某个产品', value: 'product' },
               { label: '某个案例', value: 'caseStudy' },
               { label: '网站页面', value: 'page' },
@@ -564,7 +565,7 @@ export function linkField({ name = 'link', label = '点击跳转', location, def
             name: 'newTab',
             type: 'checkbox',
             label: '在新窗口打开',
-            admin: { width: '25%', condition: (_data, siblingData) => Boolean(siblingData?.type) && siblingData?.type !== 'default' },
+            admin: { width: '25%', condition: (_data, siblingData) => Boolean(siblingData?.type) && siblingData?.type !== 'default' && siblingData?.type !== 'none' },
           },
         ],
       },

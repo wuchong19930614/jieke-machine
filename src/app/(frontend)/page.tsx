@@ -98,11 +98,20 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
     : heading
   const subtitle = copy(slide.subtitle, first ? HOME_HERO.subtitle : '')
   const description = copy(slide.description, first ? HOME_HERO.description : '')
-  const quote = slide.quoteButtonTextHidden ? '' : copy(slide.quoteButtonText, HOME_HERO.quote)
-  const products = slide.productButtonTextHidden ? '' : copy(slide.productButtonText, HOME_HERO.products)
+  const legacy = !slide.link?.type || slide.link.type === 'default'
+  const useProduct = legacy && slide.quoteButtonTextHidden && !slide.productButtonTextHidden
+  const button = useProduct ? copy(slide.productButtonText, HOME_HERO.products)
+    : slide.quoteButtonTextHidden ? '' : copy(slide.quoteButtonText, legacy ? HOME_HERO.quote : 'Learn More')
   const overlay = typeof slide.overlay === 'number' ? Math.min(90, Math.max(0, slide.overlay)) / 100 : 0.5
-  const link = linkHref(slide.link, draft)
-  const product = typeof slide.product === 'object' && slide.product && (draft || slide.product._status === 'published') ? slide.product : null
+  const product = !first && typeof slide.product === 'object' && slide.product && (draft || slide.product._status === 'published') ? slide.product : null
+  const target = legacy ? (useProduct ? slide.productLink : slide.quoteLink) : slide.link
+  const link = target?.type && target.type !== 'default' ? linkHref(target, draft)
+    : !button ? null : {
+        href: useProduct
+          ? product ? `/products/${product.slug}/` : '/products/#production-lines'
+          : product ? `/contact/?product=${encodeURIComponent(product.slug)}#inquiry` : QUOTE,
+        newTab: false,
+      }
   return <>
     <div className="lp-banner-slide lp-home-v2-hero" style={{ '--overlay': overlay } as React.CSSProperties} {...L(H, path + '.desktopImage')}>
       {desktop?.url ? <picture>
@@ -111,19 +120,16 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
         <img src={desktop.url} alt={desktop.alt ?? ''} width={desktop.width ?? undefined} height={desktop.height ?? undefined}
           loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
       </picture> : <DefaultPhoto photo={HERO_PHOTOS[position % HERO_PHOTOS.length]} wide first={first} />}
-      {link ? <LinkTo link={link} className="lp-banner-link" label={title} /> : null}
     </div>
+    {link ? <LinkTo link={link} className="lp-banner-link" label={button ? `${title} — ${button}` : title} /> : null}
     <div className="lp-banner-copy">
       {slide.kicker && !slide.kickerHidden ? <div className="lp-kicker" {...L(H, path + '.kicker')}>{slide.kicker}</div> : null}
       {first ? <h1 {...L(H, path + '.title')}>{title}</h1> : <h2 className="lp-h1" {...L(H, path + '.title')}>{title}</h2>}
       {subtitle ? <p {...L(H, path + '.subtitle')}>{subtitle}</p> : null}
       {description ? <p {...L(H, path + '.description')}>{description}</p> : null}
-      <div className="lp-actions">
-        {quote ? <LinkTo link={linkHref(slide.quoteLink, draft) ?? { href: product && !first ? `/contact/?product=${encodeURIComponent(product.slug)}#inquiry` : QUOTE, newTab: false }}
-          className="lp-action" attrs={L(H, path + '.quoteButtonText')}><ButtonLabel text={quote} /></LinkTo> : null}
-        {products ? <LinkTo link={linkHref(slide.productLink, draft) ?? { href: product && !first ? `/products/${product.slug}/` : '/products/#production-lines', newTab: false }}
-          className="lp-outline" attrs={L(H, path + '.productButtonText')}><ButtonLabel text={products} /></LinkTo> : null}
-      </div>
+      {link && button ? <div className="lp-actions">
+        <span className="lp-action" {...L(H, path + '.quoteButtonText')}><ButtonLabel text={button} /></span>
+      </div> : null}
     </div>
   </>
 }

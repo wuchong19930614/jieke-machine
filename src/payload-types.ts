@@ -7314,10 +7314,10 @@ export interface HomePage {
            */
           product?: (number | null) | Product;
           /**
-           * 前台位置：首页 › Banner 图片上文字和按钮以外的地方
+           * 前台位置：首页 › Banner 图片、文字和按钮共用此链接
            */
           link?: {
-            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+            type?: ('default' | 'none' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
             product?: (number | null) | Product;
             caseStudy?: (number | null) | Case;
             page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
