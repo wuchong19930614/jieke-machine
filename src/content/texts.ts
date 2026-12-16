@@ -1,5 +1,6 @@
 // 前台固定文案的定义与默认值，英文取自 docs/前台英文界面文案.md
 // 每项为 [后台中文名称, 默认英文, 选项]；后台留空时前台用默认英文
+import { HOME_CASES, HOME_FACTORY, HOME_INQUIRY, HOME_LINES } from './homepage'
 import type { TextDefs } from './defineTexts'
 
 // ---------- 全站设置 ----------
@@ -393,20 +394,26 @@ export const UI_PAGE_TITLES = {
 
 // ---------- 各页面配置里的模块文案 ----------
 
+export const HOME_INQUIRY_TEXTS = {
+  title: ['标题', HOME_INQUIRY.title, { hideable: true }],
+  text: ['说明', HOME_INQUIRY.text, { hideable: true }],
+  buttonText: ['按钮', HOME_INQUIRY.buttonText, { hideable: true }],
+} as const satisfies TextDefs
+
 export const HOME_SERVICES_TEXTS = {
-  title: ['模块标题', 'Solutions for Your Requirements', { hideable: true }],
-  subtitle: ['模块副标题', ''],
+  title: ['模块标题', 'Equipment Testing and After-Sales Support', { hideable: true }],
+  subtitle: ['模块副标题', 'Discuss material trials, installation and maintenance needs before you choose a configuration.'],
 } as const satisfies TextDefs
 
 export const HOME_STATS_TEXTS = {
-  supplierLabel: ['左侧身份标签', 'Food Processing Machinery Supplier', { hint: '如是生产厂家，改为 Food Processing Machinery Manufacturer', hideable: true }],
+  supplierLabel: ['左侧身份标签', 'Equipment Design and Assembly', { hideable: true }],
 } as const satisfies TextDefs
 
 export const HOME_ABOUT_TEXTS = {
   kicker: ['小标题', 'ABOUT US', { hideable: true }],
-  title: ['标题', 'Who We Are', { hideable: true }],
+  title: ['标题', HOME_FACTORY.title, { hideable: true }],
   companyTitle: ['公司名标题', '{companyName}', { hint: '{companyName} 自动替换为全站设置里的公司名', hideable: true }],
-  buttonText: ['按钮', 'Learn More About Us →', { hideable: true }],
+  buttonText: ['按钮', HOME_FACTORY.button, { hideable: true }],
 } as const satisfies TextDefs
 
 export const HOME_FACTORY_TEXTS = {
@@ -416,16 +423,16 @@ export const HOME_FACTORY_TEXTS = {
 } as const satisfies TextDefs
 
 export const HOME_LINES_TEXTS = {
-  title: ['模块标题', 'Our Production Lines', { hideable: true }],
-  subtitle: ['模块说明', 'Explore equipment by the type of food you process.', { hideable: true }],
-  buttonText: ['卡片按钮', 'View Details →', { hideable: true }],
+  title: ['模块标题', HOME_LINES.title, { hideable: true }],
+  subtitle: ['模块说明', HOME_LINES.subtitle, { hideable: true }],
+  buttonText: ['卡片按钮', HOME_LINES.button, { hideable: true }],
   inquiryButton: ['下方咨询按钮', 'Discuss Your Project ↗', { hideable: true }],
 } as const satisfies TextDefs
 
 export const HOME_CASES_TEXTS = {
   kicker: ['小标题', 'CUSTOMER CASES', { hideable: true }],
-  title: ['标题', 'Customer Case Studies', { hideable: true }],
-  subtitle: ['副标题', ''],
+  title: ['标题', HOME_CASES.title, { hideable: true }],
+  subtitle: ['副标题', HOME_CASES.subtitle],
   cardButton: ['卡片链接', 'View Case →', { hideable: true }],
   allButton: ['底部按钮', 'View All Case Studies →', { hideable: true }],
 } as const satisfies TextDefs

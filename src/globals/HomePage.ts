@@ -5,14 +5,13 @@ import { HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES, HOME
 import { homeMedia, homeText } from '@/fields/homeMedia'
 import { textFields } from '@/content/defineTexts'
 import {
-  CONTACT_BAND_TEXTS,
+  HOME_INQUIRY_TEXTS,
   HOME_ABOUT_TEXTS,
   HOME_CASES_TEXTS,
   HOME_FACTORY_TEXTS,
   HOME_LINES_TEXTS,
   HOME_SERVICES_TEXTS,
   HOME_STATS_TEXTS,
-  UI_BANNER,
 } from '@/content/texts'
 import { at, hideField, imageField, linkField, photoGalleryField, ratioFitFields, sectionsField, seoGroup, textStyleField, titleRowLabel } from '@/fields'
 import { PATHS } from '@/hooks/revalidate'
@@ -104,18 +103,18 @@ export const HomePage = editableGlobal({
             },
             {
               type: 'row',
-              fields: [{ name: 'kicker', type: 'text', label: '小标题', admin: { width: '75%', placeholder: UI_BANNER.kickerDefault[1] } }, hideField('kicker', '小标题')],
+              fields: [{ name: 'kicker', type: 'text', label: '小标题', admin: { width: '75%', placeholder: '留空不显示' } }, hideField('kicker', '小标题')],
             },
             textStyleField('kicker', '小标题'),
             { name: 'title', type: 'text', label: '标题', required: true },
             textStyleField('title', '标题'),
-            { name: 'subtitle', type: 'textarea', label: '副标题', admin: { placeholder: HOME_HERO.subtitle } },
-            homeText('description', '核心价值介绍', HOME_HERO.description, true),
+            { name: 'subtitle', type: 'textarea', label: '副标题', admin: { description: '留空时仅首张启用的 Banner 显示默认副标题。', placeholder: HOME_HERO.subtitle } },
+            { name: 'description', type: 'textarea', label: '核心价值介绍', admin: { placeholder: HOME_HERO.description, description: '留空时仅首张启用的 Banner 显示默认介绍。' } },
             textStyleField('subtitle', '副标题'),
             {
               type: 'row',
               fields: [
-                { name: 'quoteButtonText', type: 'text', label: '按钮文字', admin: { width: '75%', placeholder: 'Learn More', description: '隐藏按钮后，整张 Banner 仍可点击。' } },
+                { name: 'quoteButtonText', type: 'text', label: '按钮文字', admin: { width: '75%', description: '指定跳转后留空显示 Learn More。沿用原按钮时使用原默认文案。' } },
                 hideField('quoteButtonText', '按钮'),
               ],
             },
@@ -138,8 +137,11 @@ export const HomePage = editableGlobal({
       label: '核心生产线',
       admin: { description: at(`${H} › 生产线`, '按产品管理顺序展示首页 V2 指定的四条已发布核心生产线。缺图时显示带标记的素材样板。') },
       fields: [
-        ...textFields(HOME_LINES_TEXTS, `${H} › 生产线`, { styled: true }),
-        linkField({ name: 'inquiryLink', label: '生产线咨询按钮跳转', location: `${H} › 生产线 › 咨询按钮`, defaultLabel: '联系页' }),
+        ...textFields({ title: HOME_LINES_TEXTS.title, subtitle: HOME_LINES_TEXTS.subtitle, buttonText: HOME_LINES_TEXTS.buttonText }, `${H} › 生产线`, { styled: true }),
+        { type: 'row', admin: { condition: () => false }, fields: [
+          ...textFields({ inquiryButton: HOME_LINES_TEXTS.inquiryButton }, '首页 › 生产线', { styled: true }),
+          linkField({ name: 'inquiryLink', label: '生产线咨询按钮跳转', location: `${H} › 生产线 › 咨询按钮`, defaultLabel: '联系页' }),
+        ] },
         { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, label: '旧版手动选取', admin: { hidden: true } },
       ],
     },
@@ -190,31 +192,33 @@ export const HomePage = editableGlobal({
       label: '公司简介',
       admin: { description: '首页公司简介右侧图片请在「厂房素材」中更换。' },
       fields: [
-        ...textFields(HOME_ABOUT_TEXTS, `${H} › 公司简介`, { styled: true }),
+        ...textFields({ title: HOME_ABOUT_TEXTS.title, buttonText: HOME_ABOUT_TEXTS.buttonText }, `${H} › 公司简介`, { styled: true }),
         linkField({ name: 'buttonLink', label: '公司简介按钮跳转', location: `${H} › 公司简介按钮`, defaultLabel: '关于我们' }),
-        hideField('tags', '全部优势标签'),
-        {
-          name: 'tags',
-          type: 'array',
-          label: '优势标签',
-          labels: { singular: '标签', plural: '标签' },
-          admin: { description: '逐条展开可隐藏；通过每行右侧的菜单可以删除。', components: { RowLabel: titleRowLabel('label') } },
-          defaultValue: [
-            { label: 'Reliable Supplier' },
-            { label: 'Extensive Experience' },
-            { label: 'Wide Range of Models' },
-            { label: 'Strict Quality Inspection' },
-          ],
-          fields: [
-            { name: 'label', type: 'text', label: '标签', required: true },
-            { name: 'visible', type: 'checkbox', label: '在首页显示', defaultValue: true },
-            textStyleField('label', '优势标签'),
-          ],
-        },
         homeText('summary', '首页公司介绍', HOME_FACTORY.summary, true),
-        { name: 'body', type: 'richText', label: '简介正文', admin: { description: at(`${H} › 公司简介 › 正文`) } },
-        textStyleField('body', '简介正文'),
+        // Retain fields from the previous layout without offering edits that never appear.
         { type: 'row', admin: { condition: () => false }, fields: [
+          ...textFields({ kicker: HOME_ABOUT_TEXTS.kicker, companyTitle: HOME_ABOUT_TEXTS.companyTitle }, '首页 › 公司简介', { styled: true }),
+          hideField('tags', '全部优势标签'),
+          {
+            name: 'tags',
+            type: 'array',
+            label: '优势标签',
+            labels: { singular: '标签', plural: '标签' },
+            admin: { description: '逐条展开可隐藏；通过每行右侧的菜单可以删除。', components: { RowLabel: titleRowLabel('label') } },
+            defaultValue: [
+              { label: 'Reliable Supplier' },
+              { label: 'Extensive Experience' },
+              { label: 'Wide Range of Models' },
+              { label: 'Strict Quality Inspection' },
+            ],
+            fields: [
+              { name: 'label', type: 'text', label: '标签', required: true },
+              { name: 'visible', type: 'checkbox', label: '在首页显示', defaultValue: true },
+              textStyleField('label', '优势标签'),
+            ],
+          },
+          { name: 'body', type: 'richText', label: '简介正文', admin: { description: at(`${H} › 公司简介 › 正文`) } },
+          textStyleField('body', '简介正文'),
           imageField({ name: 'image', label: '公司简介配图', location: `${H} › 公司简介`, hint: '建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。' }),
           photoGalleryField(`${H} › 公司简介右侧图集（留空沿用现有单图或关于我们图集）`),
         ] },
@@ -252,7 +256,7 @@ export const HomePage = editableGlobal({
       name: 'services',
       type: 'group',
       label: '需求与服务',
-      admin: { description: at(`${H} › Solutions for Your Requirements`) },
+      admin: { description: at(`${H} › 需求与服务`) },
       fields: [
         ...textFields(HOME_SERVICES_TEXTS, `${H} › 需求与服务`, { styled: true }),
         {
@@ -260,7 +264,7 @@ export const HomePage = editableGlobal({
           type: 'array',
           label: '服务项目',
           labels: { singular: '服务', plural: '服务' },
-          admin: { description: '初始 6 项，图标从内置图标库选择；服务名称请按真实情况确认', components: { RowLabel: titleRowLabel('name') } },
+          admin: { description: '初始 5 项，图标从内置图标库选择；服务名称请按真实情况确认', components: { RowLabel: titleRowLabel('name') } },
           defaultValue: HOME_SERVICES.map(({ icon, name, description }) => ({ icon, name, description })),
           fields: [
             {
@@ -283,7 +287,7 @@ export const HomePage = editableGlobal({
       name: 'featuredCases',
       type: 'group',
       label: '客户案例',
-      admin: { description: at(`${H} › Customer Case Studies`, '在「案例管理」打开对应案例，勾选「展示到首页」并发布。首页按案例管理中的顺序显示。') },
+      admin: { description: at(`${H} › 客户案例`, '在「案例管理」打开对应案例，勾选「展示到首页」并发布。首页按案例管理中的顺序显示。') },
       fields: [
         ...textFields(HOME_CASES_TEXTS, `${H} › 客户案例`, { styled: true }),
         linkField({ name: 'allLink', label: '查看案例按钮跳转', location: `${H} › 客户案例 › 查看全部`, defaultLabel: '案例列表' }),
@@ -299,11 +303,11 @@ export const HomePage = editableGlobal({
       name: 'inquiry',
       type: 'group',
       label: '首页询价',
-      admin: { description: 'V4 首页底部询价区。关闭独立设置时，跟随全站设置里的报价引导条。' },
+      admin: { description: '首页底部询价区独立设置，留空显示输入框中的默认文案。' },
       fields: [
         homeText('whatsappText', 'WhatsApp 按钮文字', HOME_INQUIRY.whatsappText),
-        { name: 'custom', type: 'checkbox', label: '使用首页独立文案', defaultValue: false },
-        ...textFields(CONTACT_BAND_TEXTS, `${H} › 首页询价`, { styled: true }),
+        { name: 'custom', type: 'checkbox', label: '使用首页独立文案', defaultValue: false, admin: { hidden: true } },
+        ...textFields(HOME_INQUIRY_TEXTS, `${H} › 首页询价`, { styled: true }),
         linkField({ location: `${H} › 首页询价按钮`, defaultLabel: '联系页' }),
       ],
     },
