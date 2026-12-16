@@ -77,7 +77,7 @@ export function SiteNav({
         <ul>
           {items.map((item) => {
             const link = (
-              <Link href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined} {...item.locate}>
+              <Link href={item.href} onNavigate={() => { setOpen(false); closeDropdown() }} aria-current={isCurrent(item.href) ? 'page' : undefined} {...item.locate}>
                 {item.label}
               </Link>
             )

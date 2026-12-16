@@ -766,6 +766,16 @@ body,
   border-right: 1px solid var(--jk-line);
   border-left: 0;
 }
+/* Use the available grid width, excluding the desktop scrollbar on narrow windows. */
+@media (max-width: 768px) {
+  .template-default {
+    --nav-width: 100%;
+  }
+  .template-default .nav__header {
+    width: 100%;
+  }
+}
+
 .jk-nav-brand {
   display: flex;
   align-items: center;
