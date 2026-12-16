@@ -19,7 +19,7 @@ export const HOME_PRODUCT_COPY = new Map([
     application: 'Spicy snack manufacturers planning a new line or adding a product format',
   }],
   ['3123', {
-    image: 'produce' as const, title: 'Fruit and Vegetable Processing Line',
+    image: 'produce' as const, title: 'Fruit & Vegetable Processing Line',
     summary: 'Prepare fresh produce for packing, freezing or further processing. Select washing and cutting stages to suit the crop.',
     process: 'Sorting, washing, trimming or cutting and dewatering',
     application: 'Fresh-cut produce, prepared ingredients and pre-processing before freezing or packing',
@@ -38,11 +38,20 @@ export const HOME_PRODUCT_COPY = new Map([
   }],
   ['tornado-cutting-machine', {
     image: 'cutter' as const, title: 'Tornado Cutting Machine',
-    summary: 'Add a vegetable cutting step to an existing preparation area. Share a sample of the cut you need to check suitability.',
+    summary: 'Shred vegetables for cooking or further processing. Tell us which vegetables you use and the cut you need.',
     process: 'Cut raw produce to the shape needed for the next processing step',
     application: 'Vegetable preparation before cooking or further processing',
   }],
 ])
+
+// Application links resolve against the visible catalog, never a planned URL.
+export const HOME_APPLICATIONS = [
+  { kind: 'washing', title: 'Vegetable Washing', summary: 'Plan a washing step before trimming or packing fresh vegetables.', slug: '3123', photo: 'conveyor' },
+  { kind: 'peeling', title: 'Fruit Peeling', summary: 'Discuss how peeling fits into your fruit preparation line for the variety you process.', slug: '3123', photo: 'line' },
+  { kind: 'cutting', title: 'Vegetable Cutting', summary: 'Prepare shredded vegetables for ready-to-cook portions or further processing.', slug: 'tornado-cutting-machine', photo: 'cutter' },
+  { kind: 'garlic', title: 'Garlic Processing', summary: 'Turn garlic bulbs into peeled cloves for packing or slicing.', slug: '123', photo: 'garlic' },
+  { kind: 'drying', title: 'Food Drying', summary: 'Dry prepared fruit, vegetables or herbs for storage and packing.', slug: 'food-drying-production-line', photo: 'flakes' },
+] as const
 
 export const HOME_MEDIA = [
   { key: 'factory', title: 'Factory Overview', label: '工厂概览', video: false },
@@ -71,9 +80,9 @@ export const HOME_FACTORY = {
 }
 
 export const HOME_LINES = {
-  title: 'Production Lines for Snacks and Produce',
+  title: 'Production Lines',
   subtitle: 'Choose a line by what you want to make, from seasoned snacks and prepared vegetables to peeled garlic and dried ingredients.',
-  button: 'View Production Line',
+  button: 'Learn More',
 }
 
 export const HOME_CASES = {
@@ -90,7 +99,7 @@ export const HOME_GUIDES = {
 }
 
 export const HOME_MACHINES = {
-  title: 'Standalone Equipment for Vegetable Preparation',
+  title: 'Individual Machines',
   subtitle: 'Need just one processing step? Check how a standalone machine fits into your existing workflow.',
 }
 

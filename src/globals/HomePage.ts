@@ -1,7 +1,7 @@
 // 首页配置（技术方案 3.3），模块默认顺序按需求书第二部分
 import type { Field } from 'payload'
 
-import { HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
+import { HOME_APPLICATIONS, HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_PRODUCT_COPY, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
 import { homeMedia, homeText } from '@/fields/homeMedia'
 import { textFields } from '@/content/defineTexts'
 import {
@@ -135,7 +135,7 @@ export const HomePage = editableGlobal({
       name: 'productLines',
       type: 'group',
       label: '核心生产线',
-      admin: { description: at(`${H} › 生产线`, '按产品管理顺序展示首页 V2 指定的四条已发布核心生产线。缺图时显示带标记的素材样板。') },
+      admin: { description: at(`${H} › 生产线`, '按产品管理顺序平铺已勾选的核心生产线。标题、简介、配图和 ALT 在产品管理的「首页产品卡片」维护。') },
       fields: [
         ...textFields({ title: HOME_LINES_TEXTS.title, subtitle: HOME_LINES_TEXTS.subtitle, buttonText: HOME_LINES_TEXTS.buttonText }, `${H} › 生产线`, { styled: true }),
         { type: 'row', admin: { condition: () => false }, fields: [
@@ -149,6 +149,29 @@ export const HomePage = editableGlobal({
       homeText('title', '标题', HOME_MACHINES.title),
       homeText('subtitle', '说明', HOME_MACHINES.subtitle, true),
     ] },
+    {
+      type: 'collapsible', label: '加工应用', fields: [{
+        name: 'processingApplications', type: 'array', label: '应用卡片',
+        labels: { singular: '应用', plural: '应用' },
+        admin: { description: '按顺序展示，取消显示可隐藏。留空使用对应应用的示意图和文案。目标产品未展示时自动隐藏。' },
+        defaultValue: () => HOME_APPLICATIONS.map(({ kind }) => ({ kind, enabled: true })),
+        hooks: { afterRead: [({ value }) => value?.length ? value : HOME_APPLICATIONS.map(({ kind }) => ({ kind, enabled: true }))] },
+        minRows: 1, maxRows: HOME_APPLICATIONS.length,
+        validate: (rows) => {
+          if (!Array.isArray(rows) || !rows.length) return '至少保留一项，取消显示可隐藏全部应用'
+          const kinds = rows.map(row => row && typeof row === 'object' && 'kind' in row ? row.kind : null)
+          return new Set(kinds).size === rows.length || '同一种加工应用只能添加一次'
+        },
+        fields: [
+          { name: 'enabled', type: 'checkbox', label: '显示', defaultValue: true },
+          { name: 'kind', type: 'select', label: '加工应用及默认链接', required: true,
+            options: HOME_APPLICATIONS.map(({ kind, title, slug }) => ({ label: title + ' → ' + HOME_PRODUCT_COPY.get(slug)?.title, value: kind })) },
+          homeText('title', '应用名称'),
+          homeText('summary', '简短说明', undefined, true),
+          homeMedia('asset', '应用配图', '1200×900，4:3，选择与加工步骤匹配的实拍图'),
+        ],
+      }],
+    },
     {
       name: 'companyStats',
       type: 'group',

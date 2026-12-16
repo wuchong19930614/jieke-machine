@@ -6,14 +6,13 @@ import type { ReactNode } from 'react'
 
 import { CaseCard } from '@/components/CaseCard'
 import { BannerCarousel } from '@/components/client/BannerCarousel'
-import { ProductionGallery } from '@/components/client/ProductionGallery'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
 import { Img, mediaOf } from '@/components/Img'
 import { linkHref, LinkTo } from '@/components/LinkTo'
 import { backgroundProps, deviceClass, orderedSections, Section, SectionTitle } from '@/components/Section'
 import { withDefaults } from '@/content/defineTexts'
 import {
-  HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES,
+  HOME_APPLICATIONS, HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES,
   HOME_MEDIA, HOME_PRODUCT_COPY, HOME_SEO, HOME_SERVICES, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS,
 } from '@/content/homepage'
 import * as T from '@/content/texts'
@@ -137,9 +136,11 @@ export default async function HomePageView() {
     getHomePage(draft), getSettings(draft), getUiTexts(draft), getLocator(),
     getProducts(draft), getHomeCases(draft), getHomeGuides(),
   ])
-  const featuredLines = catalog.filter((product) => HOME_PRODUCT_COPY.has(product.slug) && productCategory(product.category).value === 'production-lines')
+  const featuredLines = catalog.filter((product) => product.showOnHome !== false && HOME_PRODUCT_COPY.has(product.slug) && productCategory(product.category).value === 'production-lines')
   const machines = catalog.filter((product) => productCategory(product.category).value === 'standalone-machine' &&
-    (product.slug === 'tornado-cutting-machine' || product.homeCard?.featuredMachine))
+    (product.slug === 'tornado-cutting-machine' || (product.homeCard?.featuredMachine &&
+      (product.homeCard.summary?.trim() || product.listSummary?.trim()) &&
+      (versionedImage(product.listImage) || (product.homeCard.asset?.status === 'approved' && versionedImage(product.homeCard.asset.image))))))
   const homeCases = featuredCases.filter((item) => /\p{L}/u.test(item.title) && /\p{L}/u.test(item.summary ?? ''))
   const { supplierLabel } = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
   const lines = withDefaults(T.HOME_LINES_TEXTS, home.productLines)
@@ -170,29 +171,41 @@ export default async function HomePageView() {
       sizes="(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px" attrs={attrs} />
     return <div {...attrs}><DefaultPhoto photo={HOME_DEFAULTS[image]} wide={video || image === 'project'} /></div>
   }
-  function productCard(product: Product, line = false) {
+  const visibleProducts = new Map([...featuredLines, ...machines].map(product => [product.slug, product]))
+  const applications = (home.processingApplications ?? []).flatMap((row, index) => {
+    const preset = HOME_APPLICATIONS.find(item => item.kind === row.kind)
+    const product = preset && visibleProducts.get(preset.slug)
+    if (!preset || !product || row.enabled === false) return []
+    return [{ row, index, product, preset }]
+  })
+
+  function cardView(product: Product, application?: (typeof applications)[number]) {
     const fallback = HOME_PRODUCT_COPY.get(product.slug)
-    const doc = collectionDoc('products', product.id)
+    const doc = application ? H : collectionDoc('products', product.id)
+    const path = application ? 'processingApplications.' + application.index : 'homeCard'
+    const card = application ? application.row : product.homeCard
+    const title = copy(card?.title, application?.preset.title ?? fallback?.title ?? product.name)
+    const summary = copy(card?.summary, application?.preset.summary ?? fallback?.summary ?? product.listSummary ?? '')
+    const image = card?.asset?.status === 'approved' ? versionedImage(card.asset.image) : null
+    const photo = application?.preset.photo ?? (fallback && HOME_DEFAULTS[fallback.image])
+    const media = image ?? (!photo ? versionedImage(product.listImage) : null)
     const href = `/products/${product.slug}/`
-    const card = product.homeCard
-    const title = copy(card?.title, fallback?.title ?? product.name)
-    const buttonLabel = line ? lines.buttonText : ui.productList.viewDetails
-    const summary = copy(card?.summary, fallback?.summary ?? product.listSummary ?? '')
-    const process = copy(card?.process, fallback?.process ?? '')
-    const application = copy(card?.application, fallback?.application ?? '')
-    return <article key={product.id} className={line ? 'lp-production-slide' : 'lp-product'}>
-      <Link href={href} className={line ? 'lp-production-image' : undefined} tabIndex={-1} aria-hidden="true">
-        {asset(card?.asset, fallback?.image ?? 'cutter', title, doc, 'homeCard.asset')}
+    const attrs = L(doc, path + '.asset.image')
+    const line = !application && featuredLines.includes(product)
+    const label = line ? lines.buttonText : 'Learn More'
+    return <article className="lp-catalog-card" key={application?.preset.kind ?? product.id}>
+      <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
+        {media ? <Img media={media} alt={(image && card?.asset?.alt?.trim()) || media.alt || title} ratio="4/3"
+          fit="contain" sizes="(max-width: 559px) 90vw, (max-width: 999px) 45vw, 28vw" attrs={attrs} />
+          : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
-      <div className={line ? 'lp-production-caption' : 'lp-product-body'}>
-        <h3 {...L(doc, 'homeCard.title')}><Link href={href}>{title}</Link></h3>
-        {summary ? <p {...L(doc, 'homeCard.summary')}>{summary}</p> : null}
-        {process ? <p {...L(doc, 'homeCard.process')}><strong>{line ? 'Process:' : 'Function:'}</strong> {process}</p> : null}
-        {application ? <p {...L(doc, 'homeCard.application')}><strong>Applications:</strong> {application}</p> : null}
-        {!buttonLabel ? null :
-          <Link className="lp-link" href={href} aria-label={buttonLabel + ' — ' + title} {...(line ? L(H, 'productLines.buttonText') : L(U, 'productList.viewDetails'))}>
-            {buttonLabel}
-          </Link>}
+      <div className="lp-catalog-body">
+        <h3 {...L(doc, path + '.title')}><Link href={href}>{title}</Link></h3>
+        {summary ? <p {...L(doc, path + '.summary')}>{summary}</p> : null}
+        {!application && product.homeCard?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{product.homeCard.process}</p> : null}
+        {!application && product.homeCard?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{product.homeCard.application}</p> : null}
+        {label ? <Link className="lp-action" href={href} aria-label={label + ' — ' + title}
+          {...(line ? L(H, 'productLines.buttonText') : {})}>{label}<ArrowRight size={16} aria-hidden /></Link> : null}
       </div>
     </article>
   }
@@ -210,16 +223,20 @@ export default async function HomePageView() {
           slides={bannerSlides.map(({ slide, index }, position) =>
             <BannerSlide key={index} slide={slide} index={index} position={position} L={L} draft={draft} />)} />
       ) : <h1 className="sr-only">{HOME_HERO.title}</h1>}
-      {featuredLines.length ? <Section id="lines" background={bg('productLines')} className="lp-home-production">
-        <ProductionGallery title={<SectionTitle
+      {featuredLines.length ? <Section id="lines" background={bg('productLines')} className="lp-home-production lp-catalog">
+        <SectionTitle
           title={{ text: lines.title, attrs: L(H, 'productLines.title') }}
-          subtitle={{ text: lines.subtitle, attrs: L(H, 'productLines.subtitle') }} />}
-          labels={{ prev: ui.banner.prev, next: ui.banner.next }} items={featuredLines.map((product) => productCard(product, true))} />
+          subtitle={{ text: lines.subtitle, attrs: L(H, 'productLines.subtitle') }} />
+        <div className="lp-catalog-grid">{featuredLines.map(product => cardView(product))}</div>
       </Section> : null}
-      {machines.length ? <Section id="standalone-equipment">
+      {machines.length ? <Section id="standalone-equipment" className={machines.length === 1 ? 'lp-catalog lp-catalog-single' : 'lp-catalog'}>
         <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
-        <div className="lp-grid3">{machines.map((product) => productCard(product))}</div>
+        <div className="lp-catalog-grid">{machines.map(product => cardView(product))}</div>
+      </Section> : null}
+      {applications.length ? <Section id="processing-applications" className="lp-catalog">
+        <SectionTitle title={{ text: 'Processing Applications' }} />
+        <div className="lp-catalog-grid">{applications.map(item => cardView(item.product, item))}</div>
       </Section> : null}
       {companyName || supplierLabel || numbers.length ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
         <div className="lp-store-brandline">
