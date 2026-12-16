@@ -6,6 +6,7 @@ import React, { useEffect, useId, useRef, useState } from 'react'
 import type { TextsOf } from '@/content/defineTexts'
 import { fill } from '@/content/defineTexts'
 import type { FORM_TEXTS } from '@/content/texts'
+import { confirmedLead, track } from '@/lib/client/analytics'
 import { readAttribution } from '@/lib/client/attribution'
 import { loadTurnstile } from '@/lib/client/turnstile'
 import type { InquirySource } from '@/lib/constants'
@@ -36,7 +37,6 @@ type Values = Record<InquiryField, string>
 type TokenState = { token: string; expiresAt: number } | null
 
 const EMPTY: Values = { name: '', email: '', country: '', phone: '', company: '', productModel: '', requirements: '' }
-export const LEAD_KEY = 'jk_pending_lead'
 
 function newSubmissionId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
@@ -64,6 +64,7 @@ export function InquiryForm({ source, texts, countries, businessEmail, product, 
   const captchaWidget = useRef<string | null>(null)
   const captchaToken = useRef('')
 
+  const started = useRef(false)
   const showCompany = source !== 'offline_message'
   const showProduct = source === 'contact_page' || source === 'product_page'
   const countryOptional = source === 'offline_message'
@@ -162,6 +163,7 @@ export function InquiryForm({ source, texts, countries, businessEmail, product, 
     try {
       const formToken = await ensureToken()
       const attribution = readAttribution()
+      track('jk_form_submit', { form_source: source })
       const res = await fetch('/api/inquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -180,20 +182,15 @@ export function InquiryForm({ source, texts, countries, businessEmail, product, 
       })
       const data = (await res.json().catch(() => ({}))) as {
         ok?: boolean
+        leadEligible?: boolean
         inquiryRef?: string
         redirect?: string
         message?: string
         fields?: Partial<Record<InquiryField, string>>
       }
       if (res.ok && data.ok) {
-        try {
-          sessionStorage.setItem(
-            LEAD_KEY,
-            JSON.stringify({ ref: data.inquiryRef, source, productName: product?.name ?? '' }),
-          )
-        } catch {
-          // 忽略
-        }
+        if (confirmedLead(res.status, data)) track('generate_lead', { form_source: source })
+        started.current = false
         submissionId.current = newSubmissionId()
         // 弹窗和客服窗口里的表单一直挂在页面上：成功后清空已填内容并关掉所在弹窗，
         // 否则跳到感谢页时弹窗还盖在上面，再点“发送”会存成第二条询盘
@@ -293,6 +290,13 @@ export function InquiryForm({ source, texts, countries, businessEmail, product, 
 
   return (
     <form
+      onInput={(event) => {
+        const field = event.target as HTMLInputElement
+        if (!started.current && Object.hasOwn(EMPTY, field.name)) {
+          started.current = true
+          track('jk_form_start', { form_source: source })
+        }
+      }}
       ref={formRef}
       className={`lp-form${variant === 'popup' ? ' lp-form--popup' : ''}`}
       noValidate

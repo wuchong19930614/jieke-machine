@@ -18,7 +18,7 @@ function gtag(..._args: unknown[]) {
 let gtmLoaded = false
 
 function loadGtm(id: string) {
-  if (gtmLoaded || !id) return
+  if (gtmLoaded || !id || !analyticsAllowed()) return
   gtmLoaded = true
   window.dataLayer = window.dataLayer || []
   window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' })
@@ -55,7 +55,14 @@ export function Analytics({ gtmId }: { gtmId: string }) {
 
     const onClick = (e: MouseEvent) => {
       const el = (e.target as Element | null)?.closest<HTMLElement>('[data-track]')
-      if (!el) return
+      const link = (e.target as Element | null)?.closest('a')
+      if (link?.hash === '#inquiry' && link.origin === location.origin && /^\/products\/[^/]+\/?$/.test(location.pathname)) {
+        track('product_inquiry_click')
+      }
+      if (!el) {
+        if (link && ['wa.me', 'api.whatsapp.com', 'web.whatsapp.com'].includes(link.hostname)) track('click_whatsapp')
+        return
+      }
       const params: Record<string, string> = {}
       if (el.dataset.trackLocation) params.location = el.dataset.trackLocation
       if (el.dataset.trackProduct) params.product_name = el.dataset.trackProduct

@@ -15,7 +15,7 @@ import { getProducts, getSettings, getTheme, getUiTexts, isDraft } from '@/lib/d
 import { globalDoc } from '@/lib/locate'
 import { getLocator, textStyleSheet } from '@/lib/locator'
 import { siteUrl } from '@/lib/previewPath'
-import { indexingAllowed, JsonLd, organizationJsonLd } from '@/lib/seo'
+import { isProductionSite, indexingAllowed, JsonLd, organizationJsonLd } from '@/lib/seo'
 import { FONT_VARS } from '@/lib/textStyle'
 import { themeStyle, themeTextCss } from '@/lib/theme'
 
@@ -74,7 +74,7 @@ export default async function FrontendLayout({ children }: { children: React.Rea
         </UiProvider>
         <JsonLd data={organizationJsonLd(settings)} />
         {/* 后台预览时不加载统计，避免把编辑人员的访问算进去 */}
-        <Analytics gtmId={draft ? '' : settings.gtmId} />
+        <Analytics gtmId={draft || !isProductionSite() ? '' : settings.gtmId} />
         {draft ? <PreviewTools serverURL={siteUrl()} /> : null}
       </body>
     </html>

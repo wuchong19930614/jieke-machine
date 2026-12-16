@@ -1,0 +1,37 @@
+{
+  "/": [
+    "HOME001",
+    "Home",
+    "Snack and Produce Processing Equipment"
+  ],
+  "/products/spicy-bar-production-line/": [
+    "P001",
+    "Lines",
+    "Latiao Production Line"
+  ],
+  "/products/3123/": [
+    "P002",
+    "Lines",
+    "Fruit and Vegetable Processing Line"
+  ],
+  "/products/123/": [
+    "P003",
+    "Lines",
+    "Garlic Processing Line"
+  ],
+  "/products/food-drying-production-line/": [
+    "P004",
+    "Lines",
+    "Food Drying Production Line"
+  ],
+  "/products/tornado-cutting-machine/": [
+    "P005",
+    "Machines",
+    "Tornado Cutting Machine"
+  ],
+  "/case-studies/": [
+    "CASES001",
+    "Cases",
+    "Food Processing Machinery Projects"
+  ]
+}
