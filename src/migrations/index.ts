@@ -1,3 +1,4 @@
+import * as homeApplications from './20261216_110000_home_applications';
 import * as homeContent from './20261210_090000_home_content';
 import * as migration_20261021_153138_initial from './20261021_153138_initial';
 import * as migration_20261022_003835_hidden_text_flags from './20261022_003835_hidden_text_flags';
@@ -158,4 +159,5 @@ export const migrations = [
     name: '20261205_035936_product_list_editor',
   },
   { up: homeContent.up, down: homeContent.down, name: '20261210_090000_home_content' },
+  { up: homeApplications.up, down: homeApplications.down, name: '20261216_110000_home_applications' },
 ];

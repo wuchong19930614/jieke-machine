@@ -7314,10 +7314,10 @@ export interface HomePage {
            */
           product?: (number | null) | Product;
           /**
-           * 前台位置：首页 › Banner 图片上文字和按钮以外的地方
+           * 前台位置：首页 › Banner 图片、文字和按钮共用此链接
            */
           link?: {
-            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+            type?: ('default' | 'none' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
             product?: (number | null) | Product;
             caseStudy?: (number | null) | Case;
             page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
@@ -7398,6 +7398,39 @@ export interface HomePage {
         }[]
       | null;
   };
+  /**
+   * 前台位置：首页 › 公司数据通栏。可以为这里单独设置公司名或隐藏公司名
+   */
+  processingApplications?:
+    | {
+        enabled?: boolean | null;
+        kind: 'washing' | 'peeling' | 'cutting' | 'garlic' | 'drying';
+        /**
+         * 填写英文。留空使用示例中的默认文案。
+         */
+        title?: string | null;
+        /**
+         * 填写英文。留空使用示例中的默认文案。
+         */
+        summary?: string | null;
+        /**
+         * 初始素材为 默认实拍图。建议规格：1200×900，4:3，选择与加工步骤匹配的实拍图。选图会自动切换为使用上传素材。保存草稿后查看预览，发布后同步到首页。可手动切回 默认实拍图。
+         */
+        asset?: {
+          status?: ('sample' | 'approved') | null;
+          image?: (number | null) | Media;
+          /**
+           * 留空时使用媒体库的英文 ALT。
+           */
+          alt?: string | null;
+          /**
+           * 仅在后台显示。描述拍摄内容、构图和替换要求。
+           */
+          replacementNote?: string | null;
+        };
+        id?: string | null;
+      }[]
+    | null;
   /**
    * 前台位置：首页 › 公司数据通栏。可以为这里单独设置公司名或隐藏公司名
    */
@@ -10047,6 +10080,23 @@ export interface HomePageSelect<T extends boolean = true> {
               description?: T;
               id?: T;
             };
+      };
+  processingApplications?:
+    | T
+    | {
+        enabled?: T;
+        kind?: T;
+        title?: T;
+        summary?: T;
+        asset?:
+          | T
+          | {
+              status?: T;
+              image?: T;
+              alt?: T;
+              replacementNote?: T;
+            };
+        id?: T;
       };
   companyStats?:
     | T

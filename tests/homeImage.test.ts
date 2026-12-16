@@ -21,6 +21,7 @@ vi.mock('@payloadcms/ui', () => ({
 
 it.each([
   ['factoryVideo.image', 'factoryVideo.status', 'approved'],
+  ['processingApplications.2.asset.image', 'processingApplications.2.asset.status', 'approved'],
   ['homeCard.asset.image', 'homeCard.asset.status', 'approved'],
   ['homeAsset.image', 'homeAsset.status', 'approved'],
 ])('switches only the edited image slot %s', (path, target, value) => {
