@@ -193,16 +193,18 @@ export default async function HomePageView() {
     return <article className="lp-catalog-card" key={product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
         {media ? <Img media={media} alt={(image && meaningful(card?.asset?.alt)) || meaningful(media.alt) || title} ratio="4/3"
-          fit="contain" sizes="(max-width: 559px) 90vw, (max-width: 999px) 45vw, 28vw" attrs={attrs} />
+          fit="contain" sizes={`(max-width: 559px) 90vw, (max-width: 999px) 45vw, ${line ? '32vw' : '24vw'}`} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
       <div className="lp-catalog-body">
         <h3 {...L(doc, 'homeCard.title')}><Link href={href}>{title}</Link></h3>
-        {summary ? <p {...L(doc, 'homeCard.summary')}>{summary}</p> : null}
-        {product.homeCard?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{product.homeCard.process}</p> : null}
-        {product.homeCard?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{product.homeCard.application}</p> : null}
+        {!line && <>
+          {summary ? <p {...L(doc, 'homeCard.summary')}>{summary}</p> : null}
+          {card?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{card.process}</p> : null}
+          {card?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{card.application}</p> : null}
+        </>}
         {label ? <Link className="lp-action" href={href} aria-label={label + ' — ' + title}
-          {...(line ? L(H, 'productLines.buttonText') : {})}>{label}<ArrowRight size={16} aria-hidden /></Link> : null}
+          {...(line ? L(H, 'productLines.buttonText') : {})}><ButtonLabel text={label} /></Link> : null}
       </div>
     </article>
   }
@@ -225,7 +227,7 @@ export default async function HomePageView() {
           subtitle={{ text: lines.subtitle, attrs: L(H, 'productLines.subtitle') }} />
         <div className="lp-catalog-grid">{featuredLines.map(cardView)}</div>
       </Section> : null}
-      {machines.length ? <Section id="standalone-equipment" className={machines.length === 1 ? 'lp-catalog lp-catalog-single' : 'lp-catalog'}>
+      {machines.length ? <Section id="standalone-equipment" className="lp-catalog">
         <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
         <div className="lp-catalog-grid">{machines.map(cardView)}</div>
