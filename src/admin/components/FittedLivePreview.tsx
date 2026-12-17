@@ -6,6 +6,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 
 import { LOCATE_SOURCE, PREVIEW_REVEAL_EVENT, type LocateMessage } from '@/lib/locate'
 
+import { useSetTextPreview } from './TextDefaultsProvider'
+
 type Reveal = Extract<LocateMessage, { action: 'reveal' }>
 
 export function FittedLivePreview(props: EditViewProps) {
@@ -13,6 +15,13 @@ export function FittedLivePreview(props: EditViewProps) {
   const pending = useRef<Reveal | null>(null)
   const [viewport, setViewport] = useState({ width: 0, height: 0, scale: 1 })
   const { appIsReady, breakpoint, iframeRef, isLivePreviewing, previewWindowType, setIsLivePreviewing } = useLivePreviewContext()
+  const setTextPreview = useSetTextPreview()
+  useEffect(() => {
+    if (!isLivePreviewing || previewWindowType !== 'iframe') return
+    setTextPreview(iframeRef.current)
+    return () => setTextPreview(null)
+  }, [appIsReady, iframeRef, isLivePreviewing, previewWindowType])
+
   const fitted = !breakpoint || breakpoint === 'responsive'
 
   useLayoutEffect(() => {

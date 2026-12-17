@@ -17,6 +17,8 @@ import {
   pathFromDomKey,
 } from '@/lib/locate'
 
+import { TextDefaultsProvider } from './TextDefaultsProvider'
+
 function docFromPathname(pathname: string): DocKey | null {
   const collection = pathname.match(/^\/admin\/collections\/([^/]+)\/([^/]+)/)
   if (collection && collection[2] !== 'create') return `${collection[1]}:${decodeURIComponent(collection[2])}`
@@ -315,7 +317,9 @@ export function LocateProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <>
-      {children}
+      <TextDefaultsProvider doc={currentDoc ?? pathname.match(/^\/admin\/collections\/(products|cases|pages)\/create/)?.[1]?.concat(':create') ?? null}>
+        {children}
+      </TextDefaultsProvider>
       {button && currentDoc ? (
         <button
           type="button"

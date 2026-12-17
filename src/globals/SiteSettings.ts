@@ -70,6 +70,8 @@ const logoSizeControl = (fallback: number, description: string): NumberField['ad
   components: { Field: '@/admin/components/RangeField#RangeField' },
 })
 
+const fontHint = { Description: '@/admin/components/TextStyleField#FontDefaultsDescription' }
+
 export const SiteSettings = editableGlobal({
   slug: 'site-settings',
   label: '全站设置',
@@ -121,7 +123,7 @@ export const SiteSettings = editableGlobal({
                 {
                   type: 'row',
                   fields: [
-                    { name: 'navFontSize', type: 'number', label: '导航字号（px）', min: 10, max: 36, admin: { description: '留空跟随主题。单个菜单项的文字样式优先。' } },
+                    { name: 'navFontSize', type: 'number', label: '导航字号（px）', min: 10, max: 36, admin: { components: fontHint } },
                     { name: 'navGap', type: 'number', label: '菜单项间距（px）', min: 0, max: 48, admin: { description: '留空使用桌面 17 px、手机 0 px。' } },
                   ],
                 },
@@ -144,13 +146,13 @@ export const SiteSettings = editableGlobal({
           type: 'select',
           label: '面包屑字体',
           options: TEXT_STYLE_FONTS.filter(({ value }) => value !== '').map(({ label, value }) => ({ label, value })),
-          admin: { placeholder: '跟随主题' },
+          admin: { placeholder: '默认字体（见下方）', components: fontHint },
         },
         {
           type: 'row',
           fields: [
-            { name: 'fontSize', type: 'number', label: '电脑端字号（px）', min: BREADCRUMB_FONT_SIZE_MIN, max: BREADCRUMB_FONT_SIZE_MAX },
-            { name: 'fontSizeMobile', type: 'number', label: '手机端字号（px）', min: BREADCRUMB_FONT_SIZE_MIN, max: BREADCRUMB_FONT_SIZE_MAX, admin: { description: '留空沿用电脑端设置。' } },
+            { name: 'fontSize', type: 'number', label: '电脑端字号（px）', min: BREADCRUMB_FONT_SIZE_MIN, max: BREADCRUMB_FONT_SIZE_MAX, admin: { components: fontHint } },
+            { name: 'fontSizeMobile', type: 'number', label: '手机端字号（px）', min: BREADCRUMB_FONT_SIZE_MIN, max: BREADCRUMB_FONT_SIZE_MAX, admin: { components: fontHint } },
           ],
         },
       ],

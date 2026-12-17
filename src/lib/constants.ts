@@ -204,6 +204,18 @@ export const INQUIRY_RETENTION_DAYS = 365
 export const BACKUP_RETENTION_DAYS = 30
 export const MAX_NOTIFY_ATTEMPTS = 10
 
+export const PALETTES = {
+  'industrial-blue': { label: '工业蓝（原型默认）', dark: '#142e46', ink: '#142b42', muted: '#647587', soft: '#f3f6f9', line: '#dbe3ea', brand: '#3275df', brandInk: '#2164c4' },
+  graphite: { label: '石墨灰', dark: '#22272e', ink: '#1f2328', muted: '#656d76', soft: '#f4f5f7', line: '#d8dee4', brand: '#3d5a80', brandInk: '#2f4a6d' },
+  'deep-green': { label: '深绿', dark: '#16352c', ink: '#17302a', muted: '#5f7470', soft: '#f2f6f4', line: '#d6e2dd', brand: '#2f7d5b', brandInk: '#23654a' },
+} as const
+
+export const QUOTE_COLORS = {
+  orange: { label: '标准橙（原型默认）', value: '#e7662b' },
+  amber: { label: '亮橙', value: '#f07c1f' },
+  rust: { label: '深橙', value: '#cf4f1c' },
+} as const
+
 // 文字样式（第 4、15 点）可选字体；空值 = 跟随主题。键与 globals/Theme.ts 的 FONTS 一致
 export const TEXT_STYLE_FONTS = [
   { label: '跟随主题', value: '' },
