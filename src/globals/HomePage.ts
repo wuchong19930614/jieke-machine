@@ -228,7 +228,7 @@ export const HomePage = editableGlobal({
                 },
                 textStyleField('value', '数值'),
                 textStyleField('label', '数据标签'),
-                { name: 'source', type: 'text', label: '数据依据（仅后台）', custom: { allowChinese: true }, admin: { description: '上述三组默认数值和英文说明无需重复填写依据。修改数字或说明后，请填写依据才能展示，可用中文。' } },
+                { name: 'source', type: 'text', label: '数据依据（仅后台）', custom: { allowChinese: true }, admin: { description: '默认三组数据无需填写依据，英文大小写和 & 两侧的空格不影响显示。更改数值或换用其他说明时，请填写依据，否则该组不显示。可用中文。' } },
               ],
             },
           ],

@@ -20,6 +20,26 @@ it('accepts previously approved pairs without new evidence and preserves CMS ord
   expect(homeCompanyFigures(rows)).toEqual([{ ...approved[2], index: 0 }, { ...approved[0], index: 2 }])
 })
 
+it('displays all three approved metrics with the label formatting used in the CMS', () => {
+  const rows = [
+    approved[0],
+    { value: '10+', label: 'R& D Engineers' },
+    { value: '300+', label: 'Enterprise customers' },
+  ]
+  expect(homeCompanyFigures(rows)).toEqual(rows.map((row, index) => ({ ...row, index })))
+})
+
+it('allows formatting differences without accepting changed numbers or mismatched labels', () => {
+  const rows = [
+    { value: '300+', label: 'Enterprise\u00a0 customers' },
+    { value: '1 0+', label: 'R&D Engineers' },
+    { value: '20+', label: 'R & D Engineers' },
+    { value: '10+', label: 'R & D\u200b Engineers' },
+    { value: '20 +', label: 'Countries&Regions' },
+  ]
+  expect(homeCompanyFigures(rows)).toEqual([0, 3, 4].map(index => ({ ...rows[index], index })))
+})
+
 it('keeps custom figures with a source and rejects mismatches without publishing internal notes', () => {
   expect(homeCompanyFigures([
     { value: '20+', label: 'Other', source: ' ' },
