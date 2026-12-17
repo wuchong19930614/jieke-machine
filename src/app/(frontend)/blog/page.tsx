@@ -19,5 +19,5 @@ export async function generateMetadata({ searchParams }: Props) {
 
 export default async function BlogPage({ searchParams }: Props) {
   const page = blogPageNumber((await searchParams).page)
-  return <section className="container"><h1>Articles</h1><BlogList page={page} /></section>
+  return <BlogList page={page} />
 }

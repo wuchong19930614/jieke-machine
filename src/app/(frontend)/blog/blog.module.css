@@ -1,4 +1,68 @@
- .article { padding-block: clamp(1.75rem, 4vw, 4rem); max-inline-size: 72rem; overflow-wrap: anywhere; }
+.list { overflow-wrap: anywhere; }
+.categories ul, .grid {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.categories ul, .pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.5rem;
+}
+.categories ul { margin-bottom: 1.5rem; border-bottom: 1px solid var(--lp-line); }
+.categories a, .pages a {
+  display: inline-block;
+  padding-block: .65rem;
+  border-bottom: 2px solid transparent;
+  text-decoration: none;
+  font-weight: 600;
+}
+.categories a[aria-current], .categories a:hover, .pages a:hover {
+  border-color: var(--lp-accent);
+}
+.pages { justify-content: center; margin-top: 2rem; }
+.empty {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 1rem;
+  min-height: clamp(14rem, 34vh, 24rem);
+  padding: 2rem 1rem;
+  background: var(--lp-soft);
+  border-radius: 12px;
+}
+.empty svg { color: var(--lp-accent); }
+.empty p { margin: 0; font-size: 1.125rem; font-weight: 500; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+.grid li {
+  border: 1px solid var(--lp-line);
+  border-radius: 12px;
+  padding-bottom: 1.25rem;
+}
+.grid a { display: block; text-decoration: none; }
+.grid a:hover { text-decoration: underline; text-decoration-color: var(--lp-accent); }
+.grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 11px 11px 0 0;
+}
+.grid h2 { margin: 0; padding: 1.25rem 1.25rem 0; font-size: 1.5rem; line-height: 1.2; }
+.grid p { margin: .65rem 1.25rem 0; }
+@media (max-width: 1023px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 639px) {
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.article { margin-inline: auto; width: calc(100% - 2 * var(--gutter)); padding-block: clamp(1.75rem, 4vw, 4rem); max-inline-size: 72rem; overflow-wrap: anywhere; }
 .article img, .article video { display: block; max-inline-size: 100%; block-size: auto; margin-block: 1rem; }
 .markdown { line-height: 1.7; margin-block: 2rem; }
 .markdown h2, .markdown h3 { margin-block: 1.35em .5em; }
