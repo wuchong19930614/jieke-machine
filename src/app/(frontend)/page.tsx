@@ -13,7 +13,7 @@ import { backgroundProps, deviceClass, orderedSections, Section, SectionTitle } 
 import { withDefaults } from '@/content/defineTexts'
 import {
   HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES,
-  HOME_PRODUCT_COPY, HOME_SEO, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS,
+  HOME_PRODUCT_COPY, HOME_SEO, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS, homeCompanyFigures,
 } from '@/content/homepage'
 import * as T from '@/content/texts'
 import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS } from '@/lib/constants'
@@ -148,15 +148,13 @@ export default async function HomePageView() {
   const lines = withDefaults(T.HOME_LINES_TEXTS, home.productLines)
   const about = withDefaults(T.HOME_ABOUT_TEXTS, home.aboutIntro)
   const inquiry = withDefaults(T.HOME_INQUIRY_TEXTS, home.inquiry)
-  const numbers = (home.companyStats?.stats ?? []).flatMap((row, index) =>
-    row.value?.trim() && row.label?.trim() && row.source?.trim() ? [{ row, index }] : [])
+  const numbers = homeCompanyFigures(home.companyStats?.stats)
   const companyName = home.companyStats?.companyNameHidden ? '' : home.companyStats?.companyName?.trim() || settings.companyName
   const sections = orderedSections(home.sections, HOME_SECTIONS, HOME_SECTION_DEFAULT_BACKGROUND)
   const bg = (module: (typeof HOME_SECTIONS)[number]['value']) =>
     sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
   const showStats = sections.some(({ module }) => module === 'companyStats')
   const showBrand = showStats && (companyName || supplierLabel)
-  const showNumbers = showStats && numbers.length > 0
   const configuredSlides = home.banners?.slides ?? []
   const bannerSlides = configuredSlides.flatMap((slide, index) =>
     slide.enabled !== false ? [{ slide, index }] : [])
@@ -247,14 +245,15 @@ export default async function HomePageView() {
               className="lp-store-blue-button" attrs={L(H, 'aboutIntro.buttonText')}>
               {about.buttonText}
             </LinkTo> : null}
-            {showNumbers ? (
-              <ul id={showBrand ? undefined : 'company-stats'} className={`lp-home-metrics ${deviceClass(bg('companyStats'))}`}>
-                {numbers.map(({ row, index }, position) => {
+            {showStats ? (
+              <ul id={showBrand ? undefined : 'company-stats'} className={`lp-home-metrics ${deviceClass(bg('companyStats'))}`}
+                {...L(H, 'companyStats.stats')}>
+                {numbers.map(({ value, label, index }, position) => {
                   const Icon = statIcons[position % statIcons.length]
-                  return <li key={row.id ?? index}>
+                  return <li key={index ?? label}>
                     <Icon aria-hidden size={30} strokeWidth={1.5} />
-                    <strong {...L(H, `companyStats.stats.${index}.value`)}>{row.value}</strong>
-                    <span {...L(H, `companyStats.stats.${index}.label`)}>{row.label}</span>
+                    <strong {...(index != null && L(H, `companyStats.stats.${index}.value`))}>{value}</strong>
+                    <span {...(index != null && L(H, `companyStats.stats.${index}.label`))}>{label}</span>
                   </li>
                 })}
               </ul>

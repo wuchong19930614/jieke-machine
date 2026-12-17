@@ -2166,6 +2166,7 @@ body.lp-locating .lp-banner-link { pointer-events: none; }
     padding: 18px 6% 34px;
   }
   .lp-home .lp-store-brandline {
+    align-items: flex-start;
     min-height: 0;
     padding: 18px 0;
   }
@@ -2321,14 +2322,15 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
   grid-template-columns: minmax(0, 1fr) minmax(0, .95fr);
   align-items: center;
   gap: clamp(32px, 7vw, 120px);
-  padding-inline: max(var(--home-inset), (100% - 1440px) / 2);
 }
 .lp-home-story:not(.lp-bg-custom) { background: #eaf2ef; color: var(--lp-ink); }
 .lp-home-story h2 { margin: 0 0 20px; line-height: 1.15; color: inherit; }
-.lp-home-story-copy p { margin: 0 0 12px; line-height: 1.75; font-size: 1.1em; }
+.lp-home-story-copy p { max-width: 74ch; margin: 0 0 12px; line-height: 1.75; font-size: 1.1em; }
 .lp-home-story-photo {
   position: relative;
+  justify-self: end;
   width: 100%;
+  max-width: 650px;
   min-width: 0;
   aspect-ratio: 3 / 2;
   overflow: hidden;

@@ -1,7 +1,7 @@
 // 首页配置（技术方案 3.3），模块默认顺序按需求书第二部分
 import type { Field } from 'payload'
 
-import { HOME_FACTORY, HOME_GUIDES, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
+import { HOME_COMPANY_FIGURES, HOME_FACTORY, HOME_GUIDES, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
 import { homeMedia, homeText } from '@/fields/homeMedia'
 import { textFields } from '@/content/defineTexts'
 import {
@@ -218,7 +218,10 @@ export const HomePage = editableGlobal({
               label: '简介下方的数字和文字',
               labels: { singular: '数据', plural: '数据' },
               maxRows: 5,
-              admin: { description: '可拖动排序，建议 3 组，最多 5 组。填好数值、英文说明和数据依据后才会展示。', components: { RowLabel: titleRowLabel('label') } },
+              admin: {
+                description: `可拖动排序，最多 5 组。没有可展示的数据时，默认显示已确认的 ${HOME_COMPANY_FIGURES.map(({ value, label }) => `${value} ${label}`).join('、')}。如需隐藏整组，请在模块设置中关闭「公司数据通栏」。`,
+                components: { RowLabel: titleRowLabel('label') },
+              },
               fields: [
                 {
                   type: 'row',
@@ -229,7 +232,7 @@ export const HomePage = editableGlobal({
                 },
                 textStyleField('value', '数值'),
                 textStyleField('label', '数据标签'),
-                { name: 'source', type: 'text', label: '数据依据（仅后台）', custom: { allowChinese: true }, admin: { description: '可用中文填写可核实的来源。留空时该数字不会出现在首页。' } },
+                { name: 'source', type: 'text', label: '数据依据（仅后台）', custom: { allowChinese: true }, admin: { description: '上述三组默认数值和英文说明无需重复填写依据。修改数字或说明后，请填写依据才能展示，可用中文。' } },
               ],
             },
           ],
