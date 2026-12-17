@@ -172,25 +172,22 @@ export default async function HomePageView() {
     return <div {...attrs}><DefaultPhoto photo={HOME_DEFAULTS[image]} wide={video || image === 'project'} /></div>
   }
   const visibleProducts = new Map([...featuredLines, ...machines].map(product => [product.slug, product]))
-  const applications = (home.processingApplications ?? []).flatMap((row, index) => {
-    const preset = HOME_APPLICATIONS.find(item => item.kind === row.kind)
-    const product = preset && visibleProducts.get(preset.slug)
-    if (!preset || !product || row.enabled === false) return []
-    return [{ row, index, product, preset }]
+  const applications = HOME_APPLICATIONS.flatMap(preset => {
+    const product = visibleProducts.get(preset.slug)
+    return product ? [{ preset, product }] : []
   })
 
   function cardView(product: Product, application?: (typeof applications)[number]) {
     const fallback = HOME_PRODUCT_COPY.get(product.slug)
-    const doc = application ? H : collectionDoc('products', product.id)
-    const path = application ? 'processingApplications.' + application.index : 'homeCard'
-    const card = application ? application.row : product.homeCard
+    const doc = collectionDoc('products', product.id)
+    const card = application ? undefined : product.homeCard
     const title = copy(card?.title, application?.preset.title ?? fallback?.title ?? product.name)
     const summary = copy(card?.summary, application?.preset.summary ?? fallback?.summary ?? product.listSummary ?? '')
     const image = card?.asset?.status === 'approved' ? versionedImage(card.asset.image) : null
     const photo = application?.preset.photo ?? (fallback && HOME_DEFAULTS[fallback.image])
     const media = image ?? (!photo ? versionedImage(product.listImage) : null)
     const href = `/products/${product.slug}/`
-    const attrs = L(doc, path + '.asset.image')
+    const attrs = application ? {} : L(doc, 'homeCard.asset.image')
     const line = !application && featuredLines.includes(product)
     const label = line ? lines.buttonText : 'Learn More'
     return <article className="lp-catalog-card" key={application?.preset.kind ?? product.id}>
@@ -200,8 +197,8 @@ export default async function HomePageView() {
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
       <div className="lp-catalog-body">
-        <h3 {...L(doc, path + '.title')}><Link href={href}>{title}</Link></h3>
-        {summary ? <p {...L(doc, path + '.summary')}>{summary}</p> : null}
+        <h3 {...application ? {} : L(doc, 'homeCard.title')}><Link href={href}>{title}</Link></h3>
+        {summary ? <p {...application ? {} : L(doc, 'homeCard.summary')}>{summary}</p> : null}
         {!application && product.homeCard?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{product.homeCard.process}</p> : null}
         {!application && product.homeCard?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{product.homeCard.application}</p> : null}
         {label ? <Link className="lp-action" href={href} aria-label={label + ' — ' + title}
