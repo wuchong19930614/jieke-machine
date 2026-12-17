@@ -45,14 +45,6 @@ export const HOME_PRODUCT_COPY = new Map([
 ])
 
 // Application links resolve against the visible catalog, never a planned URL.
-export const HOME_APPLICATIONS = [
-  { kind: 'washing', title: 'Vegetable Washing', summary: 'Plan a washing step before trimming or packing fresh vegetables.', slug: '3123', photo: 'conveyor' },
-  { kind: 'peeling', title: 'Fruit Peeling', summary: 'Discuss how peeling fits into your fruit preparation line for the variety you process.', slug: '3123', photo: 'line' },
-  { kind: 'cutting', title: 'Vegetable Cutting', summary: 'Prepare shredded vegetables for ready-to-cook portions or further processing.', slug: 'tornado-cutting-machine', photo: 'cutter' },
-  { kind: 'garlic', title: 'Garlic Processing', summary: 'Turn garlic bulbs into peeled cloves for packing or slicing.', slug: '123', photo: 'garlic' },
-  { kind: 'drying', title: 'Food Drying', summary: 'Dry prepared fruit, vegetables or herbs for storage and packing.', slug: 'food-drying-production-line', photo: 'flakes' },
-] as const
-
 export const HOME_MEDIA = [
   { key: 'factory', title: 'Factory Overview', label: '工厂概览', video: false },
   { key: 'machining', title: 'Mechanical Processing', label: '机械加工', video: false },

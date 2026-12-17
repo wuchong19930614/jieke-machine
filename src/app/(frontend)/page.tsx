@@ -1,4 +1,4 @@
-import { ArrowRight, ClipboardList, Award, Factory, Globe, Headset, Package, Settings, ShieldCheck, Truck, Users, Wrench, Zap } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
@@ -12,8 +12,8 @@ import { linkHref, LinkTo } from '@/components/LinkTo'
 import { backgroundProps, deviceClass, orderedSections, Section, SectionTitle } from '@/components/Section'
 import { withDefaults } from '@/content/defineTexts'
 import {
-  HOME_APPLICATIONS, HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES,
-  HOME_MEDIA, HOME_PRODUCT_COPY, HOME_SEO, HOME_SERVICES, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS,
+  HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES,
+  HOME_MEDIA, HOME_PRODUCT_COPY, HOME_SEO, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS,
 } from '@/content/homepage'
 import * as T from '@/content/texts'
 import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS } from '@/lib/constants'
@@ -34,7 +34,6 @@ const H = globalDoc('home-page')
 const S = globalDoc('site-settings')
 const U = globalDoc('ui-texts')
 const QUOTE = '/contact/#inquiry'
-const icons = { factory: Factory, settings: Settings, 'clipboard-list': ClipboardList, wrench: Wrench, package: Package, headset: Headset, truck: Truck, globe: Globe, 'shield-check': ShieldCheck, award: Award, users: Users, zap: Zap }
 type Asset = { status?: string | null; image?: Media | number | null; alt?: string | null; videoUrl?: string | null }
 type Slide = NonNullable<NonNullable<HomePage['banners']>['slides']>[number]
 
@@ -148,7 +147,6 @@ export default async function HomePageView() {
   const { supplierLabel } = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
   const lines = withDefaults(T.HOME_LINES_TEXTS, home.productLines)
   const about = withDefaults(T.HOME_ABOUT_TEXTS, home.aboutIntro)
-  const support = withDefaults(T.HOME_SERVICES_TEXTS, home.services)
   const inquiry = withDefaults(T.HOME_INQUIRY_TEXTS, home.inquiry)
   const numbers = (home.companyStats?.stats ?? []).flatMap((row, index) =>
     row.value && row.label && row.source?.trim() ? [{ row, index }] : [])
@@ -174,43 +172,36 @@ export default async function HomePageView() {
       sizes="(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px" attrs={attrs} />
     return <div {...attrs}><DefaultPhoto photo={HOME_DEFAULTS[image]} wide={video || image === 'project'} /></div>
   }
-  const visibleProducts = new Map([...featuredLines, ...machines].map(product => [product.slug, product]))
-  const applications = HOME_APPLICATIONS.flatMap(preset => {
-    const product = visibleProducts.get(preset.slug)
-    return product ? [{ preset, product }] : []
-  })
-
-  function cardView(product: Product, application?: (typeof applications)[number]) {
+  function cardView(product: Product) {
     const fallback = HOME_PRODUCT_COPY.get(product.slug)
     const doc = collectionDoc('products', product.id)
-    const card = application ? undefined : product.homeCard
-    const title = copy(card?.title, application?.preset.title ?? fallback?.title ?? product.name)
-    const summary = copy(card?.summary, application?.preset.summary ?? fallback?.summary ?? product.listSummary ?? '')
+    const card = product.homeCard
+    const title = copy(card?.title, fallback?.title ?? product.name)
+    const summary = copy(card?.summary, fallback?.summary ?? product.listSummary ?? '')
     const image = card?.asset?.status === 'approved' ? versionedImage(card.asset.image) : null
-    const photo = application?.preset.photo ?? (fallback && HOME_DEFAULTS[fallback.image])
+    const photo = fallback && HOME_DEFAULTS[fallback.image]
     const media = image ?? (!photo ? versionedImage(product.listImage) : null)
     const href = `/products/${product.slug}/`
-    const attrs = application ? {} : L(doc, 'homeCard.asset.image')
-    const line = !application && featuredLines.includes(product)
+    const attrs = L(doc, 'homeCard.asset.image')
+    const line = featuredLines.includes(product)
     const label = line ? lines.buttonText : 'Learn More'
-    return <article className="lp-catalog-card" key={application?.preset.kind ?? product.id}>
+    return <article className="lp-catalog-card" key={product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
         {media ? <Img media={media} alt={(image && meaningful(card?.asset?.alt)) || meaningful(media.alt) || title} ratio="4/3"
           fit="contain" sizes="(max-width: 559px) 90vw, (max-width: 999px) 45vw, 28vw" attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
       <div className="lp-catalog-body">
-        <h3 {...application ? {} : L(doc, 'homeCard.title')}><Link href={href}>{title}</Link></h3>
-        {summary ? <p {...application ? {} : L(doc, 'homeCard.summary')}>{summary}</p> : null}
-        {!application && product.homeCard?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{product.homeCard.process}</p> : null}
-        {!application && product.homeCard?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{product.homeCard.application}</p> : null}
+        <h3 {...L(doc, 'homeCard.title')}><Link href={href}>{title}</Link></h3>
+        {summary ? <p {...L(doc, 'homeCard.summary')}>{summary}</p> : null}
+        {product.homeCard?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{product.homeCard.process}</p> : null}
+        {product.homeCard?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{product.homeCard.application}</p> : null}
         {label ? <Link className="lp-action" href={href} aria-label={label + ' — ' + title}
           {...(line ? L(H, 'productLines.buttonText') : {})}>{label}<ArrowRight size={16} aria-hidden /></Link> : null}
       </div>
     </article>
   }
   const caseText = withDefaults(T.HOME_CASES_TEXTS, home.featuredCases)
-  const services = home.services?.items ?? HOME_SERVICES
   const quoteWhatsapp = settings.whatsapp?.replace(/\D/g, '') ? whatsappLink(settings.whatsapp) : null
   const statsBg = backgroundProps(bg('companyStats'), 'lp-bg-blue')
   return (
@@ -227,16 +218,12 @@ export default async function HomePageView() {
         <SectionTitle
           title={{ text: lines.title, attrs: L(H, 'productLines.title') }}
           subtitle={{ text: lines.subtitle, attrs: L(H, 'productLines.subtitle') }} />
-        <div className="lp-catalog-grid">{featuredLines.map(product => cardView(product))}</div>
+        <div className="lp-catalog-grid">{featuredLines.map(cardView)}</div>
       </Section> : null}
       {machines.length ? <Section id="standalone-equipment" className={machines.length === 1 ? 'lp-catalog lp-catalog-single' : 'lp-catalog'}>
         <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
-        <div className="lp-catalog-grid">{machines.map(product => cardView(product))}</div>
-      </Section> : null}
-      {applications.length ? <Section id="processing-applications" className="lp-catalog">
-        <SectionTitle title={{ text: 'Processing Applications' }} />
-        <div className="lp-catalog-grid">{applications.map(item => cardView(item.product, item))}</div>
+        <div className="lp-catalog-grid">{machines.map(cardView)}</div>
       </Section> : null}
       {companyName || supplierLabel || numbers.length ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
         <div className="lp-store-brandline">
@@ -266,22 +253,6 @@ export default async function HomePageView() {
               ? title : HOME_PHOTOS[HOME_DEFAULTS[key]]}</h3>
           </div>)}
         </div>
-      </Section>
-      <Section id="services" background={bg('services')} className="lp-home-services">
-        <SectionTitle title={{ text: support.title, attrs: L(H, 'services.title') }}
-          subtitle={{ text: support.subtitle, attrs: L(H, 'services.subtitle') }} />
-        <ul className="lp-store-service-grid lp-home-support">{services.map((item, index) => {
-          const Icon = item.icon ? icons[item.icon] ?? Factory : Factory
-          const original = HOME_SERVICES.find((entry) => entry.name === item.name)
-          const slot = HOME_SERVICES[index]
-          const source = original ?? (slot?.icon === item.icon && !services.some((row) => row.name === slot?.name) ? slot : undefined)
-          const media = source && 'asset' in source ? HOME_MEDIA.find((entry) => entry.key === source.asset) : null
-          return <li key={index}><Icon aria-hidden /><div>
-            <h3 {...L(H, `services.items.${index}.name`)}>{item.name}</h3>
-            <p {...L(H, `services.items.${index}.description`)}>{copy(item.description, original?.description ?? '')}</p>
-            {media ? asset(home[media.key], media.key, media.title, H, media.key, media.video) : null}
-          </div></li>
-        })}</ul>
       </Section>
       <Section id="cases" background={bg('featuredCases')} className={`lp-home-cases${homeCases.length === 1 ? ' lp-home-cases--single' : ''}`}>
         <div className="lp-home-cases-heading">

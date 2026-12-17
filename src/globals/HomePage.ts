@@ -20,7 +20,12 @@ import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS, SERVICE_ICONS } from '@
 import { editableGlobal } from './helpers'
 
 const H = '首页'
-const homeSections = sectionsField(HOME_SECTIONS, H, HOME_SECTION_DEFAULT_BACKGROUND, { imageModules: true })
+const homeSections = sectionsField(HOME_SECTIONS.filter(({ value }) => value !== 'services'), H, HOME_SECTION_DEFAULT_BACKGROUND, { imageModules: true })
+
+// Older home documents include a services row. Exclude it from the editor and legacy form submissions.
+function activeSections({ value }: { value?: { module?: string }[] | null }) {
+  return value?.filter((row) => row.module !== 'services') ?? value
+}
 
 // Unnamed wrappers keep the saved field paths and live preview bindings intact.
 function collapsibleEditor(field: Field): Field {
@@ -46,6 +51,7 @@ export const HomePage = editableGlobal({
       type: 'collapsible', label: '模块显示与背景设置',
       fields: [{
         ...homeSections, label: '模块',
+        hooks: { afterRead: [activeSections], beforeValidate: [activeSections] },
         admin: { ...homeSections.admin, description: '下方编辑区按首页实际展示顺序排列。' },
       }],
     },
@@ -255,8 +261,9 @@ export const HomePage = editableGlobal({
     {
       name: 'services',
       type: 'group',
-      label: '需求与服务',
-      admin: { description: at(`${H} › 需求与服务`) },
+      // Preserve stored fields and version history without an editor or collapsible heading.
+      label: false,
+      admin: { hidden: true },
       fields: [
         ...textFields(HOME_SERVICES_TEXTS, `${H} › 需求与服务`, { styled: true }),
         {
@@ -280,9 +287,11 @@ export const HomePage = editableGlobal({
         },
       ],
     },
-    { type: 'collapsible', label: '服务素材', admin: { initCollapsed: false },
-      fields: HOME_MEDIA.slice(6).map(({ key, label, video }) =>
-        collapsibleEditor(homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video))) },
+    ...HOME_MEDIA.slice(6).map(({ key, label, video }) => ({
+      ...homeMedia(key, label, '', video),
+      label: false as const,
+      admin: { hidden: true },
+    })),
     {
       name: 'featuredCases',
       type: 'group',
