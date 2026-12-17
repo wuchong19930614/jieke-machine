@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { exportBlogBundle, restoreBlogBundle } from '@/lib/server/blogBackupFiles'
 import { localBlogFiles, type BlogFiles } from '@/lib/server/blogFiles'
-import { runBlogCommand, saveBlogDraft, setBlogGrant, type BlogCommand } from '@/lib/server/blogFileWorkflow'
+import { runBlogCommand, saveBlogDraft, setBlogGrant, setBlogHomeVisibility, type BlogCommand } from '@/lib/server/blogFileWorkflow'
 import { legacyMarkdown } from '@/lib/server/blogLegacyExport'
 import { getBlogRedirect, publicVersions } from '@/lib/server/blogPublic'
 import { verifyMarkdownImages } from '@/lib/server/blogReleaseChecks'
@@ -81,6 +81,33 @@ describe('file-backed blog workflow', () => {
     await runBlogCommand(repo, publisher, { ...next, action: 'withdraw', key: 'withdraw-1', comments: 'Retire' }, validate)
     expect(publicVersions(await observer.state())).toHaveLength(0)
     expect((await observer.state()).articles[next.postId].versions).toHaveLength(2)
+  })
+
+  it('only features selected public articles, never drafts, and preserves the review history', async () => {
+    const publish = await approved()
+    const select = { postId: publish.postId, versionId: publish.versionId, showOnHome: true, key: 'home-select' }
+    await expect(setBlogHomeVisibility(repo, editor, select)).rejects.toThrow('ARTICLE_NOT_PUBLIC')
+    await runBlogCommand(repo, publisher, publish, validate)
+    const released = await observer.state()
+    expect(publicVersions(released, true)).toEqual([])
+    await expect(setBlogHomeVisibility(repo, { ...editor, admin: false }, select)).rejects.toThrow('FORBIDDEN')
+    await setBlogHomeVisibility(repo, editor, select)
+    await expect(setBlogHomeVisibility(repo, editor, { ...select, showOnHome: false })).rejects.toThrow('REQUEST_KEY_CONFLICT')
+    const next = await saveBlogDraft(repo, editor, { ...input, postId: publish.postId, versionId: publish.versionId,
+      title: 'Not public', key: 'new-draft' })
+    expect(publicVersions(await observer.state(), true)).toEqual(publicVersions(released))
+    await expect(setBlogHomeVisibility(repo, publisher, { ...select, ...next, key: 'stale-home' })).rejects.toThrow('VERSION_CONFLICT')
+    await setBlogHomeVisibility(repo, publisher, { ...select, showOnHome: false, key: 'home-hide' })
+    await setBlogHomeVisibility(observer, editor, select)
+    const hidden = await repo.state()
+    expect(publicVersions(hidden, true)).toEqual([])
+    expect(publicVersions(hidden)).toEqual(publicVersions(released))
+    expect(hidden.events).toEqual(released.events)
+    expect(hidden.articles[publish.postId].versions).toHaveLength(2)
+    await setBlogHomeVisibility(repo, publisher, { ...select, key: 'home-again' })
+    await runBlogCommand(repo, publisher, { ...next, action: 'withdraw', key: 'home-withdraw', comments: 'Retire' }, validate)
+    expect(publicVersions(await observer.state(), true)).toEqual([])
+    expect((await observer.state()).articles[publish.postId].showOnHome).toBe(false)
   })
 
   it('distinguishes failure before the conditional write from a successful write with a lost response', async () => {

@@ -55,7 +55,7 @@ export const Cases: CollectionConfig = {
     afterDelete: [refreshAfterDelete],
   },
   fields: [
-    homeMedia('homeAsset', '首页案例封面与视频', '16:9 封面及 1920×1080 视频', true),
+    homeMedia('homeAsset', '首页案例封面与视频', '16:9 封面及 1920×1080 视频', true, '案例原视频、封面或相册首图'),
     {
       type: 'collapsible',
       label: '基本信息',

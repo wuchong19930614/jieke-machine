@@ -93,6 +93,17 @@ export function BlogEditor() {
     })
   }
 
+  function toggleHome(showOnHome: boolean) {
+    if (!entry?.post.publicVersion) return
+    const { id: postId, publicVersion: versionId } = entry.post
+    void run(async () => {
+      await mutate({ action: 'home', postId, versionId, showOnHome })
+      // A retried command may return an old receipt. Read the current article without resetting the draft.
+      const { post } = await api<Entry>('?postId=' + postId)
+      setEntry({ ...entry, post })
+    })
+  }
+
   function command(action: keyof typeof actions) {
     if (!entry || !latest) return
     void run(async () => {
@@ -135,6 +146,14 @@ export function BlogEditor() {
         </select></label>}
         {entry && !historical && <a href={'/blog/' + entry.version.slug + '/?preview=1'} target="_blank" rel="noreferrer">预览最新草稿</a>}
       </div>
+      {entry && !historical && <label>
+        <input type="checkbox" checked={Boolean(entry.post.publicVersion && entry.post.showOnHome)}
+          disabled={busy || !entry.post.publicVersion || !(index.actor.admin || grant.includes('publish'))}
+          onChange={(event) => toggleHome(event.target.checked)} /> 展示到首页
+        <small> · {!entry.post.publicVersion ? '文章发布后可勾选' : !(index.actor.admin || grant.includes('publish'))
+          ? '仅管理员和发布人员可调整'
+          : '立即生效，仅同步公开版本 #' + entry.post.publicVersion + '，不影响文章列表'}</small>
+      </label>}
       {(entry || index.actor.editor) && <form onSubmit={save}>
         <fieldset disabled={!edits || busy}>
           <legend>{historical ? '历史版本' : '文章内容'}</legend>

@@ -12,15 +12,16 @@ export function blogCategoryPath(slug: string) {
   return '/blog/category/' + slug + '/'
 }
 
-export function publicVersions(state: BlogState) {
+export function publicVersions(state: BlogState, homeOnly = false) {
   return Object.values(state.articles).flatMap((article) => {
+    if (homeOnly && !article.showOnHome) return []
     const version = article.versions.find((item) => item.id === article.publicVersion)
     return version ? [{ ...version, id: article.id, publishedAt: article.publishedAt, updatedAt: article.releasedAt ?? version.createdAt }] : []
   })
 }
 
-export async function getPublicBlogPosts(payload: Payload, filter: { category?: number; ids?: number[] } = {}, limit = 24, page = 1) {
-  const list = publicVersions(await readBlog()).filter((item) =>
+export async function getPublicBlogPosts(payload: Payload, filter: { category?: number; ids?: number[]; homeOnly?: boolean } = {}, limit = filter.homeOnly ? Number.MAX_SAFE_INTEGER : 24, page = 1) {
+  const list = publicVersions(await readBlog(), filter.homeOnly).filter((item) =>
     (filter.category === undefined || item.category === filter.category) && (!filter.ids || filter.ids.includes(item.id)))
     .sort((a, b) => (b.publishedAt ?? '').localeCompare(a.publishedAt ?? '') || b.id - a.id)
   const totalPages = Math.ceil(list.length / limit)

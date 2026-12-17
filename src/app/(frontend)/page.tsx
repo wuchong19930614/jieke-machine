@@ -61,7 +61,7 @@ function DefaultPhoto({ photo, wide, first = false }: {
 
 async function getHomeGuides() {
   try {
-    return (await getPublicBlogPosts(await getPayloadClient(), {}, 3)).docs
+    return (await getPublicBlogPosts(await getPayloadClient(), { homeOnly: true })).docs
   } catch (error) {
     console.error('Homepage could not load public guides', error instanceof Error ? error.name : 'storage error')
     return []
@@ -134,7 +134,7 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
 
 export default async function HomePageView() {
   const draft = await isDraft()
-  const [home, settings, ui, L, catalog, featuredCases, guides] = await Promise.all([
+  const [home, settings, ui, L, catalog, homeCases, guides] = await Promise.all([
     getHomePage(draft), getSettings(draft), getUiTexts(draft), getLocator(),
     getProducts(draft), getHomeCases(draft), getHomeGuides(),
   ])
@@ -143,7 +143,6 @@ export default async function HomePageView() {
     (product.slug === 'tornado-cutting-machine' || (product.homeCard?.featuredMachine &&
       (product.homeCard.summary?.trim() || product.listSummary?.trim()) &&
       (versionedImage(product.listImage) || (product.homeCard.asset?.status === 'approved' && versionedImage(product.homeCard.asset.image))))))
-  const homeCases = featuredCases.filter((item) => /\p{L}/u.test(item.title) && /\p{L}/u.test(item.summary ?? ''))
   const { supplierLabel } = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
   const lines = withDefaults(T.HOME_LINES_TEXTS, home.productLines)
   const about = withDefaults(T.HOME_ABOUT_TEXTS, home.aboutIntro)
@@ -170,7 +169,9 @@ export default async function HomePageView() {
       texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', label) }} />
     if (media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio={video || image === 'project' ? '16/9' : '4/3'} defaultFit="contain"
       sizes="(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px" attrs={attrs} />
-    return <div {...attrs}><DefaultPhoto photo={HOME_DEFAULTS[image]} wide={video || image === 'project'} /></div>
+    // Without a homepage override, CaseCard uses the case's own video, cover or gallery.
+    if (image === 'project') return null
+    return <div {...attrs}><DefaultPhoto photo={HOME_DEFAULTS[image]} wide={video} /></div>
   }
   function cardView(product: Product) {
     const fallback = HOME_PRODUCT_COPY.get(product.slug)
@@ -266,7 +267,7 @@ export default async function HomePageView() {
           const doc = collectionDoc('cases', item.id)
           const hasVideo = Boolean(youtubeId(item.homeAsset?.videoUrl))
           return <CaseCard key={item.id} item={item} L={L} buttonText={caseText.cardButton} buttonAttrs={L(H, 'featuredCases.cardButton')}
-            ratio="16/9" variant="featured" mediaOverride={asset(item.homeAsset, 'project', item.title, doc, 'homeAsset', hasVideo)}
+            ratio="16/9" variant="featured" videoTexts={videoTexts} mediaOverride={asset(item.homeAsset, 'project', item.title, doc, 'homeAsset', hasVideo)}
             labels={{ country: ui.caseList.countryLabel, equipment: ui.caseList.equipmentLabel }} draft={draft} />
         })}</div> : null}
       </Section>
