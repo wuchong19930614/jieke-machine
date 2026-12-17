@@ -12,6 +12,13 @@ import { validateBlogRelease } from '@/lib/server/blogReleaseChecks'
 const id = z.number().int().positive()
 const key = z.string().min(8).max(120).regex(/^[a-zA-Z0-9:_-]+$/)
 const short = z.string().trim().max(500)
+const size = z.number().int().min(10).max(120)
+const style = z.object({
+  size: size.optional(), sizeMobile: size.optional(), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
+  weight: z.union([z.literal(400), z.literal(700)]).optional(),
+  opacity: z.number().int().min(10).max(100).optional(),
+  font: z.enum(['system', 'barlow', 'barlow-condensed', 'inter', 'montserrat', 'open-sans']).optional(),
+}).strict().optional()
 const schemas = z.union([
   z.object({
     action: z.enum(['submit', 'approve', 'reject', 'publish', 'withdraw']),
@@ -20,6 +27,7 @@ const schemas = z.union([
   z.object({
     action: z.literal('save'), postId: id.optional(), versionId: id.optional(), key,
     articleId: short, title: short.min(1), slug: short,
+    typography: z.object({ title: style, excerpt: style, author: style, markdown: style }).strict().optional(),
     markdown: z.string().max(262144), excerpt: short.optional(), author: short.optional(),
     coverImage: id.optional(), coverAlt: short.optional(), category: id.optional(), primaryProduct: id.optional(),
     relatedProducts: z.array(id).max(50).optional(), relatedArticles: z.array(id).max(50).optional(),
@@ -28,6 +36,7 @@ const schemas = z.union([
   }).strict(),
   z.object({
     action: z.literal('category'), id: id.optional(), key,
+    typography: z.object({ name: style, description: style }).strict().optional(),
     name: short.min(1), slug: short, description: short, enabled: z.boolean(), seoTitle: short.optional(), seoDescription: short.optional(),
     allowIndexing: z.boolean(), sortOrder: z.number().int().min(0), updatedAt: z.iso.datetime().optional(),
   }).strict(),

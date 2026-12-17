@@ -5,6 +5,9 @@ import { imageAlt } from '@/content/imageAlt'
 import type { BlogActor, Draft } from '@/lib/server/blogFileWorkflow'
 import type { BlogArticle, BlogCategory, BlogEvent, BlogPermission, BlogVersion } from '@/lib/server/blogRepository'
 
+import { FileTextStyle } from '@/admin/components/TextStyleField'
+import type { ArticleText } from '@/lib/blogTypography'
+
 import styles from './BlogEditor.module.css'
 
 type Option = { id: number; name?: string; email?: string; filename?: string; url?: string; alt?: string; mimeType?: string; usage?: string }
@@ -138,6 +141,14 @@ export function BlogEditor() {
     </select></label>
   }
 
+  const articleStyle = (key: ArticleText, label: string) => (
+    <FileTextStyle path={key} target={label} value={draft.typography?.[key]} onChange={value => setDraft(current => {
+      const typography = { ...current.typography }
+      if (value) typography[key] = value
+      else delete typography[key]
+      return { ...current, typography }
+    })} />
+  )
   const draftTextInput = ([name, label]: readonly [DraftTextKey, string]) => (
     <label key={name}>
       {label}
@@ -174,12 +185,13 @@ export function BlogEditor() {
         <fieldset disabled={!edits || busy}>
           <legend>{historical ? '历史版本' : '文章内容'}</legend>
           <div className={styles.grid}>
-            {visibleArticleFields.map(draftTextInput)}
+            {visibleArticleFields.map(([key, label]) => <div key={key}>{draftTextInput([key, label])}{articleStyle(key, label)}</div>)}
             {relationship('category', '分类', index.categories)}
             {relationship('coverImage', '封面图片', selectedMedia.filter((item) => item.usage !== 'decorative'))}
             {draftTextInput(['coverAlt', '封面 ALT'])}
           </div>
           <label>Markdown 正文<textarea rows={18} value={draft.markdown} onChange={(event) => setDraft({ ...draft, markdown: event.target.value })} /></label>
+          {articleStyle('markdown', '正文')}
           <label>插入媒体库图片<select value="" onChange={(event) => {
             const item = selectedMedia.find((asset) => asset.id === Number(event.target.value))
             if (!item?.url) return
@@ -224,7 +236,14 @@ export function BlogEditor() {
           <legend>分类管理</legend>
           <div className={styles.grid}>
             <label>分类<select value={category.id ?? ''} onChange={(event) => setCategory(index.categories.find((item) => item.id === Number(event.target.value)) ?? {})}><option value="">新增分类</option>{index.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-            {(['name', 'description', 'slug', 'seoTitle', 'seoDescription'] as const).map((field) => <label key={field}>{({ name: '名称', slug: 'Slug', description: '简介', seoTitle: 'SEO Title', seoDescription: 'Meta Description' })[field]}<input required value={category[field] ?? ''} onChange={(event) => setCategory({ ...category, [field]: event.target.value })} /></label>)}
+            {(['name', 'description', 'slug', 'seoTitle', 'seoDescription'] as const).map((field) => <div key={field}><label>{({ name: '名称', slug: 'Slug', description: '简介', seoTitle: 'SEO Title', seoDescription: 'Meta Description' })[field]}<input required value={category[field] ?? ''} onChange={(event) => setCategory({ ...category, [field]: event.target.value })} /></label>
+              {(field === 'name' || field === 'description') && <FileTextStyle path={field} target={field === 'name' ? '分类名称' : '分类简介'} value={category.typography?.[field]} onChange={value => setCategory(current => {
+                const typography = { ...current.typography }
+                if (value) typography[field] = value
+                else delete typography[field]
+                return { ...current, typography }
+              })} />}
+            </div>)}
             <label>排序<input type="number" min="0" value={category.sortOrder ?? 0} onChange={(event) => setCategory({ ...category, sortOrder: Number(event.target.value) })} /></label>
           </div>
           <label><input type="checkbox" checked={category.enabled ?? true} onChange={(event) => setCategory({ ...category, enabled: event.target.checked })} /> 在前台显示</label>

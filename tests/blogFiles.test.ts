@@ -175,3 +175,24 @@ describe('file-backed blog workflow', () => {
     expect(getBlogRedirect).toBeTypeOf('function')
   })
 })
+
+it('keeps file-backed typography in its approved version and separates subsequent draft changes', async () => {
+  const typography = { title: { size: 40, sizeMobile: 24 }, excerpt: { color: '#123456' } }
+  const fields = { ...input, typography }
+  const publish = await approved(fields)
+  await runBlogCommand(repo, publisher, publish, validate)
+  await saveBlogDraft(repo, editor, { ...fields, postId: publish.postId, versionId: publish.versionId,
+    typography: { title: { size: 48 } }, key: 'change-style-only' })
+  const state = await observer.state()
+  expect(publicVersions(state)[0].typography).toEqual(typography)
+  expect(JSON.parse(state.events.find(event => event.status === 'approved')!.legacySnapshot!).typography).toEqual(typography)
+  expect(state.articles[publish.postId].versions.at(-1)?.typography?.title?.size).toBe(48)
+  const { blogTextAttrs, blogTextCss } = await import('@/lib/blogTypography')
+  const selector = blogTextAttrs(typography.title)['data-ts']
+  expect(selector).toBeTruthy()
+  const css = blogTextCss(typography)
+  expect(css).toContain(String(selector))
+  expect(css).toContain('40px')
+  expect(css).toContain('24px')
+  expect(blogTextCss({ title: { color: 'invalid' } })).toBe('')
+})
