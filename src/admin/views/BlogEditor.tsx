@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useState, type FormEvent } from 'react'
+import { imageAlt } from '@/content/imageAlt'
 import type { BlogActor, Draft } from '@/lib/server/blogFileWorkflow'
 import type { BlogArticle, BlogCategory, BlogEvent, BlogPermission, BlogVersion } from '@/lib/server/blogRepository'
 
 import styles from './BlogEditor.module.css'
 
-type Option = { id: number; name?: string; email?: string; filename?: string; url?: string; alt?: string; mimeType?: string }
+type Option = { id: number; name?: string; email?: string; filename?: string; url?: string; alt?: string; mimeType?: string; usage?: string }
 type Index = {
   actor: BlogActor; grants: Record<string, BlogPermission[]>; users?: Option[]; products: Option[]; media: Option[]
   articles: { id: number; current: BlogVersion; publicVersion?: number }[]; categories: BlogCategory[]
@@ -116,7 +117,12 @@ export function BlogEditor() {
 
   function relationship(field: 'coverImage' | 'category' | 'primaryProduct', label: string, choices: Option[]) {
     const current = draft[field]
-    return <label>{label}<select value={current ?? ''} onChange={(event) => setDraft({ ...draft, [field]: Number(event.target.value) || undefined })}>
+    return <label>{label}<select value={current ?? ''} onChange={(event) => {
+      const value = Number(event.target.value) || undefined
+      if (field === 'coverImage') {
+        setDraft({ ...draft, coverImage: value, coverAlt: imageAlt(choices.find((item) => item.id === value)) })
+      } else setDraft({ ...draft, [field]: value })
+    }}>
       <option value="">请选择</option>
       {current && !choices.some((item) => item.id === current) && <option value={current}>#{current}</option>}
       {choices.map((entry) => <option key={entry.id} value={entry.id}>{entry.name || entry.filename || entry.id}</option>)}
@@ -161,7 +167,7 @@ export function BlogEditor() {
             {textFields.map(([name, label]) => <label key={name}>{label}<input value={draft[name] ?? ''} required={['articleId', 'title', 'slug'].includes(name)} readOnly={name === 'articleId' && Boolean(entry)} onChange={(event) => setDraft({ ...draft, [name]: event.target.value })} /></label>)}
             {relationship('category', '分类', index.categories)}
             {relationship('primaryProduct', product ? '主关联产品 · ' + product : '主关联产品', index.products)}
-            {relationship('coverImage', '封面图片', selectedMedia)}
+            {relationship('coverImage', '封面图片', selectedMedia.filter((item) => item.usage !== 'decorative'))}
             {relationships('relatedArticles', '相关文章', index.articles.filter((item) => item.id !== draft.postId).map((item) => ({ id: item.id, name: item.current.title })))}
             {relationships('relatedProducts', '相关产品', index.products)}
             <label>辅助关键词（每行一个）<textarea value={draft.supportingKeywords?.map((item) => item.keyword).join('\n') ?? ''} onChange={(event) => setDraft({ ...draft, supportingKeywords: event.target.value.split('\n').map((keyword) => ({ keyword })) })} /></label>
@@ -169,7 +175,10 @@ export function BlogEditor() {
           <label>Markdown 正文<textarea rows={18} value={draft.markdown} onChange={(event) => setDraft({ ...draft, markdown: event.target.value })} /></label>
           <label>插入媒体库图片<select value="" onChange={(event) => {
             const item = selectedMedia.find((asset) => asset.id === Number(event.target.value))
-            if (item?.url) setDraft({ ...draft, markdown: draft.markdown + '\n\n![' + (item.alt ?? '').replaceAll(']', '\\]') + '](<' + item.url + '>)\n' })
+            if (!item?.url) return
+            const alt = imageAlt(item).replace(/[\\[\]]/g, '\\$&')
+            const url = item.usage === 'decorative' ? item.url.split('#')[0] + '#decorative' : item.url
+            setDraft({ ...draft, markdown: draft.markdown + '\n\n![' + alt + '](<' + url + '>)\n' })
           }}><option value="">选择图片</option>{selectedMedia.map((item) => <option key={item.id} value={item.id}>{item.filename}</option>)}</select></label>
           <label><input type="checkbox" checked={draft.noindex ?? false} onChange={(event) => setDraft({ ...draft, noindex: event.target.checked })} /> 禁止此文章收录</label>
           <button type="submit">保存为新草稿版本</button>

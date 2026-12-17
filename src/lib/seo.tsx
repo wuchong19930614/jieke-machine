@@ -2,6 +2,7 @@
 import type { Metadata } from 'next'
 
 import { fill } from '@/content/defineTexts'
+import { imageAlt } from '@/content/imageAlt'
 import { HOME_PHOTOS } from '@/content/homepage'
 import { meaningful } from '@/content/productSeo'
 import type { Media } from '@/payload-types'
@@ -41,7 +42,7 @@ export function buildMetadata({ settings, path, pageName, description, seo, imag
   const desc = (meaningful(seo?.seoDescription) || meaningful(description) || settings.seo.defaultDescription || '').slice(0, 300) || undefined
   const media = [asImage(seo?.ogImage), image, settings.defaultOgImage].find(item => item?.url)
   const og = media?.url
-    ? { url: media.url, width: media.width ?? undefined, height: media.height ?? undefined, alt: meaningful(media.alt) ?? pageName }
+    ? { url: media.url, width: media.width ?? undefined, height: media.height ?? undefined, alt: imageAlt(media) }
     : { url: '/home-photos/factory.webp', width: 1920, height: 1000, alt: HOME_PHOTOS.factory }
   const blockIndex = noindex || Boolean(seo?.noindex) || !indexingAllowed(settings)
   const url = `${base}${path}`

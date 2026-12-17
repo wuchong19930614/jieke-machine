@@ -1,4 +1,5 @@
 // 案例详情（技术方案 3.5、4.4）
+import { imageAlt } from '@/content/imageAlt'
 import { meaningful } from '@/content/productSeo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -161,7 +162,7 @@ export default async function CaseDetailPage({ params }: Params) {
                 <VideoEmbed
                   videoId={video}
                   title={item.title}
-                  cover={cover?.url ? { url: cover.url, alt: cover.alt ?? '' } : null}
+                  cover={cover?.url ? { url: cover.url, alt: imageAlt(cover) } : null}
                   texts={{
                     playAria: fill(ui.common.playVideo, { videoTitle: item.title }) || ui.common.playVideoGeneric,
                     videoError: ui.common.videoError,

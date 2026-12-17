@@ -61,7 +61,7 @@ async function handle(request: Request, write: boolean) {
       }
       const [products, media, users] = await Promise.all([
         payload.find({ collection: 'products', depth: 0, draft: false, pagination: false, where: { _status: { equals: 'published' } }, select: { name: true, slug: true } }),
-        payload.find({ collection: 'media', depth: 0, limit: 100, sort: '-id', select: { url: true, alt: true, mimeType: true, filename: true } }),
+        payload.find({ collection: 'media', depth: 0, limit: 100, sort: '-id', select: { url: true, alt: true, usage: true, mimeType: true, filename: true } }),
         actor.admin ? payload.find({ collection: 'users', depth: 0, pagination: false, select: { name: true, email: true } }) : null,
       ])
       return json({

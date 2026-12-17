@@ -9,7 +9,7 @@ import { bannerImages } from '@/lib/bannerImages'
 import type { Media } from '@/payload-types'
 
 const form = vi.hoisted(() => ({
-  fields: {} as Record<string, { value: number | null; initialValue: number | null }>,
+  fields: {} as Record<string, { value: number | string | null; initialValue: number | string | null }>,
   dispatch: vi.fn(),
 }))
 
@@ -34,17 +34,21 @@ it.each([
   }
   try {
     form.dispatch.mockClear()
+    const altPath = target.replace(/status$/, 'alt')
+    form.fields[altPath] = { value: 'Old image', initialValue: 'Old image' }
     render(1)
     render(null)
     expect(form.dispatch).not.toHaveBeenCalled()
     render(1)
     expect(form.dispatch).toHaveBeenCalledWith({ type: 'UPDATE', path: target, value })
+    expect(form.dispatch).toHaveBeenCalledTimes(1)
     form.dispatch.mockClear()
     render(2)
+    expect(form.dispatch).toHaveBeenCalledWith({ type: 'UPDATE', path: altPath, value: '' })
     expect(form.dispatch).toHaveBeenCalledWith({ type: 'UPDATE', path: target, value })
     render(2)
     render(3, true)
-    expect(form.dispatch).toHaveBeenCalledTimes(1)
+    expect(form.dispatch).toHaveBeenCalledTimes(2)
   } finally {
     act(() => root.unmount())
     vi.unstubAllGlobals()

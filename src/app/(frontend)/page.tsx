@@ -6,6 +6,7 @@ import type { ReactNode } from 'react'
 
 import { CaseCard } from '@/components/CaseCard'
 import { BannerCarousel } from '@/components/client/BannerCarousel'
+import { PictureImage } from '@/components/client/PictureImage'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
 import { Img } from '@/components/Img'
 import { linkHref, LinkTo } from '@/components/LinkTo'
@@ -25,7 +26,7 @@ import { productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
-import { meaningful } from '@/content/productSeo'
+import { imageAlt } from '@/content/imageAlt'
 import { bannerImages, versionedImage } from '@/lib/bannerImages'
 import { youtubeId } from '@/lib/youtube'
 import type { HomePage, Media, Product } from '@/payload-types'
@@ -115,8 +116,8 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
     <div className="lp-banner-slide lp-home-v2-hero" style={{ '--overlay': overlay } as React.CSSProperties} {...L(H, path + '.desktopImage')}>
       {desktop?.url ? <picture>
         {mobile?.url && mobile !== desktop ? <source media="(max-width: 767px)" srcSet={bannerSet(mobile) || mobile.url} sizes="100vw" /> : null}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={desktop.url} srcSet={bannerSet(desktop)} sizes="100vw" alt={meaningful(desktop.alt) ?? ''} width={desktop.width ?? undefined} height={desktop.height ?? undefined}
+        <PictureImage mobileAlt={mobile?.url && mobile !== desktop ? imageAlt(mobile) : undefined}
+          src={desktop.url} srcSet={bannerSet(desktop)} sizes="100vw" alt={imageAlt(desktop)} width={desktop.width ?? undefined} height={desktop.height ?? undefined}
           loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
       </picture> : <DefaultPhoto photo={HERO_PHOTOS[position % HERO_PHOTOS.length]} wide first={first} />}
     </div>
@@ -167,9 +168,9 @@ export default async function HomePageView() {
     const videoId = video && config?.status === 'approved' ? youtubeId(config.videoUrl) : null
     const attrs = L(field, path + '.image')
     if (videoId) return <VideoEmbed videoId={videoId} title={label} attrs={L(field, path + '.videoUrl')}
-      cover={media?.url ? { url: media.url, alt: config?.alt || media.alt || label } : null}
+      cover={media?.url ? { url: media.url, alt: imageAlt(media, config?.alt) } : null}
       texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', label) }} />
-    if (media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio={image === 'factory' ? '6/5' : '16/9'}
+    if (media) return <Img media={media} alt={config?.alt ?? undefined} ratio={image === 'factory' ? '6/5' : '16/9'}
       fit={image === 'factory' ? 'cover' : 'contain'}
       sizes={image === 'factory' ? '(max-width: 767px) 92vw, (max-width: 1440px) 44vw, 650px' : '(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px'}
       attrs={attrs} />
@@ -192,7 +193,7 @@ export default async function HomePageView() {
     const label = line ? lines.buttonText : 'Learn More'
     return <article className="lp-catalog-card" key={product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
-        {media ? <Img media={media} alt={(image && meaningful(card?.asset?.alt)) || meaningful(media.alt) || title} ratio="4/3"
+        {media ? <Img media={media} alt={image ? card?.asset?.alt ?? undefined : undefined} ratio="4/3"
           fit="contain" sizes={`(max-width: 559px) 90vw, (max-width: 999px) 45vw, ${line ? '32vw' : '24vw'}`} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
@@ -226,11 +227,6 @@ export default async function HomePageView() {
           title={{ text: lines.title, attrs: L(H, 'productLines.title') }}
           subtitle={{ text: lines.subtitle, attrs: L(H, 'productLines.subtitle') }} />
         <div className="lp-catalog-grid">{featuredLines.map(cardView)}</div>
-      </Section> : null}
-      {machines.length ? <Section id="standalone-equipment" className="lp-catalog">
-        <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
-          subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
-        <div className="lp-catalog-grid">{machines.map(cardView)}</div>
       </Section> : null}
       {showBrand ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
         <div className="lp-store-brandline">
@@ -282,13 +278,18 @@ export default async function HomePageView() {
             labels={{ country: ui.caseList.countryLabel, equipment: ui.caseList.equipmentLabel }} draft={draft} />
         })}</div> : null}
       </Section>
+      {machines.length ? <Section id="standalone-equipment" className="lp-catalog">
+        <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
+          subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
+        <div className="lp-catalog-grid">{machines.map(cardView)}</div>
+      </Section> : null}
       <Section id="guides">
         <SectionTitle title={{ text: copy(home.guides?.title, HOME_GUIDES.title), attrs: L(H, 'guides.title') }}
           subtitle={{ text: copy(home.guides?.subtitle, HOME_GUIDES.subtitle), attrs: L(H, 'guides.subtitle') }} />
         {guides.length ? <div className="lp-grid3">{guides.map((post) => (
           <article key={post.id} className="lp-product">
             {post.coverImage?.url ? <Link href={blogPath(post.slug)} tabIndex={-1} aria-hidden="true">
-              <Img media={{ ...post.coverImage, alt: post.coverAlt ?? post.coverImage.alt }} ratio="16/9" defaultFit="cover" sizes="(max-width: 620px) 92vw, 440px" />
+              <Img media={post.coverImage} alt={post.coverAlt} ratio="16/9" defaultFit="cover" sizes="(max-width: 620px) 92vw, 440px" />
             </Link> : null}
             <div className="lp-product-body"><h3><Link href={blogPath(post.slug)}>{post.title}</Link></h3>
               {post.excerpt ? <p>{post.excerpt}</p> : null}

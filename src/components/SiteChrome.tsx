@@ -1,6 +1,7 @@
 // 全站公共组件：顶栏、页头、报价引导条、页脚、手机底部按钮条（技术方案 4.2）
 import { MessageCircle } from 'lucide-react'
 import Link from 'next/link'
+import { imageAlt } from '@/content/imageAlt'
 import type { CSSProperties } from 'react'
 
 import { fill } from '@/content/defineTexts'
@@ -72,7 +73,7 @@ export function SiteHeader({ settings, ui, L, products }: ChromeProps & { produc
   const logoZoom = boundedNumber(layout?.logoZoom, 100, 400, 100) / 100
   const logoImage = settings.logo?.url ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={settings.logo.url} alt="" width={settings.logo.width ?? undefined} height={settings.logo.height ?? undefined} />
+    <img src={settings.logo.url} alt={imageAlt(settings.logo) || settings.companyName} width={settings.logo.width ?? undefined} height={settings.logo.height ?? undefined} />
   ) : null
   const logoPosition = horizontalPosition(layout?.logoAlign, layout?.logoPosition, 0)
   const navPosition = horizontalPosition(layout?.navAlign, layout?.navPosition, 100)

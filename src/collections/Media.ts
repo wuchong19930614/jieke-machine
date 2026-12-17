@@ -3,6 +3,7 @@ import { APIError } from 'payload'
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionConfig } from 'payload'
 
 import { isContentRole, isLoggedIn } from '@/access'
+import { descriptiveAlt } from '@/content/imageAlt'
 import { at } from '@/fields'
 import { blockReferencedMediaDelete } from '@/hooks/mediaGuard'
 import { chineseChars, describeChars } from '@/hooks/publishChecks'
@@ -15,13 +16,22 @@ const PDF_MAX = 30 * MB
 // Vercel 图片优化要求源图宽高都不超过 8192 像素
 const MAX_DIMENSION = 8192
 
-const checkFile: CollectionBeforeChangeHook = ({ data }) => {
+const checkFile: CollectionBeforeChangeHook = ({ data, originalDoc }) => {
+  const usage = data.usage === undefined ? originalDoc?.usage : data.usage
+  const mime = String(data.mimeType ?? originalDoc?.mimeType ?? '')
+  if (usage === 'decorative') {
+    if (!mime.startsWith('image/')) throw new APIError('只有图片可以标记为纯装饰。', 400, null, true)
+    // The existing column is NOT NULL. Store an empty string, not a placeholder.
+    data.alt = ''
+  } else if (mime.startsWith('image/') && (data.alt !== undefined || originalDoc?.usage === 'decorative' || !originalDoc)
+    && !descriptiveAlt(data.alt ?? originalDoc?.alt)) {
+    throw new APIError('请填写描述画面的英文 ALT，不能使用纯数字、文件名或网址。纯装饰图请在用途选择「纯装饰图片」。', 400, null, true)
+  }
   // 和发布前检查同一套规则：全角标点也算中文
   const altChars = typeof data?.alt === 'string' ? chineseChars(data.alt) : []
   if (altChars.length) {
     throw new APIError(`替代文字含有中文字符 ${describeChars(altChars)}。替代文字会显示给海外访客和搜索引擎，请切换到英文输入法用英文填写`, 400, null, true)
   }
-  const mime = typeof data?.mimeType === 'string' ? data.mimeType : ''
   const size = typeof data?.filesize === 'number' ? data.filesize : 0
   // 提示带上这个文件的实际大小，业务人员知道要压缩到多少
   const actual = `这个文件约 ${(size / MB).toFixed(1)}MB`
@@ -83,7 +93,10 @@ export const Media: CollectionConfig = {
       type: 'text',
       label: '替代文字',
       required: true,
-      admin: { description: at('图片的替代文字：读屏软件朗读、图片加载失败时显示，搜索引擎也会读取', '必填，英文。描述图片内容，例如 “Latiao production line in a customer factory”；PDF 填文件标题') },
+      admin: {
+        condition: (_, sibling) => sibling?.usage !== 'decorative',
+        description: at('图片的替代文字：读屏软件朗读、图片加载失败时显示，搜索引擎也会读取', '用 5–15 个英文单词描述画面，区分设备和角度，不填文件名或堆砌关键词。换图时请同步更新。纯装饰图在用途选择「纯装饰图片」，PDF 填标题。'),
+      },
     },
     {
       name: 'usage',

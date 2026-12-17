@@ -65,6 +65,8 @@
 .article { margin-inline: auto; width: calc(100% - 2 * var(--gutter)); padding-block: clamp(1.75rem, 4vw, 4rem); max-inline-size: 72rem; overflow-wrap: anywhere; }
 .article img, .article video { display: block; max-inline-size: 100%; block-size: auto; margin-block: 1rem; }
 .markdown { line-height: 1.7; margin-block: 2rem; }
+/* Markdown generates its own breaks and whitespace around inline elements. */
+.markdown :is(p, h1, h2, h3, h4, h5, h6, th, td, li) { white-space: normal; }
 .markdown h2, .markdown h3 { margin-block: 1.35em .5em; }
 .markdown pre, .table { max-inline-size: 100%; overflow-x: auto; }
 .table th, .table td { padding: .45em .65em; border: 1px solid var(--border, #d5dce0); }

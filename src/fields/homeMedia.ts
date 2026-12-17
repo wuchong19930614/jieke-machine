@@ -22,7 +22,7 @@ export function homeMedia(name: string, label: string, format: string, video = f
         filterOptions: { mimeType: { contains: 'image' } },
         admin: { components: { Field: '@/admin/components/HomeImageField#HomeImageField' } },
       },
-      { name: 'alt', type: 'text', label: '英文 ALT', admin: { description: '留空时使用媒体库的英文 ALT。' } },
+      { name: 'alt', type: 'text', label: '英文 ALT', admin: { description: '留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。' } },
       { name: 'replacementNote', type: 'textarea', label: '替换说明', admin: { description: '仅在后台显示。描述拍摄内容、构图和替换要求。' } },
       ...(video ? [{ name: 'videoUrl', type: 'text' as const, label: '真实 YouTube 视频链接' }] : []),
     ],

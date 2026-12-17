@@ -111,7 +111,6 @@ export default async function AboutPageView() {
                     defaultRatio={defaultRatio(theme, 'factory')}
                     defaultFit="cover"
                     sizes={sizes}
-                    alt={item.title ?? undefined}
                     attrs={L(A, `${path}.image`)}
                   />
                 )

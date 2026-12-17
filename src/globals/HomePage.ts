@@ -151,10 +151,6 @@ export const HomePage = editableGlobal({
         { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, label: '旧版手动选取', admin: { hidden: true } },
       ],
     },
-    { name: 'standalone', type: 'group', label: '代表性单机设备', fields: [
-      homeText('title', '标题', HOME_MACHINES.title),
-      homeText('subtitle', '说明', HOME_MACHINES.subtitle, true),
-    ] },
     {
       type: 'collapsible', label: '关于我们',
       fields: [
@@ -309,6 +305,10 @@ export const HomePage = editableGlobal({
         { name: 'cases', type: 'relationship', relationTo: 'cases', hasMany: true, maxRows: 3, label: '精选案例', admin: { hidden: true } },
       ],
     },
+    { name: 'standalone', type: 'group', label: '代表性单机设备', fields: [
+      homeText('title', '标题', HOME_MACHINES.title),
+      homeText('subtitle', '说明', HOME_MACHINES.subtitle, true),
+    ] },
     {
       name: 'guides', type: 'group', label: '文章中心',
       admin: { description: '在「文章管理」选择已发布文章，勾选「展示到首页」。首页按发布时间从新到旧显示。' },

@@ -114,6 +114,11 @@ p {
   margin: 0 0 12px;
 }
 
+/* Preserve line breaks and blank lines entered in CMS text areas. */
+:where(p, h1, h2, h3, h4, h5, h6, dt, dd, address, figcaption, th, td, summary, .lp-kicker, .lp-rich li, .lp-lightbox__bar > span:first-child) {
+  white-space: pre-line;
+}
+
 .sr-only {
   position: absolute !important;
   width: 1px;

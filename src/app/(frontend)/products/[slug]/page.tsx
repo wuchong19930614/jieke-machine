@@ -1,5 +1,6 @@
 // 产品详情（技术方案 3.4、4.4）：14 个模块按本产品的“模块顺序”渲染，没有内容的模块整块不输出
 import { Download } from 'lucide-react'
+import { imageAlt } from '@/content/imageAlt'
 import { meaningful, productCopy } from '@/content/productSeo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -103,7 +104,7 @@ export default async function ProductPage({ params }: Params) {
     const fit = product[`${field}Fit` as 'overviewImageFit']
     return (
       <div className="lp-wide-image">
-        <ZoomButton items={[{ src: media.url, alt: media.alt ?? '', caption: media.caption, width: media.width, height: media.height }]} label={zoomLabel}>
+        <ZoomButton items={[{ src: media.url, alt: imageAlt(media), caption: media.caption, width: media.width, height: media.height }]} label={zoomLabel}>
           <Img media={media} ratio={ratio} fit={fit} defaultRatio={ratioKey} defaultFit={defaultFit} sizes="(max-width: 1311px) 90vw, 1180px" attrs={L(P, field)} />
         </ZoomButton>
       </div>
@@ -116,7 +117,7 @@ export default async function ProductPage({ params }: Params) {
         const bg = backgroundProps(background)
         return (
           <div key={module} className={`lp-solution-hero ${bg.className}`} style={bg.style}>
-            <Img media={product.heroImage} alt={meaningful(mediaOf(product.heroImage)?.alt) || heading} ratio={pickRatio(product, 'heroImage')} fit={product.heroImageFit} defaultRatio="original" defaultFit="contain" sizes="(max-width: 1311px) 90vw, 1180px" className="lp-detail-banner" priority attrs={L(P, 'heroImage')} />
+            <Img media={product.heroImage} ratio={pickRatio(product, 'heroImage')} fit={product.heroImageFit} defaultRatio="original" defaultFit="contain" sizes="(max-width: 1311px) 90vw, 1180px" className="lp-detail-banner" priority attrs={L(P, 'heroImage')} />
             <div className="lp-solution-heading">
               {heroKicker ? (
                 <div className="lp-kicker" {...L(P, 'heroKicker')}>
@@ -328,7 +329,7 @@ export default async function ProductPage({ params }: Params) {
               <VideoEmbed
                 videoId={id}
                 title={playerTitle}
-                cover={cover?.url ? { url: cover.url, alt: cover.alt ?? '' } : null}
+                cover={cover?.url ? { url: cover.url, alt: imageAlt(cover) } : null}
                 texts={{ ...videoTexts, playAria: fill(ui.common.playVideo, { videoTitle: playerTitle }) || ui.common.playVideoGeneric }}
               />
             </div>

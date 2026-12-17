@@ -9,6 +9,8 @@ import { useEffect, useRef } from 'react'
 export const HomeImageField: UploadFieldClientComponent = (props) => {
   const { path, readOnly } = props
   const field = useFormFields(([fields]) => fields[path])
+  const parent = path.slice(0, path.lastIndexOf('.'))
+  const alt = useFormFields(([fields]) => fields[parent + '.alt']?.value)
   const dispatch = useFormFields(([, dispatch]) => dispatch)
   const previous = useRef({ path, value: field?.value })
   useEffect(() => {
@@ -18,12 +20,13 @@ export const HomeImageField: UploadFieldClientComponent = (props) => {
     if (readOnly || !value || last.path !== path || value === last.value) return
     // Removing a file sets null. Selecting the original file again is a real edit.
     if (value === field.initialValue && last.value !== null) return
-    const parent = path.slice(0, path.lastIndexOf('.'))
+    // Preserve a deliberate override when the editor reselects the original image.
+    if (alt && value !== field.initialValue) dispatch({ type: 'UPDATE', path: parent + '.alt', value: '' })
     dispatch({
       type: 'UPDATE',
       path: parent + '.status',
       value: 'approved',
     })
-  }, [dispatch, field, path, readOnly])
+  }, [alt, dispatch, field, parent, path, readOnly])
   return <UploadField {...props} />
 }

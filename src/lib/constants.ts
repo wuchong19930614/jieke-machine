@@ -54,6 +54,7 @@ export const MEDIA_USAGES = [
   { label: '团队', value: 'team' },
   { label: '案例', value: 'case' },
   { label: '成品', value: 'application' },
+  { label: '纯装饰图片（空 ALT）', value: 'decorative' },
   { label: 'Banner', value: 'banner' },
   { label: '文档', value: 'document' },
   { label: '其他', value: 'other' },
