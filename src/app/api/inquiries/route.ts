@@ -172,5 +172,5 @@ export async function POST(request: Request) {
   )
 
   // 7. 返回成功响应
-  return Response.json({ ok: true, inquiryRef: inquiry.inquiryRef, redirect: REDIRECT }, { status: 201 })
+  return Response.json({ ok: true, inquiryRef: inquiry.inquiryRef, leadEligible: inquiry.spamFlag === 'none' && inquiry.status !== 'invalid', redirect: REDIRECT }, { status: 201 })
 }

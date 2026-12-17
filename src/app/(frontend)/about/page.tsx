@@ -27,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
   const [settings, page] = await Promise.all([getSettings(draft), getAboutPage(draft)])
   const banner = withDefaults(T.ABOUT_BANNER_TEXTS, page.banner)
-  return buildMetadata({ settings, path: '/about/', pageName: banner.title, seo: page.seo })
+  return buildMetadata({ settings, path: '/about/', pageName: banner.title, description: 'Learn how JIEKE helps food processors plan machinery and production lines, and explore the facilities and team behind the equipment.', seo: page.seo })
 }
 
 export default async function AboutPageView() {

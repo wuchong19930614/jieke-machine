@@ -1,6 +1,6 @@
 import { ArrowRight, ClipboardList, Award, Factory, Globe, Headset, Package, Settings, ShieldCheck, Truck, Users, Wrench, Zap } from 'lucide-react'
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 
@@ -25,6 +25,7 @@ import { productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
+import { meaningful } from '@/content/productSeo'
 import { bannerImages, versionedImage } from '@/lib/bannerImages'
 import { youtubeId } from '@/lib/youtube'
 import type { HomePage, Media, Product } from '@/payload-types'
@@ -71,7 +72,7 @@ async function getHomeGuides() {
 export async function generateMetadata(): Promise<Metadata> {
   const draft = await isDraft()
   const [settings, home] = await Promise.all([getSettings(draft), getHomePage(draft)])
-  const metadata = buildMetadata({
+  return buildMetadata({
     settings, path: '/', pageName: settings.companyName || 'Home', isHome: true,
     seo: {
       ...home.seo,
@@ -79,12 +80,14 @@ export async function generateMetadata(): Promise<Metadata> {
       seoDescription: copy(home.seo?.seoDescription, HOME_SEO.description),
     },
   })
-  const og = mediaOf(home.seo?.ogImage)
-  if (!og?.url && !settings.defaultOgImage?.url) {
-    const fallback = { url: '/home-photos/factory.webp', width: 1920, height: 1000, alt: HOME_PHOTOS.factory }
-    return { ...metadata, openGraph: { ...metadata.openGraph, images: [fallback] }, twitter: { ...metadata.twitter, card: 'summary_large_image', images: [fallback.url] } }
-  }
-  return metadata
+}
+
+// Keep the versioned original as fallback. Only resize supported public Blob photos.
+function bannerSet(media: ReturnType<typeof versionedImage>) {
+  if (!media?.url || !/^https:\/\/[\w-]+\.public\.blob\.vercel-storage\.com\//i.test(media.url)
+    || !/^image\/(png|jpeg|webp|avif)$/.test(media.mimeType ?? '')) return undefined
+  return getImageProps({ src: media.url, alt: '', width: media.width || 1920, height: media.height || 1000,
+    quality: 85, sizes: '100vw' }).props.srcSet
 }
 
 function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index: number; position: number; L: Locator; draft: boolean }) {
@@ -111,9 +114,9 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
   return <>
     <div className="lp-banner-slide lp-home-v2-hero" style={{ '--overlay': overlay } as React.CSSProperties} {...L(H, path + '.desktopImage')}>
       {desktop?.url ? <picture>
-        {mobile?.url && mobile !== desktop ? <source media="(max-width: 767px)" srcSet={mobile.url} /> : null}
+        {mobile?.url && mobile !== desktop ? <source media="(max-width: 767px)" srcSet={bannerSet(mobile) || mobile.url} sizes="100vw" /> : null}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={desktop.url} alt={desktop.alt ?? ''} width={desktop.width ?? undefined} height={desktop.height ?? undefined}
+        <img src={desktop.url} srcSet={bannerSet(desktop)} sizes="100vw" alt={meaningful(desktop.alt) ?? ''} width={desktop.width ?? undefined} height={desktop.height ?? undefined}
           loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
       </picture> : <DefaultPhoto photo={HERO_PHOTOS[position % HERO_PHOTOS.length]} wide first={first} />}
     </div>
@@ -192,7 +195,7 @@ export default async function HomePageView() {
     const label = line ? lines.buttonText : 'Learn More'
     return <article className="lp-catalog-card" key={application?.preset.kind ?? product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
-        {media ? <Img media={media} alt={(image && card?.asset?.alt?.trim()) || media.alt || title} ratio="4/3"
+        {media ? <Img media={media} alt={(image && meaningful(card?.asset?.alt)) || meaningful(media.alt) || title} ratio="4/3"
           fit="contain" sizes="(max-width: 559px) 90vw, (max-width: 999px) 45vw, 28vw" attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>

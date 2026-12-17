@@ -8,9 +8,17 @@ import { siteUrl } from '@/lib/previewPath'
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl()
   const payload = await getPayloadClient()
-  const entries: MetadataRoute.Sitemap = ['/', '/about/', '/products/', '/case-studies/', '/contact/'].map((path) => ({ url: `${base}${path}` }))
+  const routes = [
+    ['home-page', '/'], ['about-page', '/about/'], ['products-page', '/products/'],
+    ['cases-page', '/case-studies/'], ['contact-page', '/contact/'],
+  ] as const
+  const entries: MetadataRoute.Sitemap = []
+  for (const [slug, path] of routes) {
+    const page = await payload.findGlobal({ slug, depth: 0, draft: false, select: { seo: { noindex: true } } })
+    if (!page.seo?.noindex) entries.push({ url: base + path })
+  }
 
-  const total = await casePageCount(false)
+  const total = entries.some(entry => entry.url === base + '/case-studies/') ? await casePageCount(false) : 0
   for (let n = 2; n <= total; n++) entries.push({ url: `${base}/case-studies/page/${n}/` })
 
   for (const collection of ['products', 'cases'] as const) {
@@ -31,10 +39,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     depth: 0,
     limit: 10,
     where: { and: [{ _status: { equals: 'published' } }, { slug: { in: ['privacy-policy', 'cookie-notice'] } }] },
-    select: { slug: true, updatedAt: true },
+    select: { slug: true, updatedAt: true, seo: { noindex: true } },
   })
   const pageDates = Object.fromEntries((pages as { slug: string; updatedAt: string }[]).map((p) => [p.slug, p.updatedAt]))
-  for (const slug of ['privacy-policy', 'cookie-notice']) entries.push({ url: `${base}/${slug}/`, lastModified: pageDates[slug] })
+  for (const slug of ['privacy-policy', 'cookie-notice']) {
+    if (pages.some(p => p.slug === slug && p.seo?.noindex)) continue
+    entries.push({ url: `${base}/${slug}/`, lastModified: pageDates[slug] })
+  }
 
   return entries
 }

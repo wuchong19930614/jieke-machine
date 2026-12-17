@@ -1,7 +1,8 @@
 import { notFound } from 'next/navigation'
 import { BlogList, blogPageNumber } from '@/components/BlogList'
 
-import { siteUrl } from '@/lib/previewPath'
+import { getSettings } from '@/lib/data'
+import { buildMetadata } from '@/lib/seo'
 import { blogCategoryCanIndex, blogCategoryPath, getPublicBlogCategory } from '@/lib/server/blogPublic'
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ page?: string | string[] }> }
@@ -10,12 +11,13 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const category = await getPublicBlogCategory((await params).slug)
   if (!category) notFound()
   const page = blogPageNumber((await searchParams).page)
-  return {
-    title: category.seoTitle || category.name,
+  const title = (category.seoTitle || category.name) + (page > 1 ? ' – Page ' + page : '')
+  return buildMetadata({
+    settings: await getSettings(false), pageName: category.name, seo: { seoTitle: title },
     description: category.seoDescription || category.description,
-    alternates: { canonical: siteUrl() + blogCategoryPath(category.slug) + (page > 1 ? '?page=' + page : '') },
-    robots: await blogCategoryCanIndex(category) ? undefined : { index: false, follow: true },
-  }
+    path: blogCategoryPath(category.slug) + (page > 1 ? '?page=' + page : ''),
+    noindex: !(await blogCategoryCanIndex(category)),
+  })
 }
 
 export default async function BlogCategoryPage({ params, searchParams }: Props) {

@@ -72,7 +72,7 @@ export const getSettings = cache(async (draft: boolean) => {
     tawkPropertyId: settings.tawkPropertyId ?? '',
     tawkWidgetId: settings.tawkWidgetId ?? '',
     gtmId: settings.gtmId ?? '',
-    allowIndexing: Boolean(settings.allowIndexing),
+    allowIndexing: !draft && Boolean(settings.allowIndexing),
     turnstileEnabled: Boolean(settings.turnstileEnabled && settings.turnstileSiteKey),
     // 没开启人机验证时为空，表单就不加载验证组件
     turnstileSiteKey: settings.turnstileEnabled ? (settings.turnstileSiteKey ?? '') : '',

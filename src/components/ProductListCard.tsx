@@ -2,6 +2,7 @@ import { ArrowRight, FileText } from 'lucide-react'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
+import { meaningful, productCopy } from '@/content/productSeo'
 import { fill } from '@/content/defineTexts'
 import { globalDoc } from '@/lib/locate'
 import type { LocateAttrs, Locator } from '@/lib/locator'
@@ -34,8 +35,9 @@ export function ProductListCard({
 }) {
   const cardAttrs = (field: string, fallback?: LocateAttrs) =>
     cardIndex === undefined ? fallback : { ...fallback, ...L(globalDoc('products-page'), 'cards.' + cardIndex + '.' + field) }
-  const title = card?.title?.trim() || product.name
-  const summary = card?.summary?.trim()
+  const copy = productCopy(product.slug, product.name)
+  const title = card?.title?.trim() || copy?.title || product.name
+  const summary = card?.summary?.trim() || copy?.summary
   const details = card?.detailsLabel?.trim() || labels.viewDetails
   const href = '/products/' + product.slug + '/'
   const inquiryHref = '/contact/?product=' + encodeURIComponent(product.slug) + '#inquiry'
@@ -58,6 +60,7 @@ export function ProductListCard({
   const image = (
     <Img
       media={media}
+      alt={meaningful(media?.alt) || title}
       ratio={ratio}
       fit={fit}
       defaultRatio="original"

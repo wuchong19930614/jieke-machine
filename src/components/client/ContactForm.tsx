@@ -10,6 +10,6 @@ type Props = Omit<React.ComponentProps<typeof InquiryForm>, 'source' | 'defaultP
 export function ContactForm({ productNames, ...rest }: Props) {
   const params = useSearchParams()
   const slug = params.get('product')
-  const name = slug ? productNames[slug] : undefined
+  const name = slug && Object.hasOwn(productNames, slug) ? productNames[slug] : undefined
   return <InquiryForm source="contact_page" defaultProductModel={name} {...rest} />
 }

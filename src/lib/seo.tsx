@@ -2,6 +2,8 @@
 import type { Metadata } from 'next'
 
 import { fill } from '@/content/defineTexts'
+import { HOME_PHOTOS } from '@/content/homepage'
+import { meaningful } from '@/content/productSeo'
 import type { Media } from '@/payload-types'
 
 import type { Settings } from './data'
@@ -35,9 +37,12 @@ export const templateTitle = (settings: Settings, pageName: string): string =>
 export function buildMetadata({ settings, path, pageName, description, seo, image, noindex, isHome }: Options): Metadata {
   const base = siteUrl()
   const defaultTitle = isHome ? fill(settings.seo.homeTitle, { companyName: settings.companyName }) || pageName : templateTitle(settings, pageName)
-  const title = seo?.seoTitle || defaultTitle
-  const desc = (seo?.seoDescription || description || settings.seo.defaultDescription || '').slice(0, 300) || undefined
-  const og = asImage(seo?.ogImage) ?? image ?? settings.defaultOgImage
+  const title = meaningful(seo?.seoTitle) || defaultTitle
+  const desc = (meaningful(seo?.seoDescription) || meaningful(description) || settings.seo.defaultDescription || '').slice(0, 300) || undefined
+  const media = [asImage(seo?.ogImage), image, settings.defaultOgImage].find(item => item?.url)
+  const og = media?.url
+    ? { url: media.url, width: media.width ?? undefined, height: media.height ?? undefined, alt: meaningful(media.alt) ?? pageName }
+    : { url: '/home-photos/factory.webp', width: 1920, height: 1000, alt: HOME_PHOTOS.factory }
   const blockIndex = noindex || Boolean(seo?.noindex) || !indexingAllowed(settings)
   const url = `${base}${path}`
   return {
@@ -51,13 +56,13 @@ export function buildMetadata({ settings, path, pageName, description, seo, imag
       title,
       description: desc,
       siteName: settings.companyName || undefined,
-      images: og?.url ? [{ url: og.url, width: og.width ?? undefined, height: og.height ?? undefined, alt: og.alt ?? '' }] : undefined,
+      images: [og],
     },
     twitter: {
-      card: og?.url ? 'summary_large_image' : 'summary',
+      card: 'summary_large_image',
       title,
       description: desc,
-      images: og?.url ? [og.url] : undefined,
+      images: [og.url],
     },
   }
 }
@@ -72,7 +77,7 @@ export function organizationJsonLd(settings: Settings) {
       '@type': 'Organization',
       name: settings.companyName || undefined,
       url: base,
-      logo: settings.logo?.url || undefined,
+      logo: settings.logo?.url ? new URL(settings.logo.url, base).href : undefined,
       email: settings.email || undefined,
       telephone: settings.phone || undefined,
       address: settings.address ? { '@type': 'PostalAddress', streetAddress: settings.address } : undefined,

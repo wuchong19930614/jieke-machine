@@ -1,4 +1,5 @@
 // 案例详情（技术方案 3.5、4.4）
+import { meaningful } from '@/content/productSeo'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 
@@ -36,8 +37,9 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return buildMetadata({
     settings,
     path: `/case-studies/${item.slug}/`,
-    pageName: item.title,
-    description: item.summary || item.equipmentConfiguration,
+    pageName: meaningful(item.title) || 'Case Study ' + item.id,
+    description: meaningful(item.summary) || meaningful(item.equipmentConfiguration) ||
+      'Contact JIEKE about ' + (meaningful(item.title) || 'case study ' + item.id) + ' and discuss the equipment needed for your project.',
     seo: item.seo,
     image: mediaOf(item.coverImage),
   })

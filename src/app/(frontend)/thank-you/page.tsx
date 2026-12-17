@@ -3,7 +3,6 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { auxAttrs, AuxBody, auxTextStyles, auxPageName, auxTitle } from '@/components/AuxPage'
-import { ThankYouTracker } from '@/components/client/ThankYouTracker'
 import { Section } from '@/components/Section'
 import { getAuxPage, getSettings, getUiTexts, isDraft } from '@/lib/data'
 import { globalDoc } from '@/lib/locate'
@@ -72,7 +71,6 @@ export default async function ThankYouPage() {
           </div>
         ) : null}
       </div>
-      <ThankYouTracker />
     </Section>
   )
 }
