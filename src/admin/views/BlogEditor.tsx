@@ -15,11 +15,13 @@ type Index = {
 type Entry = { post: BlogArticle; version: BlogVersion; markdown: string; events: BlogEvent[] }
 
 
-const textFields = [
-  ['articleId', '文章 ID（ART001–ART045）'], ['title', '标题'], ['slug', 'Slug'], ['author', '作者'],
-  ['excerpt', '摘要'], ['seoTitle', 'SEO Title'], ['seoDescription', 'Meta Description'],
-  ['focusKeyword', '目标关键词'], ['coverAlt', '封面 ALT'],
+const visibleArticleFields = [['title', '标题'], ['excerpt', '摘要'], ['author', '作者']] as const
+const articleSettings = [
+  ['articleId', '文章 ID（ART001–ART045）'], ['slug', 'Slug'], ['seoTitle', 'SEO Title'],
+  ['seoDescription', 'Meta Description'], ['focusKeyword', '目标关键词'],
 ] as const
+type DraftTextKey = (typeof visibleArticleFields)[number][0] | (typeof articleSettings)[number][0] | 'coverAlt'
+
 const actions = { submit: '提交审核', approve: '批准此版本', reject: '驳回', publish: '发布此版本', withdraw: '下架公开版本' } as const
 const emptyDraft = (): Omit<Draft, 'key'> => ({ articleId: '', title: '', slug: '', markdown: '' })
 
@@ -136,6 +138,14 @@ export function BlogEditor() {
     </select></label>
   }
 
+  const draftTextInput = ([name, label]: readonly [DraftTextKey, string]) => (
+    <label key={name}>
+      {label}
+      <input value={draft[name] ?? ''} required={name === 'articleId' || name === 'title' || name === 'slug'}
+        readOnly={name === 'articleId' && Boolean(entry)} onChange={(event) => setDraft({ ...draft, [name]: event.target.value })} />
+    </label>
+  )
+
   return <main className={styles.editor}>
     <h1>文章管理</h1>
     {issue && <p role="alert">{issue === 'COMMIT_OUTCOME_UNKNOWN' ? '暂时无法确认是否提交成功。请保留原填写内容，重新点击同一个操作。' : issue}</p>}
@@ -164,13 +174,10 @@ export function BlogEditor() {
         <fieldset disabled={!edits || busy}>
           <legend>{historical ? '历史版本' : '文章内容'}</legend>
           <div className={styles.grid}>
-            {textFields.map(([name, label]) => <label key={name}>{label}<input value={draft[name] ?? ''} required={['articleId', 'title', 'slug'].includes(name)} readOnly={name === 'articleId' && Boolean(entry)} onChange={(event) => setDraft({ ...draft, [name]: event.target.value })} /></label>)}
+            {visibleArticleFields.map(draftTextInput)}
             {relationship('category', '分类', index.categories)}
-            {relationship('primaryProduct', product ? '主关联产品 · ' + product : '主关联产品', index.products)}
             {relationship('coverImage', '封面图片', selectedMedia.filter((item) => item.usage !== 'decorative'))}
-            {relationships('relatedArticles', '相关文章', index.articles.filter((item) => item.id !== draft.postId).map((item) => ({ id: item.id, name: item.current.title })))}
-            {relationships('relatedProducts', '相关产品', index.products)}
-            <label>辅助关键词（每行一个）<textarea value={draft.supportingKeywords?.map((item) => item.keyword).join('\n') ?? ''} onChange={(event) => setDraft({ ...draft, supportingKeywords: event.target.value.split('\n').map((keyword) => ({ keyword })) })} /></label>
+            {draftTextInput(['coverAlt', '封面 ALT'])}
           </div>
           <label>Markdown 正文<textarea rows={18} value={draft.markdown} onChange={(event) => setDraft({ ...draft, markdown: event.target.value })} /></label>
           <label>插入媒体库图片<select value="" onChange={(event) => {
@@ -180,6 +187,16 @@ export function BlogEditor() {
             const url = item.usage === 'decorative' ? item.url.split('#')[0] + '#decorative' : item.url
             setDraft({ ...draft, markdown: draft.markdown + '\n\n![' + alt + '](<' + url + '>)\n' })
           }}><option value="">选择图片</option>{selectedMedia.map((item) => <option key={item.id} value={item.id}>{item.filename}</option>)}</select></label>
+          <div className={styles.grid}>
+            {relationship('primaryProduct', product ? '主关联产品 · ' + product : '主关联产品', index.products)}
+            {relationships('relatedProducts', '相关产品', index.products)}
+            {relationships('relatedArticles', '相关文章', index.articles.filter((item) => item.id !== draft.postId).map((item) => ({ id: item.id, name: item.current.title })))}
+          </div>
+          <h3>网址与搜索设置</h3>
+          <div className={styles.grid}>
+            {articleSettings.map(draftTextInput)}
+            <label>辅助关键词（每行一个）<textarea value={draft.supportingKeywords?.map((item) => item.keyword).join('\n') ?? ''} onChange={(event) => setDraft({ ...draft, supportingKeywords: event.target.value.split('\n').map((keyword) => ({ keyword })) })} /></label>
+          </div>
           <label><input type="checkbox" checked={draft.noindex ?? false} onChange={(event) => setDraft({ ...draft, noindex: event.target.checked })} /> 禁止此文章收录</label>
           <button type="submit">保存为新草稿版本</button>
         </fieldset>
@@ -207,7 +224,7 @@ export function BlogEditor() {
           <legend>分类管理</legend>
           <div className={styles.grid}>
             <label>分类<select value={category.id ?? ''} onChange={(event) => setCategory(index.categories.find((item) => item.id === Number(event.target.value)) ?? {})}><option value="">新增分类</option>{index.categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-            {(['name', 'slug', 'description', 'seoTitle', 'seoDescription'] as const).map((field) => <label key={field}>{({ name: '名称', slug: 'Slug', description: '简介', seoTitle: 'SEO Title', seoDescription: 'Meta Description' })[field]}<input required value={category[field] ?? ''} onChange={(event) => setCategory({ ...category, [field]: event.target.value })} /></label>)}
+            {(['name', 'description', 'slug', 'seoTitle', 'seoDescription'] as const).map((field) => <label key={field}>{({ name: '名称', slug: 'Slug', description: '简介', seoTitle: 'SEO Title', seoDescription: 'Meta Description' })[field]}<input required value={category[field] ?? ''} onChange={(event) => setCategory({ ...category, [field]: event.target.value })} /></label>)}
             <label>排序<input type="number" min="0" value={category.sortOrder ?? 0} onChange={(event) => setCategory({ ...category, sortOrder: Number(event.target.value) })} /></label>
           </div>
           <label><input type="checkbox" checked={category.enabled ?? true} onChange={(event) => setCategory({ ...category, enabled: event.target.checked })} /> 在前台显示</label>

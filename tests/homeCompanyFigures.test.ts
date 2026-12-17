@@ -8,42 +8,27 @@ const approved = [
   { value: '300+', label: 'Enterprise Customers' },
 ]
 
-it('uses the approved homepage figures for missing or unverified data, never the seed numbers', () => {
+it('uses verified defaults only if no complete CMS row is available', () => {
   const expected = approved.map((item) => ({ ...item, index: null }))
   expect(homeCompanyFigures()).toEqual(expected)
   expect(homeCompanyFigures([])).toEqual(expected)
-  expect(homeCompanyFigures([{ value: '800+', label: 'Lines Delivered' }])).toEqual(expected)
+  expect(homeCompanyFigures([{ value: '800+' }, { value: '  ', label: 'Incomplete' }])).toEqual(expected)
 })
 
-it('accepts previously approved pairs without new evidence and preserves CMS order and field indices', () => {
-  const rows = [approved[2], { value: '99+', label: 'Countries & Regions' }, approved[0]]
-  expect(homeCompanyFigures(rows)).toEqual([{ ...approved[2], index: 0 }, { ...approved[0], index: 2 }])
+it('displays complete CMS rows without notes and preserves CMS order and field indices', () => {
+  const rows = [{ value: ' 30+ ', label: ' Countries & regions ' }, { value: '', label: 'Incomplete' }, approved[2]]
+  expect(homeCompanyFigures(rows)).toEqual([{ value: '30+', label: 'Countries & regions', index: 0 }, { ...approved[2], index: 2 }])
 })
 
-it('displays all three approved metrics with the label formatting used in the CMS', () => {
-  const rows = [
-    approved[0],
-    { value: '10+', label: 'R& D Engineers' },
-    { value: '300+', label: 'Enterprise customers' },
-  ]
+it('displays all three rows with the label spacing and capitalization used in the CMS', () => {
+  const rows = [approved[0], { value: '10+', label: 'R& D Engineers' }, { value: '300+', label: 'Enterprise customers' }]
   expect(homeCompanyFigures(rows)).toEqual(rows.map((row, index) => ({ ...row, index })))
 })
 
-it('allows formatting differences without accepting changed numbers or mismatched labels', () => {
+it('does not render any information from existing private notes', () => {
   const rows = [
-    { value: '300+', label: 'Enterprise\u00a0 customers' },
-    { value: '1 0+', label: 'R&D Engineers' },
-    { value: '20+', label: 'R & D Engineers' },
-    { value: '10+', label: 'R & D\u200b Engineers' },
-    { value: '20 +', label: 'Countries&Regions' },
+    { value: ' 7 ', label: ' Test ', source: '历史内部资料' },
+    { value: ' ', label: 'Incomplete', source: '历史内部资料' },
   ]
-  expect(homeCompanyFigures(rows)).toEqual([0, 3, 4].map(index => ({ ...rows[index], index })))
-})
-
-it('keeps custom figures with a source and rejects mismatches without publishing internal notes', () => {
-  expect(homeCompanyFigures([
-    { value: '20+', label: 'Other', source: ' ' },
-    { value: ' 7 ', label: ' Test ', source: 'internal record' },
-    { value: ' ', label: 'Incomplete', source: 'internal record' },
-  ])).toEqual([{ value: '7', label: 'Test', index: 1 }])
+  expect(homeCompanyFigures(rows)).toEqual([{ value: '7', label: 'Test', index: 0 }])
 })

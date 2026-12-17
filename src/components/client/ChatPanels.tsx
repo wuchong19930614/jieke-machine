@@ -95,7 +95,7 @@ export function RedChat({ texts, form, closeLabel, countries, businessEmail, taw
               type="button"
               className="lp-chat-start"
               disabled={opening}
-              {...L('startChat')}
+              {...L(opening ? 'opening' : 'startChat')}
               onClick={() => {
                 if (!api) return
                 setOpening(true)
@@ -107,7 +107,7 @@ export function RedChat({ texts, form, closeLabel, countries, businessEmail, taw
               {opening ? texts.opening : texts.startChat}
             </button>
             <p className="lp-small-note" {...L('chatPrivacy')}>
-              <PrivacyText note={texts.chatPrivacy} link={form.privacyLinkText} />
+              <PrivacyText note={texts.chatPrivacy} link={form.privacyLinkText} linkAttrs={formLocate?.privacyLinkText} />
             </p>
           </div>
         ) : null}
@@ -131,11 +131,12 @@ type BlueProps = {
   tawk: { propertyId: string; widgetId: string }
   // 隐私说明里变成链接的文字，取表单文案的同一项
   privacyLink?: string
+  privacyLinkLocate?: LocateAttrs
   locate?: Partial<Record<keyof typeof BLUE_PANEL_TEXTS, LocateAttrs>>
   brandLocate?: { companyName?: LocateAttrs; logo?: LocateAttrs }
 }
 
-export function BluePanel({ texts, companyName, logoUrl, logoAlt, tawk, privacyLink, locate = {}, brandLocate = {} }: BlueProps) {
+export function BluePanel({ texts, companyName, logoUrl, logoAlt, tawk, privacyLink, privacyLinkLocate, locate = {}, brandLocate = {} }: BlueProps) {
   const { overlay, close, open } = useUi()
   const isOpen = overlay === 'blue'
   const [state, setState] = useState<'idle' | 'connecting' | 'failed'>('idle')
@@ -192,11 +193,11 @@ export function BluePanel({ texts, companyName, logoUrl, logoAlt, tawk, privacyL
           <div className="lp-blue-avatar" {...brandLocate.companyName}>
             {companyName}
           </div>
-          <button type="button" className="lp-blue-enter" disabled={state === 'connecting'} onClick={enter} {...L('enterChat')}>
+          <button type="button" className="lp-blue-enter" disabled={state === 'connecting'} onClick={enter} {...L(state === 'connecting' ? 'connecting' : 'enterChat')}>
             <MessageCircle aria-hidden="true" size={18} /> {state === 'connecting' ? texts.connecting : texts.enterChat}
           </button>
           <p className="lp-small-note" {...L('privacy')}>
-            <PrivacyText note={texts.privacy} link={privacyLink} />
+            <PrivacyText note={texts.privacy} link={privacyLink} linkAttrs={privacyLinkLocate} />
           </p>
           {state === 'failed' ? (
             <div role="alert">

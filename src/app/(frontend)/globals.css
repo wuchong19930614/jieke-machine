@@ -567,6 +567,11 @@ a.lp-image-link:hover {
   font-weight: 600;
 }
 
+.lp-product-advantage-description {
+  opacity: 0.85;
+  white-space: pre-line;
+}
+
 /* ---------- 图片框 ---------- */
 .lp-frame {
   position: relative;

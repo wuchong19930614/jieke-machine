@@ -55,7 +55,12 @@ export async function CaseList({ pageNumber }: { pageNumber: number }) {
                   buttonAttrs={L(U, 'caseList.viewCase')}
                   ratio={defaultRatio(theme, 'case')}
                   variant="list"
-                  labels={{ country: t.countryLabel, equipment: t.equipmentLabel }}
+                  labels={{
+                    country: t.countryLabel,
+                    equipment: t.equipmentLabel,
+                    countryAttrs: L(U, 'caseList.countryLabel'),
+                    equipmentAttrs: L(U, 'caseList.equipmentLabel'),
+                  }}
                   draft={draft}
                 />
               ))}

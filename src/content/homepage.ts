@@ -65,30 +65,21 @@ export const HOME_SERVICES = [
   { icon: 'headset', name: 'After-Sales Service', description: 'Contact us about replacement parts, troubleshooting and ongoing equipment support.' },
 ] as const
 
-// Approved company figures from JIEKE_Website_Content_V1.0 (HOME001).
-// Older CMS rows predate the source field. Only these value/label pairs are pre-verified.
+// Verified defaults from JIEKE_Website_Content_V1.0 (HOME001), used when no complete CMS row is present.
 export const HOME_COMPANY_FIGURES = [
   { value: '20+', label: 'Countries & Regions' },
   { value: '10+', label: 'R&D Engineers' },
   { value: '300+', label: 'Enterprise Customers' },
 ]
 
-type CompanyFigure = { value?: string | null; label?: string | null; source?: string | null }
-
-// Compare formatting only. Keep the editor's wording and the original field index for rendering.
-function figureLabelKey(label: string) {
-  return label.replace(/[\u200B\uFEFF]/g, '').trim().toLowerCase().replace(/\s+/g, ' ').replace(/ *& */g, '&')
-}
+type CompanyFigure = { value?: string | null; label?: string | null }
 
 export function homeCompanyFigures(rows?: CompanyFigure[] | null) {
   const configured = (rows ?? []).flatMap((row, index) => {
     const value = row.value?.trim()
     const label = row.label?.trim()
-    if (!value || !label) return []
-    const valueKey = value.replace(/[\u200B\uFEFF]/g, '').trim().replace(/\s+\+$/, '+')
-    const labelKey = figureLabelKey(label)
-    const approved = HOME_COMPANY_FIGURES.some((item) => item.value === valueKey && figureLabelKey(item.label) === labelKey)
-    return approved || row.source?.trim() ? [{ value, label, index }] : []
+    // The published CMS controls the text; never pass private legacy notes to the renderer.
+    return value && label ? [{ value, label, index }] : []
   })
   return configured.length ? configured : HOME_COMPANY_FIGURES.map((item) => ({ ...item, index: null }))
 }

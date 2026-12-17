@@ -1,7 +1,7 @@
 // 全站设置（技术方案 3.2）：品牌、联系方式、社交媒体、公共组件文案、客服、邮件、统计和默认 SEO
 import type { Field, NumberField, TextFieldSingleValidation } from 'payload'
 
-import { textGroup } from '@/content/defineTexts'
+import { textGroup, type TextDefs } from '@/content/defineTexts'
 import {
   AUTO_REPLY_TEXTS,
   BLUE_PANEL_TEXTS,
@@ -72,19 +72,63 @@ const logoSizeControl = (fallback: number, description: string): NumberField['ad
 
 const fontHint = { Description: '@/admin/components/TextStyleField#FontDefaultsDescription' }
 
+// Prefer the primary desktop page order when a shared text group also appears in popups.
+function orderedTexts<T extends TextDefs>(defs: T, first: readonly (keyof T & string)[]): TextDefs {
+  return Object.fromEntries([...new Set<string>([...first, ...Object.keys(defs)])].map((name) => [name, defs[name]]))
+}
+
+const navInHeaderOrder = {
+  home: NAV_TEXTS.home,
+  products: ['导航第 2 项', NAV_TEXTS.products[1]],
+  about: ['导航第 3 项', NAV_TEXTS.about[1]],
+  cases: NAV_TEXTS.cases,
+  blog: NAV_TEXTS.blog,
+  contact: NAV_TEXTS.contact,
+} as const satisfies TextDefs
+
+const formInPageOrder = orderedTexts(FORM_TEXTS, [
+  'requiredNote', 'productPrefill',
+  'nameLabel', 'namePlaceholder', 'emailLabel', 'emailPlaceholder', 'countryLabel', 'countryOptionalLabel', 'countryPlaceholder',
+  'phoneLabel', 'phonePlaceholder', 'companyLabel', 'companyPlaceholder',
+  'productLabel', 'productPlaceholder', 'productPagePlaceholder', 'requirementsLabel', 'requirementsPlaceholder',
+  'captchaPrompt', 'captchaFailed', 'errorSummary', 'submitInquiry', 'submitMessage', 'sending', 'privacyNote', 'privacyLinkText',
+])
+
 export const SiteSettings = editableGlobal({
   slug: 'site-settings',
   label: '全站设置',
   group: '全站设置',
   refresh: [PATHS.everything],
   description: '这里的联系方式是全站唯一来源，会同步到顶栏、页脚、联系页、弹窗和悬浮栏',
+  // The same brand and contact fields appear in several places. Keep one editor at their first appearance.
   fields: [
     {
       type: 'collapsible',
-      label: '品牌与页眉',
+      label: '顶栏与共用联系方式',
       fields: [
-        { name: 'companyName', type: 'text', label: '公司英文名', admin: { description: at('页头 Logo 旁、页脚、首页公司数据通栏、邮件署名') } },
-        textStyleField('companyName', '公司英文名'),
+        { name: 'email', type: 'email', label: '业务邮箱', admin: { description: at('顶栏、页脚、联系页、邮箱弹层') } },
+        textStyleField('email', '业务邮箱'),
+        {
+          name: 'whatsapp',
+          type: 'text',
+          label: 'WhatsApp 号码',
+          validate: (value: string | null | undefined) =>
+            !value || /^\+?[0-9 ()-]{6,24}$/.test(value) ? true : '请填写带国际区号的号码，如 +86 138 0000 0000',
+          admin: { description: at('顶栏、页脚、联系页、提交成功页、手机底部按钮条', '带国际区号；点击时打开 WhatsApp 对话') },
+        },
+        textStyleField('whatsapp', 'WhatsApp 号码'),
+        { name: 'phone', type: 'text', label: '电话', admin: { description: at('页脚、联系页、电话弹层', '带国际区号，如 +86 138 0000 0000') } },
+        textStyleField('phone', '电话'),
+        { name: 'address', type: 'textarea', label: '地址', admin: { description: at('页脚、联系页') } },
+        textStyleField('address', '地址'),
+        { name: 'officeHours', type: 'text', label: '办公时间', admin: { description: at('联系页', '建议注明时区，如 Mon–Sat, 9:00–18:00 (GMT+8)') } },
+        textStyleField('officeHours', '办公时间'),
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: '页眉品牌与导航',
+      fields: [
         {
           name: 'logo',
           type: 'upload',
@@ -93,6 +137,9 @@ export const SiteSettings = editableGlobal({
           filterOptions: { mimeType: { contains: 'image' } },
           admin: { description: at('页头、页脚、蓝色在线沟通面板', '横版 Logo 建议透明 PNG，主体约 450 × 135 px，四周少留空白。已上传的图片可在下方调整显示大小。') },
         },
+        { name: 'companyName', type: 'text', label: '公司英文名', admin: { description: at('页头 Logo 旁、页脚、首页公司数据通栏、邮件署名') } },
+        textStyleField('companyName', '公司英文名'),
+        textGroup('navLabels', '菜单文案', '页头导航（按展示顺序）和页脚 Quick Links', navInHeaderOrder, { styled: true }),
         {
           name: 'headerLayout',
           type: 'group',
@@ -131,8 +178,6 @@ export const SiteSettings = editableGlobal({
             },
           ],
         },
-        { name: 'footerIntro', type: 'textarea', label: '页脚简介', admin: { description: at('页脚 › 品牌区') } },
-        textStyleField('footerIntro', '页脚简介'),
       ],
     },
     {
@@ -159,30 +204,23 @@ export const SiteSettings = editableGlobal({
     },
     {
       type: 'collapsible',
-      label: '联系方式',
+      label: '询盘表单',
+      admin: { initCollapsed: true },
+      fields: [textGroup('formTexts', '表单文案', '联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列', formInPageOrder, { styled: true })],
+    },
+    {
+      type: 'collapsible',
+      label: '页脚上方报价引导条',
+      admin: { initCollapsed: true },
+      fields: [textGroup('contactBand', '报价引导条', '所有页面的页脚上方', CONTACT_BAND_TEXTS, { styled: true })],
+    },
+    {
+      type: 'collapsible',
+      label: '页脚品牌简介',
+      admin: { initCollapsed: true },
       fields: [
-        { name: 'email', type: 'email', label: '业务邮箱', admin: { description: at('顶栏、页脚、联系页、邮箱弹层') } },
-        textStyleField('email', '业务邮箱'),
-        {
-          type: 'row',
-          fields: [
-            { name: 'phone', type: 'text', label: '电话', admin: { width: '50%', description: at('页脚、联系页、电话弹层', '带国际区号，如 +86 138 0000 0000') } },
-            {
-              name: 'whatsapp',
-              type: 'text',
-              label: 'WhatsApp 号码',
-              validate: (value: string | null | undefined) =>
-                !value || /^\+?[0-9 ()-]{6,24}$/.test(value) ? true : '请填写带国际区号的号码，如 +86 138 0000 0000',
-              admin: { width: '50%', description: at('顶栏、页脚、联系页、提交成功页、手机底部按钮条', '带国际区号；点击时打开 WhatsApp 对话') },
-            },
-          ],
-        },
-        { name: 'address', type: 'textarea', label: '地址', admin: { description: at('页脚、联系页') } },
-        { name: 'officeHours', type: 'text', label: '办公时间', admin: { description: at('联系页', '建议注明时区，如 Mon–Sat, 9:00–18:00 (GMT+8)') } },
-        textStyleField('phone', '电话'),
-        textStyleField('whatsapp', 'WhatsApp 号码'),
-        textStyleField('address', '地址'),
-        textStyleField('officeHours', '办公时间'),
+        { name: 'footerIntro', type: 'textarea', label: '页脚简介', admin: { description: at('页脚 › 品牌区') } },
+        textStyleField('footerIntro', '页脚简介'),
       ],
     },
     {
@@ -199,18 +237,17 @@ export const SiteSettings = editableGlobal({
     },
     {
       type: 'collapsible',
-      label: '公共组件文案',
+      label: '右侧悬浮栏与客服文案',
       admin: { initCollapsed: true },
       fields: [
-        textGroup('navLabels', '导航', '页头导航和页脚 Quick Links（顺序固定）', NAV_TEXTS, { styled: true }),
-        textGroup('floatingTools', '右侧悬浮栏', '右侧悬浮栏的提示文字', FLOATING_TEXTS, { styled: true }),
-        textGroup('contactBand', '报价引导条', '所有页面的页脚上方', CONTACT_BAND_TEXTS, { styled: true }),
-        textGroup('formTexts', '表单文案', '联系页、产品页、联系弹窗和离线留言四种表单', FORM_TEXTS, { styled: true }),
+        textGroup('floatingTools', '右侧悬浮栏', '右侧悬浮栏从上往下的提示文字', orderedTexts(FLOATING_TEXTS, ['email', 'phone', 'contact', 'chat', 'top', 'blue']), { styled: true }),
+        textGroup('redPanel', '红色在线服务窗口', '悬浮栏第 4 个按钮打开的窗口', orderedTexts(RED_PANEL_TEXTS, ['title', 'connecting', 'onlineStatus', 'offlineStatus', 'welcome', 'onlineText', 'startChat', 'opening', 'chatPrivacy', 'offlineText', 'failedText', 'formTitle']), { styled: true }),
+        textGroup('bluePanel', '蓝色在线沟通面板', '悬浮栏第 6 个按钮打开的欢迎面板', orderedTexts(BLUE_PANEL_TEXTS, ['welcome', 'enterChat', 'connecting', 'privacy', 'failedText', 'failedButton']), { styled: true }),
       ],
     },
     {
       type: 'collapsible',
-      label: '在线客服（tawk.to）',
+      label: '在线客服连接（tawk.to）',
       admin: { initCollapsed: true },
       fields: [
         {
@@ -220,8 +257,6 @@ export const SiteSettings = editableGlobal({
             { name: 'tawkWidgetId', type: 'text', label: 'tawk.to Widget ID', admin: { width: '50%', description: at('同上', '通常为 default 或一串字符') } },
           ],
         },
-        textGroup('redPanel', '红色在线服务窗口', '悬浮栏第 4 个按钮打开的窗口', RED_PANEL_TEXTS, { styled: true }),
-        textGroup('bluePanel', '蓝色在线沟通面板', '悬浮栏第 6 个按钮打开的欢迎面板', BLUE_PANEL_TEXTS, { styled: true }),
       ],
     },
     {

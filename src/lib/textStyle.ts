@@ -91,7 +91,11 @@ export function textStyleId(key: string): string {
 }
 
 // 单段文字的选择器：重复属性把优先级抬到 (0,5,0)，高于各模块自己的标题样式和主题分级设置
-export const textStyleSelector = (id: string): string => `[data-ts="${id}"]`.repeat(5)
+export const isInquiryPlaceholderText = (doc: string | null | undefined, path: string): boolean =>
+  doc === 'global:site-settings' && /^formTexts\.(?:name|email|phone|company|product|productPage|requirements)Placeholder$/.test(path)
+
+export const textStyleSelector = (id: string, placeholder = false): string =>
+  (placeholder ? `[data-ts-placeholder="${id}"]` : `[data-ts="${id}"]`).repeat(5) + (placeholder ? '::placeholder' : '')
 
 // 在一条记录的数据里找出所有“xxxStyle”，返回 { 字段路径（去掉 Style）: 样式 }。
 // 不进入关联进来的其他记录（有 createdAt 的对象），它们的样式由各自页面处理

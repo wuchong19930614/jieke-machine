@@ -215,6 +215,8 @@ export default async function HomePageView() {
   return (
     <div className="lp-home lp-home-v2" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
       {textStyleSheet(H, home)}
+      {[...featuredLines, ...machines].map((product) =>
+        textStyleSheet(collectionDoc('products', product.id), { homeCard: product.homeCard }))}
       {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
       {sections.some((section) => section.module === 'banners') && bannerSlides.length > 0 ? (
         <BannerCarousel className={deviceClass(bg('banners'))} texts={ui.banner}

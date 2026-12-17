@@ -10,6 +10,7 @@ import { ABOUT_SECTION_DEFAULT_BACKGROUND, ABOUT_SECTIONS } from '@/lib/constant
 import { editableGlobal } from './helpers'
 
 const A = '关于我们'
+const { title: introTitle, kicker: introKicker, buttonText: introButton } = ABOUT_INTRO_TEXTS
 
 // “生产场景与团队”“供应能力与服务支持”的显示方式（第 6 点）：图文卡片 / 纯图片，每行几张，纯图片时统一的图片比例
 function displayFields(label: string): Field[] {
@@ -68,15 +69,22 @@ export const AboutPage = editableGlobal({
   editViews: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } },
   fields: [
     { name: 'banner', type: 'group', label: '页头', fields: textFields(ABOUT_BANNER_TEXTS, `${A} › 页头`, { styled: true }) },
+    {
+      name: 'aboutEditorOrder',
+      type: 'ui',
+      admin: { components: { Field: { path: '@/admin/components/ProductEditorOrder#ProductEditorOrder', clientProps: { sectionKind: 'about' } } } },
+    },
     sectionsField(ABOUT_SECTIONS, A, ABOUT_SECTION_DEFAULT_BACKGROUND),
     {
       name: 'intro',
       type: 'group',
       label: '公司介绍',
+      admin: { className: 'jk-about-module-intro' },
       fields: [
-        ...textFields(ABOUT_INTRO_TEXTS, `${A} › 公司介绍`, { styled: true }),
+        ...textFields({ title: introTitle, kicker: introKicker }, `${A} › 公司介绍`, { styled: true }),
         { name: 'body', type: 'richText', label: '正文', admin: { description: at(`${A} › 公司介绍 › 正文`) } },
         textStyleField('body', '正文'),
+        ...textFields({ buttonText: introButton }, `${A} › 公司介绍`, { styled: true }),
         imageField({
           name: 'image',
           label: '公司或工厂图',
@@ -91,6 +99,7 @@ export const AboutPage = editableGlobal({
       name: 'scenes',
       type: 'group',
       label: '生产场景与团队',
+      admin: { className: 'jk-about-module-scenes' },
       fields: [
         ...textFields(ABOUT_SCENES_TEXTS, `${A} › 生产场景与团队`, { styled: true }),
         ...displayFields('生产场景与团队'),
@@ -121,6 +130,7 @@ export const AboutPage = editableGlobal({
       name: 'capabilities',
       type: 'group',
       label: '供应能力与服务支持',
+      admin: { className: 'jk-about-module-capabilities' },
       fields: [
         ...textFields(ABOUT_CAPABILITIES_TEXTS, `${A} › 供应能力与服务支持`, { styled: true }),
         ...displayFields('供应能力与服务支持'),
@@ -148,6 +158,6 @@ export const AboutPage = editableGlobal({
         },
       ],
     },
-    seoGroup(A),
+    seoGroup(A, 'jk-about-after-modules'),
   ],
 })

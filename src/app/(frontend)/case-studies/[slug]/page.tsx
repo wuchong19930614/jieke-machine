@@ -14,7 +14,7 @@ import { fill } from '@/content/defineTexts'
 import { overrideTexts } from '@/content/overrideFields'
 import { countryName } from '@/lib/countries'
 import { getCase, getSettings, getTheme, getUiTexts, isDraft, isVisibleDoc, publishedSlugs } from '@/lib/data'
-import { collectionDoc } from '@/lib/locate'
+import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, textStyleSheet } from '@/lib/locator'
 import { redirectOr404 } from '@/lib/redirectOr404'
 import { breadcrumbJsonLd, buildMetadata, JsonLd } from '@/lib/seo'
@@ -60,7 +60,11 @@ export default async function CaseDetailPage({ params }: Params) {
   // 文字样式要在生成页面内容之前登记（见 lib/locator.ts）
   const textStyles = textStyleSheet(C, item)
   const t = { ...ui.caseDetail, ...overrideTexts(item.sectionTexts) }
+  const U = globalDoc('ui-texts')
+  const titleAttrs = (key: keyof typeof ui.caseDetail) =>
+    ({ ...L(U, `caseDetail.${key}`), ...L(C, `sectionTexts.${key}`) })
   const lines = (item.products ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft))
+  const equipmentStyles = lines.map((p) => textStyleSheet(collectionDoc('products', p.id), { nameStyle: p.nameStyle }))
   const gallery = galleryPhotos(item.photos, item.gallery ?? [], pickRatio(item, 'gallery'), item.galleryFit, item.summary || item.title)
   const video = youtubeId(item.videoUrl)
   const cover = mediaOf(item.videoCover) ?? mediaOf(item.coverImage)
@@ -81,17 +85,18 @@ export default async function CaseDetailPage({ params }: Params) {
     item.equipmentConfiguration ? { label: t.configuration, labelKey: 'configuration', value: item.equipmentConfiguration, path: 'equipmentConfiguration' } : null,
     item.capacity ? { label: t.capacity, labelKey: 'capacity', value: item.capacity, path: 'capacity' } : null,
     item.deliveryDate ? { label: t.deliveryDate, labelKey: 'deliveryDate', value: formatMonth(item.deliveryDate), path: 'deliveryDate' } : null,
-  ].filter(Boolean) as { label: string; labelKey: string; value: string; path: string }[]
+  ].filter(Boolean) as { label: string; labelKey: keyof typeof ui.caseDetail; value: string; path: string }[]
 
   const body = [
-    { key: 'customerRequirements', title: t.requirements, titlePath: 'sectionTexts.requirements' },
-    { key: 'solution', title: t.solution, titlePath: 'sectionTexts.solution' },
-    { key: 'deliveryOperation', title: t.delivery, titlePath: 'sectionTexts.delivery' },
+    { key: 'customerRequirements', title: t.requirements, titleKey: 'requirements' },
+    { key: 'solution', title: t.solution, titleKey: 'solution' },
+    { key: 'deliveryOperation', title: t.delivery, titleKey: 'delivery' },
   ] as const
 
   return (
     <>
       {textStyles}
+      {equipmentStyles}
       <PageBanner
         breadcrumb={
           <Breadcrumbs
@@ -102,7 +107,7 @@ export default async function CaseDetailPage({ params }: Params) {
         title={{ text: item.title, attrs: L(C, 'title') }}
       >
         {t.back ? (
-          <Link href="/case-studies/" className="lp-link" {...L(C, 'sectionTexts.back')}>
+          <Link href="/case-studies/" className="lp-link" {...titleAttrs('back')}>
             {t.back}
           </Link>
         ) : null}
@@ -124,12 +129,12 @@ export default async function CaseDetailPage({ params }: Params) {
           </figure> : null}
           {overview.length ? (
             <>
-              {t.overviewTitle ? <h2 {...L(C, 'sectionTexts.overviewTitle')}>{t.overviewTitle}</h2> : null}
+              {t.overviewTitle ? <h2 {...titleAttrs('overviewTitle')}>{t.overviewTitle}</h2> : null}
               <table className="lp-specs">
                 <tbody>
                   {overview.map((row) => (
                     <tr key={row.path}>
-                      <th scope="row" style={{ width: '42%' }} {...L(C, `sectionTexts.${row.labelKey}`)}>
+                      <th scope="row" style={{ width: '42%' }} {...titleAttrs(row.labelKey)}>
                         {row.label}
                       </th>
                       <td style={{ whiteSpace: 'pre-line' }} {...L(C, row.path)}>
@@ -144,20 +149,20 @@ export default async function CaseDetailPage({ params }: Params) {
           {body.map((section) =>
             hasRichText(item[section.key]) ? (
               <div key={section.key}>
-                {section.title ? <h3 {...L(C, section.titlePath)}>{section.title}</h3> : null}
+                {section.title ? <h3 {...titleAttrs(section.titleKey)}>{section.title}</h3> : null}
                 <RichText data={item[section.key]} attrs={L(C, section.key)} />
               </div>
             ) : null,
           )}
           {galleryPhotosAfterHero.length ? (
             <>
-              {t.photos ? <h3 {...L(C, 'sectionTexts.photos')}>{t.photos}</h3> : null}
+              {t.photos ? <h3 {...titleAttrs('photos')}>{t.photos}</h3> : null}
               <PhotoGallery photos={galleryPhotosAfterHero} doc={C} L={L} zoomLabel={ui.common.clickToEnlarge} />
             </>
           ) : null}
           {video ? (
             <>
-              {t.video ? <h3 {...L(C, 'sectionTexts.video')}>{t.video}</h3> : null}
+              {t.video ? <h3 {...titleAttrs('video')}>{t.video}</h3> : null}
               <div {...L(C, 'videoUrl')}>
                 <VideoEmbed
                   videoId={video}
@@ -170,26 +175,31 @@ export default async function CaseDetailPage({ params }: Params) {
                     contactUs: ui.common.contactUs,
                     opensNewTab: ui.common.opensNewTab,
                   }}
+                  textAttrs={{
+                    videoError: L(U, 'common.videoError'),
+                    watchOnYouTube: L(U, 'common.watchOnYouTube'),
+                    contactUs: L(U, 'common.contactUs'),
+                  }}
                 />
               </div>
             </>
           ) : null}
           {lines.length ? (
             <>
-              {t.linesUsed ? <h3 {...L(C, 'sectionTexts.linesUsed')}>{t.linesUsed}</h3> : null}
+              {t.linesUsed ? <h3 {...titleAttrs('linesUsed')}>{t.linesUsed}</h3> : null}
               <ul {...L(C, 'products')}>
                 {lines.map((p) => (
                   <li key={p.id}>
                     {/* 链接文字被隐藏时，改为点生产线名称进入详情 */}
                     {t.linesButton ? (
                       <>
-                        {p.name} —{' '}
-                        <Link href={`/products/${p.slug}/`} className="lp-link" {...L(C, 'sectionTexts.linesButton')}>
+                        <span {...L(collectionDoc('products', p.id), 'name')}>{p.name}</span> —{' '}
+                        <Link href={`/products/${p.slug}/`} className="lp-link" {...titleAttrs('linesButton')}>
                           {t.linesButton}
                         </Link>
                       </>
                     ) : (
-                      <Link href={`/products/${p.slug}/`} className="lp-link">
+                      <Link href={`/products/${p.slug}/`} className="lp-link" {...L(collectionDoc('products', p.id), 'name')}>
                         {p.name}
                       </Link>
                     )}
@@ -201,12 +211,12 @@ export default async function CaseDetailPage({ params }: Params) {
           {t.primaryButton || t.secondaryButton ? (
             <div className="lp-actions">
               {t.primaryButton ? (
-                <Link href="/contact/" className="lp-action" {...L(C, 'sectionTexts.primaryButton')}>
+                <Link href="/contact/" className="lp-action" {...titleAttrs('primaryButton')}>
                   {t.primaryButton}
                 </Link>
               ) : null}
               {t.secondaryButton ? (
-                <Link href="/products/" className="lp-outline" {...L(C, 'sectionTexts.secondaryButton')}>
+                <Link href="/products/" className="lp-outline" {...titleAttrs('secondaryButton')}>
                   {t.secondaryButton}
                 </Link>
               ) : null}

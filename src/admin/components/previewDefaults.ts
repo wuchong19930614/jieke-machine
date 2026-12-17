@@ -46,9 +46,10 @@ export function previewDefaults(source: Document, doc: string) {
     function copy(el: Element): HTMLElement {
       const existing = copies.get(el)
       if (existing) return existing
-      const tag = /^(main|section|header|footer|nav|article|aside|div|span|h[1-6]|a|p|ul|ol|li|b|strong|label|button|dt|dd|figcaption|summary)$/.test(el.localName) ? el.localName : 'div'
+      const tag = /^(main|section|header|footer|nav|article|aside|div|span|h[1-6]|a|p|ul|ol|li|b|strong|label|button|dt|dd|figcaption|summary|form|input|textarea|select|option)$/.test(el.localName) ? el.localName : 'div'
       const node = target.createElement(tag)
       node.className = el.getAttribute('class') ?? ''
+      if (tag === 'input') node.setAttribute('type', el.getAttribute('type') ?? 'text')
       const style = (el as HTMLElement).style
       for (const name of Array.from(style)) {
         if (name.startsWith('--')) node.style.setProperty(name, style.getPropertyValue(name))
@@ -57,14 +58,18 @@ export function previewDefaults(source: Document, doc: string) {
       copies.set(el, node)
       return node
     }
-    const items = new Map<string, HTMLElement>()
+    const items = new Map<string, { node: HTMLElement; pseudo?: '::placeholder' }>()
     for (const field of fields) {
       const key = field.dataset.locate!.slice(prefix.length)
-      if (!items.has(key)) items.set(key, copy(field))
+      if (items.has(key)) continue
+      const node = copy(field)
+      const pseudo = field.dataset.locatePseudo === 'placeholder' ? '::placeholder' : undefined
+      if (pseudo) node.setAttribute('placeholder', ' ')
+      items.set(key, { node, pseudo })
     }
     const win = frame.contentWindow!
-    for (const [path, node] of items) {
-      const style = win.getComputedStyle(node)
+    for (const [path, { node, pseudo }] of items) {
+      const style = win.getComputedStyle(node, pseudo)
       const rgb = style.color.match(/^rgb\((\d+), (\d+), (\d+)\)$/)
       if (!rgb) continue
       const size = px(parseFloat(style.fontSize))
@@ -77,7 +82,10 @@ export function previewDefaults(source: Document, doc: string) {
       })
     }
     frame.style.width = '390px'
-    for (const [path, values] of defaults) values.sizeMobile = px(parseFloat(win.getComputedStyle(items.get(path)!).fontSize))
+    for (const [path, values] of defaults) {
+      const { node, pseudo } = items.get(path)!
+      values.sizeMobile = px(parseFloat(win.getComputedStyle(node, pseudo).fontSize))
+    }
     return defaults
   } finally {
     frame.remove()

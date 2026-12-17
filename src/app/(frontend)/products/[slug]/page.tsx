@@ -76,6 +76,17 @@ export default async function ProductPage({ params }: Params) {
   // 文字样式要在生成页面内容之前登记（见 lib/locator.ts）
   const textStyles = textStyleSheet(P, product)
   const t = { ...ui.product, ...overrideTexts(product.sectionTexts) }
+  const U = globalDoc('ui-texts')
+  // Editable record typography wins when set; otherwise the template's style applies.
+  // Keep draft localization on the record editor, not the template.
+  const titleAttrs = (key: keyof typeof ui.product, path = `sectionTexts.${key}`) =>
+    ({ ...L(U, `product.${key}`), ...L(P, path) })
+  const relatedProducts = (product.relatedProducts ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft) && p.id !== product.id)
+  const relatedCases = (product.relatedCases ?? []).filter((c): c is Case => isVisibleDoc<Case>(c, draft))
+  const relatedStyles = [
+    ...relatedProducts.map((item) => textStyleSheet(collectionDoc('products', item.id), { nameStyle: item.nameStyle })),
+    ...relatedCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item)),
+  ]
   const visible = <T extends { visible?: boolean | null }>(list: T[] | null | undefined) =>
     (list ?? []).map((item, index) => ({ item, index })).filter(({ item }) => item.visible !== false)
   // 产品自己填的文字优先；勾选“隐藏”时为空串；没填时用界面文案模板（模板也可能被隐藏）
@@ -120,7 +131,7 @@ export default async function ProductPage({ params }: Params) {
             <Img media={product.heroImage} ratio={pickRatio(product, 'heroImage')} fit={product.heroImageFit} defaultRatio="original" defaultFit="contain" sizes="(max-width: 1311px) 90vw, 1180px" className="lp-detail-banner" priority attrs={L(P, 'heroImage')} />
             <div className="lp-solution-heading">
               {heroKicker ? (
-                <div className="lp-kicker" {...L(P, 'heroKicker')}>
+                <div className="lp-kicker" {...titleAttrs('heroKicker', 'heroKicker')}>
                   {heroKicker}
                 </div>
               ) : null}
@@ -137,7 +148,7 @@ export default async function ProductPage({ params }: Params) {
               {t.heroButton || brochure?.url ? (
               <div className="lp-actions">
                 {t.heroButton ? (
-                  <a href={inquiryHref} className="lp-action" {...L(P, 'sectionTexts.heroButton')}>
+                  <a href={inquiryHref} className="lp-action" {...titleAttrs('heroButton')}>
                     {t.heroButton}
                   </a>
                 ) : null}
@@ -153,8 +164,8 @@ export default async function ProductPage({ params }: Params) {
                     {...L(P, 'brochure')}
                   >
                     {/* 按钮文字单独标注，产品手册分组里给“手册下载按钮”设的文字样式作用在这里 */}
-                    <Download size={16} aria-hidden="true" /> <span {...L(P, 'sectionTexts.brochureButton')}>{t.brochureButton}</span>
-                    <small>{fill(t.brochureMeta, { fileSize: formatSize(brochure.filesize) })}</small>
+                    <Download size={16} aria-hidden="true" /> <span {...titleAttrs('brochureButton')}>{t.brochureButton}</span>
+                    <small {...titleAttrs('brochureMeta')}>{fill(t.brochureMeta, { fileSize: formatSize(brochure.filesize) })}</small>
                   </a>
                 ) : null}
               </div>
@@ -168,7 +179,7 @@ export default async function ProductPage({ params }: Params) {
         if (!items.length) return null
         return (
           <Section key={module} background={background}>
-            <SectionTitle title={{ text: t.applicationsTitle, attrs: L(P, 'sectionTexts.applicationsTitle') }} subtitle={{ text: t.applicationsSubtitle, attrs: L(P, 'sectionTexts.applicationsSubtitle') }} />
+            <SectionTitle title={{ text: t.applicationsTitle, attrs: titleAttrs('applicationsTitle') }} subtitle={{ text: t.applicationsSubtitle, attrs: titleAttrs('applicationsSubtitle') }} />
             <ul className="lp-grid4 lp-applications" aria-label={t.applicationsAria}>
               {items.map(({ item, index }) => (
                 <li key={index} className="lp-application">
@@ -186,11 +197,11 @@ export default async function ProductPage({ params }: Params) {
           <Section key={module} background={background}>
             <div className="lp-article">
               {t.introKicker ? (
-                <div className="lp-kicker" {...L(P, 'sectionTexts.introKicker')}>
+                <div className="lp-kicker" {...titleAttrs('introKicker')}>
                   {t.introKicker}
                 </div>
               ) : null}
-              {t.introTitle ? <h2 {...L(P, 'sectionTexts.introTitle')}>{t.introTitle}</h2> : null}
+              {t.introTitle ? <h2 {...titleAttrs('introTitle')}>{t.introTitle}</h2> : null}
               <RichText data={product.introduction} attrs={L(P, 'introduction')} />
               {zoomable('overviewImage', 'contain', 'original')}
             </div>
@@ -203,14 +214,14 @@ export default async function ProductPage({ params }: Params) {
             <div className="lp-article">
               {hasRichText(product.features) ? (
                 <>
-                  {t.featuresTitle ? <h3 {...L(P, 'sectionTexts.featuresTitle')}>{t.featuresTitle}</h3> : null}
+                  {t.featuresTitle ? <h3 {...titleAttrs('featuresTitle')}>{t.featuresTitle}</h3> : null}
                   <RichText data={product.features} attrs={L(P, 'features')} />
                 </>
               ) : null}
               {proposalTitle || product.proposalText || proposalButton ? (
                 <div className="lp-proposal">
                   <div>
-                    {proposalTitle ? <h3 {...L(P, 'proposalTitle')}>{proposalTitle}</h3> : null}
+                    {proposalTitle ? <h3 {...titleAttrs('proposalTitle', 'proposalTitle')}>{proposalTitle}</h3> : null}
                     {product.proposalText ? (
                       <p className="lp-muted" style={{ margin: 0 }} {...L(P, 'proposalText')}>
                         {product.proposalText}
@@ -218,7 +229,7 @@ export default async function ProductPage({ params }: Params) {
                     ) : null}
                   </div>
                   {proposalButton ? (
-                    <a href={inquiryHref} className="lp-action" {...L(P, 'proposalButtonText')}>
+                    <a href={inquiryHref} className="lp-action" {...titleAttrs('proposalButton', 'proposalButtonText')}>
                       {proposalButton}
                     </a>
                   ) : null}
@@ -232,21 +243,31 @@ export default async function ProductPage({ params }: Params) {
         return (
           <Section key={module} background={background}>
             <div className="lp-article">
-              {t.processTitle ? <h3 {...L(P, 'sectionTexts.processTitle')}>{t.processTitle}</h3> : null}
+              {t.processTitle ? <h3 {...titleAttrs('processTitle')}>{t.processTitle}</h3> : null}
               <RichText data={product.processText} attrs={L(P, 'processText')} />
               {zoomable('flowImage', 'contain', 'original')}
             </div>
           </Section>
         )
       case 'specs': {
-        const table = <SpecTable value={product.specTable} texts={t} caption={t.specsTitle ? `${product.name} ${t.specsTitle}` : product.name} />
+        const table = <SpecTable
+          value={product.specTable}
+          texts={t}
+          caption={t.specsTitle ? `${product.name} ${t.specsTitle}` : product.name}
+          attrs={{
+            cells: L(P, 'specTable'),
+            specsModel: titleAttrs('specsModel'),
+            specsSwipe: titleAttrs('specsSwipe'),
+            specsEmpty: titleAttrs('specsEmpty'),
+          }}
+        />
         // 没有公开且填了数值的行时整个模块不显示，避免只剩标题
         const spec = normalizeSpecTable(product.specTable)
         if (!spec.models.length || !publicRows(spec).length) return null
         return (
           <Section key={module} background={background} id="specifications">
-            <div className="lp-article" {...L(P, 'specTable')}>
-              {t.specsTitle ? <h3 {...L(P, 'sectionTexts.specsTitle')}>{t.specsTitle}</h3> : null}
+            <div className="lp-article">
+              {t.specsTitle ? <h3 {...titleAttrs('specsTitle')}>{t.specsTitle}</h3> : null}
               {table}
               {/* 顶部横幅的下载按钮容易被忽略，参数表下方再放一个入口（后台可关闭） */}
               {brochure?.url && product.brochureInSpecs !== false ? (
@@ -263,10 +284,10 @@ export default async function ProductPage({ params }: Params) {
                 >
                   <Download size={20} aria-hidden="true" />
                   <span className="lp-brochure-card__text">
-                    <b>{product.name}</b>
-                    <small>{fill(t.brochureMeta, { fileSize: formatSize(brochure.filesize) })}</small>
+                    <b {...L(P, 'name')}>{product.name}</b>
+                    <small {...titleAttrs('brochureMeta')}>{fill(t.brochureMeta, { fileSize: formatSize(brochure.filesize) })}</small>
                   </span>
-                  <span className="lp-brochure-card__button" {...L(P, 'sectionTexts.brochureButton')}>
+                  <span className="lp-brochure-card__button" {...titleAttrs('brochureButton')}>
                     {t.brochureButton}
                   </span>
                 </a>
@@ -283,13 +304,13 @@ export default async function ProductPage({ params }: Params) {
               <div className="lp-split" style={{ alignItems: 'start' }}>
                 {hasRichText(product.audience) ? (
                   <div>
-                    {t.audienceTitle ? <h3 {...L(P, 'sectionTexts.audienceTitle')}>{t.audienceTitle}</h3> : null}
+                    {t.audienceTitle ? <h3 {...titleAttrs('audienceTitle')}>{t.audienceTitle}</h3> : null}
                     <RichText data={product.audience} attrs={L(P, 'audience')} />
                   </div>
                 ) : null}
                 {hasRichText(product.projectSupport) ? (
                   <div>
-                    {t.supportTitle ? <h3 {...L(P, 'sectionTexts.supportTitle')}>{t.supportTitle}</h3> : null}
+                    {t.supportTitle ? <h3 {...titleAttrs('supportTitle')}>{t.supportTitle}</h3> : null}
                     <RichText data={product.projectSupport} attrs={L(P, 'projectSupport')} />
                   </div>
                 ) : null}
@@ -304,7 +325,7 @@ export default async function ProductPage({ params }: Params) {
         return (
           <Section key={module} background={background}>
             <div className="lp-article">
-              {t.faqTitle ? <h3 {...L(P, 'sectionTexts.faqTitle')}>{t.faqTitle}</h3> : null}
+              {t.faqTitle ? <h3 {...titleAttrs('faqTitle')}>{t.faqTitle}</h3> : null}
               {faqs.map(({ item, index }) => (
                 <details key={index} className="lp-faq">
                   <summary {...L(P, `faqs.${index}.question`)}>{item.question}</summary>
@@ -325,12 +346,17 @@ export default async function ProductPage({ params }: Params) {
         return (
           <Section key={module} background={background}>
             <div className="lp-article" {...L(P, 'videoUrl')}>
-              {title ? <h3 {...L(P, 'videoTitle')}>{title}</h3> : null}
+              {title ? <h3 {...titleAttrs('videoTitle', 'videoTitle')}>{title}</h3> : null}
               <VideoEmbed
                 videoId={id}
                 title={playerTitle}
                 cover={cover?.url ? { url: cover.url, alt: imageAlt(cover) } : null}
                 texts={{ ...videoTexts, playAria: fill(ui.common.playVideo, { videoTitle: playerTitle }) || ui.common.playVideoGeneric }}
+                textAttrs={{
+                  videoError: L(U, 'common.videoError'),
+                  watchOnYouTube: L(U, 'common.watchOnYouTube'),
+                  contactUs: L(U, 'common.contactUs'),
+                }}
               />
             </div>
           </Section>
@@ -341,7 +367,7 @@ export default async function ProductPage({ params }: Params) {
         if (!items.length) return null
         return (
           <Section key={module} background={background} className="lp-benefits">
-            <SectionTitle title={{ text: t.advantagesTitle, attrs: L(P, 'sectionTexts.advantagesTitle') }} subtitle={{ text: t.advantagesSubtitle, attrs: L(P, 'sectionTexts.advantagesSubtitle') }} />
+            <SectionTitle title={{ text: t.advantagesTitle, attrs: titleAttrs('advantagesTitle') }} subtitle={{ text: t.advantagesSubtitle, attrs: titleAttrs('advantagesSubtitle') }} />
             <div className="lp-grid3">
               {items.map(({ item, index }, i) => (
                 <div key={index}>
@@ -350,7 +376,7 @@ export default async function ProductPage({ params }: Params) {
                   </span>
                   <h3 {...L(P, `advantages.${index}.title`)}>{item.title}</h3>
                   {item.description ? (
-                    <p style={{ opacity: 0.85, whiteSpace: 'pre-line' }} {...L(P, `advantages.${index}.description`)}>
+                    <p className="lp-product-advantage-description" {...L(P, `advantages.${index}.description`)}>
                       {item.description}
                     </p>
                   ) : null}
@@ -371,13 +397,13 @@ export default async function ProductPage({ params }: Params) {
               header={
                 <>
                   {t.stepsKicker ? (
-                    <div className="lp-kicker" {...L(P, 'sectionTexts.stepsKicker')}>
+                    <div className="lp-kicker" {...titleAttrs('stepsKicker')}>
                       {t.stepsKicker}
                     </div>
                   ) : null}
-                  {t.stepsTitle ? <h2 {...L(P, 'sectionTexts.stepsTitle')}>{t.stepsTitle}</h2> : null}
+                  {t.stepsTitle ? <h2 {...titleAttrs('stepsTitle')}>{t.stepsTitle}</h2> : null}
                   {t.stepsSubtitle ? (
-                    <p className="lp-muted" {...L(P, 'sectionTexts.stepsSubtitle')}>
+                    <p className="lp-muted" {...titleAttrs('stepsSubtitle')}>
                       {t.stepsSubtitle}
                     </p>
                   ) : null}
@@ -405,11 +431,11 @@ export default async function ProductPage({ params }: Params) {
         )
       }
       case 'relatedProducts': {
-        const list = (product.relatedProducts ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft) && p.id !== product.id)
+        const list = relatedProducts
         if (!list.length) return null
         return (
           <Section key={module} background={background}>
-            <SectionTitle title={{ text: t.relatedTitle, attrs: L(P, 'sectionTexts.relatedTitle') }} subtitle={{ text: t.relatedSubtitle, attrs: L(P, 'sectionTexts.relatedSubtitle') }} />
+            <SectionTitle title={{ text: t.relatedTitle, attrs: titleAttrs('relatedTitle') }} subtitle={{ text: t.relatedSubtitle, attrs: titleAttrs('relatedSubtitle') }} />
             <div className="lp-grid3" {...L(P, 'relatedProducts')}>
               {list.map((item) => {
                 const doc = collectionDoc('products', item.id)
@@ -421,7 +447,7 @@ export default async function ProductPage({ params }: Params) {
                         <Link href={`/products/${item.slug}/`}>{item.name}</Link>
                       </h3>
                       {t.relatedButton ? (
-                        <Link href={`/products/${item.slug}/`} className="lp-link" {...L(P, 'sectionTexts.relatedButton')}>
+                        <Link href={`/products/${item.slug}/`} className="lp-link" {...titleAttrs('relatedButton')}>
                           {t.relatedButton}
                         </Link>
                       ) : null}
@@ -434,11 +460,11 @@ export default async function ProductPage({ params }: Params) {
         )
       }
       case 'relatedCases': {
-        const list = (product.relatedCases ?? []).filter((c): c is Case => isVisibleDoc<Case>(c, draft))
+        const list = relatedCases
         if (!list.length) return null
         return (
           <Section key={module} background={background}>
-            <SectionTitle title={{ text: t.casesTitle, attrs: L(P, 'sectionTexts.casesTitle') }} subtitle={{ text: t.casesSubtitle, attrs: L(P, 'sectionTexts.casesSubtitle') }} />
+            <SectionTitle title={{ text: t.casesTitle, attrs: titleAttrs('casesTitle') }} subtitle={{ text: t.casesSubtitle, attrs: titleAttrs('casesSubtitle') }} />
             <div className="lp-grid3" {...L(P, 'relatedCases')}>
               {list.map((item) => (
                 <CaseCard
@@ -446,7 +472,7 @@ export default async function ProductPage({ params }: Params) {
                   item={item}
                   L={L}
                   buttonText={t.casesButton}
-                  buttonAttrs={L(P, 'sectionTexts.casesButton')}
+                  buttonAttrs={titleAttrs('casesButton')}
                   ratio={defaultRatio(theme, 'case')}
                   variant="related"
                   draft={draft}
@@ -462,13 +488,13 @@ export default async function ProductPage({ params }: Params) {
             <div className="lp-split lp-detail-main">
               <div>
                 {t.inquiryKicker ? (
-                  <div className="lp-kicker" {...L(P, 'sectionTexts.inquiryKicker')}>
+                  <div className="lp-kicker" {...titleAttrs('inquiryKicker')}>
                     {t.inquiryKicker}
                   </div>
                 ) : null}
-                {formTitle ? <h2 {...L(P, 'formTitle')}>{formTitle}</h2> : null}
+                {formTitle ? <h2 {...titleAttrs('inquiryTitle', 'formTitle')}>{formTitle}</h2> : null}
                 {formIntro ? (
-                  <p className="lp-muted" {...L(P, 'formIntro')}>
+                  <p className="lp-muted" {...titleAttrs('inquiryIntro', 'formIntro')}>
                     {formIntro}
                   </p>
                 ) : null}
@@ -501,6 +527,7 @@ export default async function ProductPage({ params }: Params) {
   return (
     <div className="lp-product-detail">
       {textStyles}
+      {relatedStyles}
       <div className="lp-detail-breadcrumb">
         <Breadcrumbs
           label={ui.common.breadcrumb}

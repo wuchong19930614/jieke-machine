@@ -47,7 +47,7 @@ export function TopBar({ settings, ui, L }: ChromeProps) {
       <span className="lp-top__contact">
         {email ? (
           <a href={`mailto:${settings.email}`} data-track="click_email" data-track-location="top_bar" {...L(S, 'email')}>
-            {email}
+            <span {...L(U, 'topBar.email')}>{email}</span>
           </a>
         ) : null}
         {whatsapp ? (
@@ -60,7 +60,7 @@ export function TopBar({ settings, ui, L }: ChromeProps) {
             data-track-location="top_bar"
             {...L(S, 'whatsapp')}
           >
-            {whatsapp}
+            <span {...L(U, 'topBar.whatsapp')}>{whatsapp}</span>
           </WhatsAppLink>
         ) : null}
       </span>
@@ -201,14 +201,14 @@ export function SiteFooter({ settings, ui, L }: ChromeProps) {
                     data-track="click_whatsapp"
                     data-track-location="footer"
                   >
-                    {line.text}
+                    <span {...L(U, `footer.${line.key}`)}>{line.text}</span>
                   </WhatsAppLink>
                 ) : line.href ? (
                   <a href={line.href} data-track={line.track} data-track-location="footer">
-                    {line.text}
+                    <span {...L(U, `footer.${line.key}`)}>{line.text}</span>
                   </a>
                 ) : (
-                  <span style={{ whiteSpace: 'pre-line' }}>{line.text}</span>
+                  <span style={{ whiteSpace: 'pre-line' }} {...L(U, `footer.${line.key}`)}>{line.text}</span>
                 )}
               </li>
             ))}

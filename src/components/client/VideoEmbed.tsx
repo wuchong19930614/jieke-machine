@@ -15,11 +15,12 @@ type Props = {
   title: string
   cover?: { url: string; alt: string } | null
   texts: { playAria: string; videoError: string; watchOnYouTube: string; contactUs: string; opensNewTab: string }
+  textAttrs?: Partial<Record<'videoError' | 'watchOnYouTube' | 'contactUs', LocateAttrs>>
   sizes?: string
   attrs?: LocateAttrs
 }
 
-export function VideoEmbed({ videoId, title, cover, texts, sizes = '(max-width: 767px) 100vw, 880px', attrs }: Props) {
+export function VideoEmbed({ videoId, title, cover, texts, textAttrs, sizes = '(max-width: 767px) 100vw, 880px', attrs }: Props) {
   const [playing, setPlaying] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -56,12 +57,12 @@ export function VideoEmbed({ videoId, title, cover, texts, sizes = '(max-width: 
       )}
       {failed ? (
         <div className="lp-video__fallback" role="alert">
-          <p>{texts.videoError}</p>
-          <a href={youtubeWatch(videoId)} target="_blank" rel="noopener noreferrer">
+          <p {...textAttrs?.videoError}>{texts.videoError}</p>
+          <a href={youtubeWatch(videoId)} target="_blank" rel="noopener noreferrer" {...textAttrs?.watchOnYouTube}>
             {texts.watchOnYouTube}
             <span className="sr-only"> {texts.opensNewTab}</span>
           </a>
-          <Link href="/contact/" className="lp-action">
+          <Link href="/contact/" className="lp-action" {...textAttrs?.contactUs}>
             {texts.contactUs}
           </Link>
         </div>
