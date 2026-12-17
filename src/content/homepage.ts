@@ -65,23 +65,21 @@ export const HOME_SERVICES = [
   { icon: 'headset', name: 'After-Sales Service', description: 'Contact us about replacement parts, troubleshooting and ongoing equipment support.' },
 ] as const
 
-// Approved company figures from JIEKE_Website_Content_V1.0 (HOME001).
-// Older CMS rows predate the source field. Only these exact pairs are pre-verified.
+// Verified defaults from JIEKE_Website_Content_V1.0 (HOME001), used when no complete CMS row is present.
 export const HOME_COMPANY_FIGURES = [
   { value: '20+', label: 'Countries & Regions' },
   { value: '10+', label: 'R&D Engineers' },
   { value: '300+', label: 'Enterprise Customers' },
 ]
 
-type CompanyFigure = { value?: string | null; label?: string | null; source?: string | null }
+type CompanyFigure = { value?: string | null; label?: string | null }
 
 export function homeCompanyFigures(rows?: CompanyFigure[] | null) {
   const configured = (rows ?? []).flatMap((row, index) => {
     const value = row.value?.trim()
     const label = row.label?.trim()
-    if (!value || !label) return []
-    const approved = HOME_COMPANY_FIGURES.some((item) => item.value === value && item.label === label)
-    return approved || row.source?.trim() ? [{ value, label, index }] : []
+    // The published CMS controls the text; never pass private legacy notes to the renderer.
+    return value && label ? [{ value, label, index }] : []
   })
   return configured.length ? configured : HOME_COMPANY_FIGURES.map((item) => ({ ...item, index: null }))
 }

@@ -249,11 +249,12 @@ export interface Media {
   /**
    * 前台位置：图片的替代文字：读屏软件朗读、图片加载失败时显示，搜索引擎也会读取。用 5–15 个英文单词描述画面，区分设备和角度，不填文件名或堆砌关键词。换图时请同步更新。纯装饰图在用途选择「纯装饰图片」，PDF 填标题。
    */
-  alt: string;
+  alt?: string | null;
   /**
    * 前台位置：不在前台显示。便于在媒体库里筛选
    */
-  usage?: ('equipment' | 'factory' | 'team' | 'case' | 'application' | 'decorative' | 'banner' | 'document' | 'other') | null;
+  usage?:
+    ('equipment' | 'factory' | 'team' | 'case' | 'application' | 'decorative' | 'banner' | 'document' | 'other') | null;
   /**
    * 前台位置：图片放大层下方的说明（选填）
    */
@@ -296,10 +297,6 @@ export interface Product {
   id: number;
   _order?: string | null;
   /**
-   * 前台位置：详情页横幅标题、首页生产线、产品列表、相关生产线
-   */
-  name: string;
-  /**
    * 前台位置：不在前台显示。只在后台显示，方便识别
    */
   nameZh?: string | null;
@@ -308,28 +305,19 @@ export interface Product {
    */
   productCode?: string | null;
   /**
-   * 前台位置：产品导航和产品列表。首页只展示有列表图的生产线
+   * 前台位置：产品导航和产品列表。首页按类别分别展示生产线和单机
    */
   category?: ('production-lines' | 'standalone-machine') | null;
-  nameStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
-   * 有列表图且勾选此项的生产线，发布后可进入首页「核心生产线」。取消勾选并发布只影响首页展示。
+   * 勾选后已发布的核心生产线及相关应用可在首页显示。图片请在「首页产品卡片」维护。
    */
   showOnHome?: boolean | null;
   /**
-   * 前台位置：首页生产线、产品详情页的相关推荐。首页横滑大图建议 1920×800 px；单机设备建议 1200×1000 px、白底或透明底，主体居中并留少量边距。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+   * 前台位置：产品详情页的相关推荐。生产线建议 1920×800 px；单机设备建议 1200×1000 px、白底或透明底，主体居中并留少量边距。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
   listImage?: (number | null) | Media;
   /**
-   * 前台位置：首页生产线、产品详情页的相关推荐。“按用途默认”取主题里的默认比例
+   * 前台位置：产品详情页的相关推荐。“按用途默认”取主题里的默认比例
    */
   listImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
   /**
@@ -337,12 +325,9 @@ export interface Product {
    */
   listImageRatioCustom?: string | null;
   /**
-   * 前台位置：首页生产线、产品详情页的相关推荐
+   * 前台位置：产品详情页的相关推荐
    */
   listImageFit?: ('default' | 'contain' | 'cover') | null;
-  /**
-   * 前台位置：首页生产线里点击配图时打开的页面
-   */
   listLink?: {
     type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
     product?: (number | null) | Product;
@@ -352,7 +337,7 @@ export interface Product {
     newTab?: boolean | null;
   };
   /**
-   * 前台位置：首页生产线和产品详情页的相关推荐。建议 160 个字符以内
+   * 前台位置：产品详情页的相关推荐。建议 160 个字符以内
    */
   listSummary?: string | null;
   listSummaryStyle?:
@@ -364,10 +349,6 @@ export interface Product {
     | number
     | boolean
     | null;
-  /**
-   * 前台位置：网址 /products/{网址短名}/。留空时按英文名称自动生成；修改后系统自动把旧网址永久跳转到新网址
-   */
-  slug: string;
   standaloneCard?: {
     title?: string | null;
     titleStyle?:
@@ -479,26 +460,25 @@ export interface Product {
       | boolean
       | null;
   };
+  /**
+   * 首页按产品网址自动链接详情页。简介建议 1–2 句，写明用途及加工对象。配图留空用示意图。
+   */
   homeCard?: {
-    featuredMachine?: boolean | null;
     /**
      * 填写英文。留空使用示例中的默认文案。
      */
     title?: string | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    summary?: string | null;
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    process?: string | null;
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    application?: string | null;
-    /**
-     * 初始素材为 SAMPLE。建议规格：1200×900，4:3，设备主体居中。确认真实素材后再切换状态，留空时显示示意图。
+     * 初始素材为默认实拍图。建议规格：1200×900，4:3，设备主体居中。选图会自动切换为使用上传素材。保存草稿后查看预览，发布后同步到首页。可手动切回默认实拍图。
      */
     asset?: {
       status?: ('sample' | 'approved') | null;
@@ -507,11 +487,51 @@ export interface Product {
        * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
        */
       alt?: string | null;
-      /**
-       * 仅在后台显示。描述拍摄内容、构图和替换要求。
-       */
       replacementNote?: string | null;
     };
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    summary?: string | null;
+    summaryStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    process?: string | null;
+    processStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 填写英文。留空使用示例中的默认文案。
+     */
+    application?: string | null;
+    applicationStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 须已发布并有对应图片和简介。规划中的产品请勿勾选。
+     */
+    featuredMachine?: boolean | null;
   };
   /**
    * 前台位置：产品详情。拖动调整顺序；可移除模块，至少保留一个。移除只影响展示，重新添加时可继续使用已有内容。取消“显示”可暂时隐藏模块
@@ -574,21 +594,18 @@ export interface Product {
       }[]
     | null;
   /**
-   * 前台位置：产品详情 › 横幅。建议 1920×800 px 的生产线或设备场景横图。详情页两侧留边，默认按原图比例完整显示。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+   * 前台位置：详情页横幅标题、首页生产线、产品列表、相关生产线
    */
-  heroImage?: (number | null) | Media;
-  /**
-   * 前台位置：产品详情 › 横幅。“按用途默认”取主题里的默认比例
-   */
-  heroImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-  /**
-   * 图框比例选“自定义…”时填写，例如 5:4、21:9
-   */
-  heroImageRatioCustom?: string | null;
-  /**
-   * 前台位置：产品详情 › 横幅
-   */
-  heroImageFit?: ('default' | 'contain' | 'cover') | null;
+  name: string;
+  nameStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：产品详情 › 横幅 › 小标题
    */
@@ -616,6 +633,30 @@ export interface Product {
     | number
     | boolean
     | null;
+  /**
+   * 前台位置：产品详情 › 横幅。建议 1920×800 px 的生产线或设备场景横图。详情页两侧留边，默认按原图比例完整显示。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+   */
+  heroImage?: (number | null) | Media;
+  /**
+   * 前台位置：产品详情 › 横幅。“按用途默认”取主题里的默认比例
+   */
+  heroImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+  /**
+   * 图框比例选“自定义…”时填写，例如 5:4、21:9
+   */
+  heroImageRatioCustom?: string | null;
+  /**
+   * 前台位置：产品详情 › 横幅
+   */
+  heroImageFit?: ('default' | 'contain' | 'cover') | null;
+  /**
+   * 前台位置：产品详情 › 页面顶部横幅里“Get a Quote”旁的 Download Brochure 按钮。上传了 PDF 才显示；打开实时预览后点“在前台定位”可直接滚到这个按钮
+   */
+  brochure?: (number | null) | Media;
+  /**
+   * 前台位置：产品详情 › Technical Specifications 下方。客户看完参数顺手就能下载；没上传 PDF 时不显示
+   */
+  brochureInSpecs?: boolean | null;
   /**
    * 前台位置：产品详情 › 可生产成品。成品图 1:1；可见成品的名称也会显示在单机设备列表卡片上
    */
@@ -673,6 +714,15 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  introductionStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：产品详情 › Product Introduction › 全景图。可点击放大 建议尺寸：1600×1000 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -708,6 +758,15 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  featuresStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：产品详情 › 报价入口 › 标题
    */
@@ -767,6 +826,15 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  processTextStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：产品详情 › Production Process › 流程图。默认保持原图比例，可点击放大 建议尺寸：1600×900 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -795,6 +863,15 @@ export interface Product {
     | number
     | boolean
     | null;
+  specTableStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：产品详情 › Who This Line Is For
    */
@@ -813,6 +890,15 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  audienceStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：产品详情 › Project Support。安装、培训、保修、备件说明
    */
@@ -831,6 +917,15 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
+  projectSupportStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：产品详情 › 适用客户与项目支持下方。建议尺寸：1200×800 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -881,10 +976,6 @@ export interface Product {
       }[]
     | null;
   /**
-   * 前台位置：产品详情 › Production Line Video
-   */
-  videoUrl?: string | null;
-  /**
    * 前台位置：产品详情 › 视频标题
    */
   videoTitle?: string | null;
@@ -898,6 +989,10 @@ export interface Product {
     | number
     | boolean
     | null;
+  /**
+   * 前台位置：产品详情 › Production Line Video
+   */
+  videoUrl?: string | null;
   /**
    * 前台位置：产品详情 › 视频封面。只能放图片，16:9；不填时用 YouTube 缩略图 建议尺寸：1280×720 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -1018,6 +1113,11 @@ export interface Product {
     | number
     | boolean
     | null;
+  /**
+   * 前台位置：产品详情 › 询盘区 › 说明
+   */
+  formIntro?: string | null;
+  formIntroHidden?: boolean | null;
   formIntroStyle?:
     | {
         [k: string]: unknown;
@@ -1027,11 +1127,6 @@ export interface Product {
     | number
     | boolean
     | null;
-  /**
-   * 前台位置：产品详情 › 询盘区 › 说明
-   */
-  formIntro?: string | null;
-  formIntroHidden?: boolean | null;
   /**
    * 前台位置：产品详情 › 询盘区左侧。建议尺寸：1000×1200 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -1049,14 +1144,6 @@ export interface Product {
    * 前台位置：产品详情 › 询盘区左侧
    */
   contactImageFit?: ('default' | 'contain' | 'cover') | null;
-  /**
-   * 前台位置：产品详情 › 页面顶部横幅里“Get a Quote”旁的 Download Brochure 按钮。上传了 PDF 才显示；打开实时预览后点“在前台定位”可直接滚到这个按钮
-   */
-  brochure?: (number | null) | Media;
-  /**
-   * 前台位置：产品详情 › Technical Specifications 下方。客户看完参数顺手就能下载；没上传 PDF 时不显示
-   */
-  brochureInSpecs?: boolean | null;
   sectionTexts?: {
     /**
      * 前台位置：本产品的产品详情页 › 横幅按钮
@@ -1088,6 +1175,15 @@ export interface Product {
      * 前台位置：本产品的产品详情页 › 手册文件说明
      */
     brochureMeta?: string | null;
+    brochureMetaStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本产品的产品详情页 › 可生产成品：标题
      */
@@ -1187,14 +1283,41 @@ export interface Product {
      * 前台位置：本产品的产品详情页 › 参数表：表头第一格
      */
     specsModel?: string | null;
+    specsModelStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本产品的产品详情页 › 参数表：手机横滑提示
      */
     specsSwipe?: string | null;
+    specsSwipeStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本产品的产品详情页 › 参数表：空单元格
      */
     specsEmpty?: string | null;
+    specsEmptyStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本产品的产品详情页 › 适用客户：标题
      */
@@ -1400,6 +1523,10 @@ export interface Product {
       | null;
   };
   /**
+   * 前台位置：网址 /products/{网址短名}/。留空时按英文名称自动生成；修改后系统自动把旧网址永久跳转到新网址
+   */
+  slug: string;
+  /**
    * 只影响本产品在三个地方的显示：Google 搜索结果里的标题和摘要、浏览器标签页上的名字、把链接发到 WhatsApp / Facebook 时的预览卡片。不填会自动用页面标题和简介，一般不用改。
    */
   seo?: {
@@ -1434,22 +1561,6 @@ export interface Case {
   id: number;
   _order?: string | null;
   /**
-   * 初始素材为 SAMPLE。建议规格：16:9 封面及 1920×1080 视频。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  homeAsset?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-    videoUrl?: string | null;
-  };
-  /**
    * 前台位置：案例详情主标题、案例列表、首页精选案例
    */
   title: string;
@@ -1463,9 +1574,81 @@ export interface Case {
     | boolean
     | null;
   /**
-   * 发布后同步到首页「客户案例」。取消勾选并发布后，案例仍保留在案例列表。
+   * 前台位置：案例详情顶部。不填时用封面图 建议尺寸：1920×1080 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
-  showOnHome?: boolean | null;
+  heroImage?: (number | null) | Media;
+  /**
+   * 前台位置：案例详情顶部。“按用途默认”取主题里的默认比例
+   */
+  heroImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+  /**
+   * 图框比例选“自定义…”时填写，例如 5:4、21:9
+   */
+  heroImageRatioCustom?: string | null;
+  /**
+   * 前台位置：案例详情顶部
+   */
+  heroImageFit?: ('default' | 'contain' | 'cover') | null;
+  /**
+   * 前台位置：详情页主图备用图、案例列表卡片、首页精选案例。建议尺寸：1200×800 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+   */
+  coverImage?: (number | null) | Media;
+  /**
+   * 前台位置：详情页主图备用图、案例列表卡片、首页精选案例。“按用途默认”取主题里的默认比例
+   */
+  coverImageRatio?:
+    ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+  /**
+   * 图框比例选“自定义…”时填写，例如 5:4、21:9
+   */
+  coverImageRatioCustom?: string | null;
+  /**
+   * 前台位置：详情页主图备用图、案例列表卡片、首页精选案例
+   */
+  coverImageFit?: ('default' | 'contain' | 'cover') | null;
+  /**
+   * 显示在封面图片下方。留空时使用案例简介或媒体库图片说明。
+   */
+  coverCaption?: string | null;
+  coverCaptionStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：详情页封面说明备用文案、首页案例卡片、产品详情的客户案例块。建议 160 个字符以内
+   */
+  summary?: string | null;
+  summaryStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：案例详情 › 项目概况 › Customer
+   */
+  customerName?: string | null;
+  customerNameStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 按客户允许公开的范围勾选
+   */
+  showCustomerName?: boolean | null;
   /**
    * 前台位置：案例卡片和项目概况
    */
@@ -1722,32 +1905,7 @@ export interface Case {
         | 'ZW'
       )
     | null;
-  /**
-   * 前台位置：案例详情 › 项目概况 › Capacity。只填数字或范围，如 300 或 300–500
-   */
-  capacity?: string | null;
-  /**
-   * 前台位置：案例列表卡片、首页精选案例。建议尺寸：1200×800 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
-   */
-  coverImage?: (number | null) | Media;
-  /**
-   * 前台位置：案例列表卡片、首页精选案例。“按用途默认”取主题里的默认比例
-   */
-  coverImageRatio?:
-    ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-  /**
-   * 图框比例选“自定义…”时填写，例如 5:4、21:9
-   */
-  coverImageRatioCustom?: string | null;
-  /**
-   * 前台位置：案例列表卡片、首页精选案例
-   */
-  coverImageFit?: ('default' | 'contain' | 'cover') | null;
-  /**
-   * 显示在封面图片下方。留空时使用案例简介或媒体库图片说明。
-   */
-  coverCaption?: string | null;
-  coverCaptionStyle?:
+  countryStyle?:
     | {
         [k: string]: unknown;
       }
@@ -1756,74 +1914,6 @@ export interface Case {
     | number
     | boolean
     | null;
-  /**
-   * 前台位置：首页案例卡片、产品详情的客户案例块。建议 160 个字符以内
-   */
-  summary?: string | null;
-  summaryStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  capacityStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * 前台位置：网址 /case-studies/{网址短名}/。留空时按英文名称自动生成；修改后系统自动把旧网址永久跳转到新网址
-   */
-  slug: string;
-  /**
-   * 填入可嵌入的 YouTube 链接后，首页客户案例可以点击原位播放，案例详情也会显示视频。未填链接时，首页显示案例封面。
-   */
-  videoUrl?: string | null;
-  /**
-   * 前台位置：首页精选案例、案例视频。首页视频固定按 16:9 展示；不上传时首页使用 YouTube 缩略图 建议尺寸：1280×720 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
-   */
-  videoCover?: (number | null) | Media;
-  /**
-   * 前台位置：首页精选案例、案例视频。“按用途默认”取主题里的默认比例
-   */
-  videoCoverRatio?:
-    ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-  /**
-   * 图框比例选“自定义…”时填写，例如 5:4、21:9
-   */
-  videoCoverRatioCustom?: string | null;
-  /**
-   * 前台位置：首页精选案例、案例视频
-   */
-  videoCoverFit?: ('default' | 'contain' | 'cover') | null;
-  /**
-   * 前台位置：案例详情 › 项目概况 › Customer
-   */
-  customerName?: string | null;
-  customerNameStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * 按客户允许公开的范围勾选
-   */
-  showCustomerName?: boolean | null;
-  /**
-   * 前台位置：案例卡片的 Equipment、案例详情的 Production Lines Used
-   */
-  products?: (number | Product)[] | null;
   /**
    * 前台位置：案例详情 › 项目概况 › Equipment Configuration
    */
@@ -1838,9 +1928,31 @@ export interface Case {
     | boolean
     | null;
   /**
+   * 前台位置：案例详情 › 项目概况 › Capacity。只填数字或范围，如 300 或 300–500
+   */
+  capacity?: string | null;
+  capacityStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
    * 前台位置：案例详情 › 项目概况 › Delivery Date。前台显示为 “March 2025”
    */
   deliveryDate?: string | null;
+  deliveryDateStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：案例详情 › Customer Requirements
    */
@@ -1859,6 +1971,15 @@ export interface Case {
     };
     [k: string]: unknown;
   } | null;
+  customerRequirementsStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：案例详情 › Equipment Solution
    */
@@ -1877,6 +1998,15 @@ export interface Case {
     };
     [k: string]: unknown;
   } | null;
+  solutionStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：案例详情 › Delivery & Operation
    */
@@ -1895,22 +2025,15 @@ export interface Case {
     };
     [k: string]: unknown;
   } | null;
-  /**
-   * 前台位置：案例详情顶部。不填时用封面图 建议尺寸：1920×1080 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
-   */
-  heroImage?: (number | null) | Media;
-  /**
-   * 前台位置：案例详情顶部。“按用途默认”取主题里的默认比例
-   */
-  heroImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-  /**
-   * 图框比例选“自定义…”时填写，例如 5:4、21:9
-   */
-  heroImageRatioCustom?: string | null;
-  /**
-   * 前台位置：案例详情顶部
-   */
-  heroImageFit?: ('default' | 'contain' | 'cover') | null;
+  deliveryOperationStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 前台位置：案例详情 › 现场图片 / 首页精选案例。第一张为首图，拖动可排序。建议使用清晰横图 1600×1000 px；设备细节图可上传竖图 1000×1400 px。前台按数量自动排列，手机端收成单列。
    */
@@ -1966,8 +2089,51 @@ export interface Case {
    */
   galleryFit?: ('default' | 'contain' | 'cover') | null;
   /**
-   * 只在本案例与默认文案不同时填写；不填时使用“界面文案 › 案例详情”的文字
+   * 填入可嵌入的 YouTube 链接后，首页客户案例可以点击原位播放，案例详情也会显示视频。未填链接时，首页显示案例封面。
    */
+  videoUrl?: string | null;
+  /**
+   * 前台位置：首页精选案例、案例视频。首页视频固定按 16:9 展示；不上传时首页使用 YouTube 缩略图 建议尺寸：1280×720 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+   */
+  videoCover?: (number | null) | Media;
+  /**
+   * 前台位置：首页精选案例、案例视频。“按用途默认”取主题里的默认比例
+   */
+  videoCoverRatio?:
+    ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+  /**
+   * 图框比例选“自定义…”时填写，例如 5:4、21:9
+   */
+  videoCoverRatioCustom?: string | null;
+  /**
+   * 前台位置：首页精选案例、案例视频
+   */
+  videoCoverFit?: ('default' | 'contain' | 'cover') | null;
+  /**
+   * 前台位置：案例卡片的 Equipment、案例详情的 Production Lines Used
+   */
+  products?: (number | Product)[] | null;
+  /**
+   * 发布后同步到首页「客户案例」。取消勾选并发布后，案例仍保留在案例列表。
+   */
+  showOnHome?: boolean | null;
+  /**
+   * 初始素材为案例原视频、封面或相册首图。建议规格：16:9 封面及 1920×1080 视频。选图会自动切换为使用上传素材。保存草稿后查看预览，发布后同步到首页。可手动切回案例原视频、封面或相册首图。
+   */
+  homeAsset?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+    videoUrl?: string | null;
+  };
+  /**
+   * 前台位置：网址 /case-studies/{网址短名}/。留空时按英文名称自动生成；修改后系统自动把旧网址永久跳转到新网址
+   */
+  slug: string;
   sectionTexts?: {
     /**
      * 前台位置：本案例的案例详情页 › 返回链接
@@ -1999,22 +2165,67 @@ export interface Case {
      * 前台位置：本案例的案例详情页 › 行：客户
      */
     customer?: string | null;
+    customerStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：国家 / 地区
      */
     country?: string | null;
+    countryStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：设备配置
      */
     configuration?: string | null;
+    configurationStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：产能
      */
     capacity?: string | null;
+    capacityStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：交付日期
      */
     deliveryDate?: string | null;
+    deliveryDateStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
     /**
      * 前台位置：本案例的案例详情页 › 正文小节 1
      */
@@ -2860,11 +3071,9 @@ export interface PagesSelect<T extends boolean = true> {
  */
 export interface ProductsSelect<T extends boolean = true> {
   _order?: T;
-  name?: T;
   nameZh?: T;
   productCode?: T;
   category?: T;
-  nameStyle?: T;
   showOnHome?: T;
   listImage?: T;
   listImageRatio?: T;
@@ -2882,7 +3091,6 @@ export interface ProductsSelect<T extends boolean = true> {
       };
   listSummary?: T;
   listSummaryStyle?: T;
-  slug?: T;
   standaloneCard?:
     | T
     | {
@@ -2920,11 +3128,8 @@ export interface ProductsSelect<T extends boolean = true> {
   homeCard?:
     | T
     | {
-        featuredMachine?: T;
         title?: T;
-        summary?: T;
-        process?: T;
-        application?: T;
+        titleStyle?: T;
         asset?:
           | T
           | {
@@ -2933,6 +3138,13 @@ export interface ProductsSelect<T extends boolean = true> {
               alt?: T;
               replacementNote?: T;
             };
+        summary?: T;
+        summaryStyle?: T;
+        process?: T;
+        processStyle?: T;
+        application?: T;
+        applicationStyle?: T;
+        featuredMachine?: T;
       };
   sections?:
     | T
@@ -2946,15 +3158,19 @@ export interface ProductsSelect<T extends boolean = true> {
         backgroundOverlay?: T;
         id?: T;
       };
-  heroImage?: T;
-  heroImageRatio?: T;
-  heroImageRatioCustom?: T;
-  heroImageFit?: T;
+  name?: T;
+  nameStyle?: T;
   heroKicker?: T;
   heroKickerHidden?: T;
   heroKickerStyle?: T;
   heroSummary?: T;
   heroSummaryStyle?: T;
+  heroImage?: T;
+  heroImageRatio?: T;
+  heroImageRatioCustom?: T;
+  heroImageFit?: T;
+  brochure?: T;
+  brochureInSpecs?: T;
   applications?:
     | T
     | {
@@ -2968,11 +3184,13 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   introduction?: T;
+  introductionStyle?: T;
   overviewImage?: T;
   overviewImageRatio?: T;
   overviewImageRatioCustom?: T;
   overviewImageFit?: T;
   features?: T;
+  featuresStyle?: T;
   proposalTitle?: T;
   proposalTitleHidden?: T;
   proposalTitleStyle?: T;
@@ -2982,13 +3200,17 @@ export interface ProductsSelect<T extends boolean = true> {
   proposalButtonTextHidden?: T;
   proposalButtonTextStyle?: T;
   processText?: T;
+  processTextStyle?: T;
   flowImage?: T;
   flowImageRatio?: T;
   flowImageRatioCustom?: T;
   flowImageFit?: T;
   specTable?: T;
+  specTableStyle?: T;
   audience?: T;
+  audienceStyle?: T;
   projectSupport?: T;
+  projectSupportStyle?: T;
   detailImage?: T;
   detailImageRatio?: T;
   detailImageRatioCustom?: T;
@@ -3003,10 +3225,10 @@ export interface ProductsSelect<T extends boolean = true> {
         visible?: T;
         id?: T;
       };
-  videoUrl?: T;
   videoTitle?: T;
   videoTitleHidden?: T;
   videoTitleStyle?: T;
+  videoUrl?: T;
   videoCover?: T;
   videoCoverRatio?: T;
   videoCoverRatioCustom?: T;
@@ -3040,15 +3262,13 @@ export interface ProductsSelect<T extends boolean = true> {
   formTitle?: T;
   formTitleHidden?: T;
   formTitleStyle?: T;
-  formIntroStyle?: T;
   formIntro?: T;
   formIntroHidden?: T;
+  formIntroStyle?: T;
   contactImage?: T;
   contactImageRatio?: T;
   contactImageRatioCustom?: T;
   contactImageFit?: T;
-  brochure?: T;
-  brochureInSpecs?: T;
   sectionTexts?:
     | T
     | {
@@ -3057,6 +3277,7 @@ export interface ProductsSelect<T extends boolean = true> {
         brochureButton?: T;
         brochureButtonStyle?: T;
         brochureMeta?: T;
+        brochureMetaStyle?: T;
         applicationsTitle?: T;
         applicationsTitleStyle?: T;
         applicationsSubtitle?: T;
@@ -3073,8 +3294,11 @@ export interface ProductsSelect<T extends boolean = true> {
         specsTitle?: T;
         specsTitleStyle?: T;
         specsModel?: T;
+        specsModelStyle?: T;
         specsSwipe?: T;
+        specsSwipeStyle?: T;
         specsEmpty?: T;
+        specsEmptyStyle?: T;
         audienceTitle?: T;
         audienceTitleStyle?: T;
         supportTitle?: T;
@@ -3108,6 +3332,7 @@ export interface ProductsSelect<T extends boolean = true> {
         inquiryKicker?: T;
         inquiryKickerStyle?: T;
       };
+  slug?: T;
   seo?:
     | T
     | {
@@ -3126,20 +3351,12 @@ export interface ProductsSelect<T extends boolean = true> {
  */
 export interface CasesSelect<T extends boolean = true> {
   _order?: T;
-  homeAsset?:
-    | T
-    | {
-        status?: T;
-        image?: T;
-        alt?: T;
-        replacementNote?: T;
-        videoUrl?: T;
-      };
   title?: T;
   titleStyle?: T;
-  showOnHome?: T;
-  country?: T;
-  capacity?: T;
+  heroImage?: T;
+  heroImageRatio?: T;
+  heroImageRatioCustom?: T;
+  heroImageFit?: T;
   coverImage?: T;
   coverImageRatio?: T;
   coverImageRatioCustom?: T;
@@ -3148,27 +3365,23 @@ export interface CasesSelect<T extends boolean = true> {
   coverCaptionStyle?: T;
   summary?: T;
   summaryStyle?: T;
-  capacityStyle?: T;
-  slug?: T;
-  videoUrl?: T;
-  videoCover?: T;
-  videoCoverRatio?: T;
-  videoCoverRatioCustom?: T;
-  videoCoverFit?: T;
   customerName?: T;
   customerNameStyle?: T;
   showCustomerName?: T;
-  products?: T;
+  country?: T;
+  countryStyle?: T;
   equipmentConfiguration?: T;
   equipmentConfigurationStyle?: T;
+  capacity?: T;
+  capacityStyle?: T;
   deliveryDate?: T;
+  deliveryDateStyle?: T;
   customerRequirements?: T;
+  customerRequirementsStyle?: T;
   solution?: T;
+  solutionStyle?: T;
   deliveryOperation?: T;
-  heroImage?: T;
-  heroImageRatio?: T;
-  heroImageRatioCustom?: T;
-  heroImageFit?: T;
+  deliveryOperationStyle?: T;
   photos?:
     | T
     | {
@@ -3184,6 +3397,23 @@ export interface CasesSelect<T extends boolean = true> {
   galleryRatio?: T;
   galleryRatioCustom?: T;
   galleryFit?: T;
+  videoUrl?: T;
+  videoCover?: T;
+  videoCoverRatio?: T;
+  videoCoverRatioCustom?: T;
+  videoCoverFit?: T;
+  products?: T;
+  showOnHome?: T;
+  homeAsset?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
+        videoUrl?: T;
+      };
+  slug?: T;
   sectionTexts?:
     | T
     | {
@@ -3192,10 +3422,15 @@ export interface CasesSelect<T extends boolean = true> {
         overviewTitle?: T;
         overviewTitleStyle?: T;
         customer?: T;
+        customerStyle?: T;
         country?: T;
+        countryStyle?: T;
         configuration?: T;
+        configurationStyle?: T;
         capacity?: T;
+        capacityStyle?: T;
         deliveryDate?: T;
+        deliveryDateStyle?: T;
         requirements?: T;
         requirementsStyle?: T;
         solution?: T;
@@ -3520,6 +3755,75 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface SiteSetting {
   id: number;
   /**
+   * 前台位置：顶栏、页脚、联系页、邮箱弹层
+   */
+  email?: string | null;
+  emailStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：顶栏、页脚、联系页、提交成功页、手机底部按钮条。带国际区号；点击时打开 WhatsApp 对话
+   */
+  whatsapp?: string | null;
+  whatsappStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：页脚、联系页、电话弹层。带国际区号，如 +86 138 0000 0000
+   */
+  phone?: string | null;
+  phoneStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：页脚、联系页
+   */
+  address?: string | null;
+  addressStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：联系页。建议注明时区，如 Mon–Sat, 9:00–18:00 (GMT+8)
+   */
+  officeHours?: string | null;
+  officeHoursStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：页头、页脚、蓝色在线沟通面板。横版 Logo 建议透明 PNG，主体约 450 × 135 px，四周少留空白。已上传的图片可在下方调整显示大小。
+   */
+  logo?: (number | null) | Media;
+  /**
    * 前台位置：页头 Logo 旁、页脚、首页公司数据通栏、邮件署名
    */
   companyName?: string | null;
@@ -3533,9 +3837,88 @@ export interface SiteSetting {
     | boolean
     | null;
   /**
-   * 前台位置：页头、页脚、蓝色在线沟通面板。横版 Logo 建议透明 PNG，主体约 450 × 135 px，四周少留空白。已上传的图片可在下方调整显示大小。
+   * 前台位置：页头导航（按展示顺序）和页脚 Quick Links。留空时使用默认文案（输入框里的灰色提示）。
    */
-  logo?: (number | null) | Media;
+  navLabels?: {
+    /**
+     * 前台位置：页头导航（按展示顺序）和页脚 Quick Links › 导航第 1 项
+     */
+    home?: string | null;
+    homeStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：页头导航（按展示顺序）和页脚 Quick Links › 导航第 2 项
+     */
+    products?: string | null;
+    productsStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：页头导航（按展示顺序）和页脚 Quick Links › 导航第 3 项
+     */
+    about?: string | null;
+    aboutStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：页头导航（按展示顺序）和页脚 Quick Links › 导航第 4 项
+     */
+    cases?: string | null;
+    casesStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：页头导航（按展示顺序）和页脚 Quick Links › 导航第 5 项
+     */
+    blog?: string | null;
+    blogStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：页头导航（按展示顺序）和页脚 Quick Links › 导航第 6 项
+     */
+    contact?: string | null;
+    contactStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
   /**
    * 应用到全站页眉。建议电脑图案约 150 × 45 px、手机约 110 × 33 px，可通过右侧实时预览检查。
    */
@@ -3562,9 +3945,6 @@ export interface SiteSetting {
      * 0 靠左，50 居中，100 靠右。
      */
     navPosition?: number | null;
-    /**
-     * 留空跟随主题。单个菜单项的文字样式优先。
-     */
     navFontSize?: number | null;
     /**
      * 留空使用桌面 17 px、手机 0 px。
@@ -3572,123 +3952,22 @@ export interface SiteSetting {
     navGap?: number | null;
   };
   /**
-   * 前台位置：页脚 › 品牌区
-   */
-  footerIntro?: string | null;
-  footerIntroStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
    * 适用于产品页等内页的 Home / Products 路径。留空沿用当前样式。可在右侧预览点击 Products 查看。
    */
   breadcrumbLayout?: {
     font?: ('system' | 'inter' | 'montserrat' | 'open-sans' | 'barlow' | 'barlow-condensed') | null;
     fontSize?: number | null;
-    /**
-     * 留空沿用电脑端设置。
-     */
     fontSizeMobile?: number | null;
   };
   /**
-   * 前台位置：顶栏、页脚、联系页、邮箱弹层
+   * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列。留空时使用默认文案（输入框里的灰色提示）。
    */
-  email?: string | null;
-  emailStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * 前台位置：页脚、联系页、电话弹层。带国际区号，如 +86 138 0000 0000
-   */
-  phone?: string | null;
-  /**
-   * 前台位置：顶栏、页脚、联系页、提交成功页、手机底部按钮条。带国际区号；点击时打开 WhatsApp 对话
-   */
-  whatsapp?: string | null;
-  /**
-   * 前台位置：页脚、联系页
-   */
-  address?: string | null;
-  /**
-   * 前台位置：联系页。建议注明时区，如 Mon–Sat, 9:00–18:00 (GMT+8)
-   */
-  officeHours?: string | null;
-  phoneStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  whatsappStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  addressStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  officeHoursStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * 前台位置：页脚 › Follow Us。留空则不显示该图标
-   */
-  facebook?: string | null;
-  /**
-   * 前台位置：页脚 › Follow Us。留空则不显示该图标
-   */
-  instagram?: string | null;
-  /**
-   * 前台位置：页脚 › Follow Us。留空则不显示该图标
-   */
-  tiktok?: string | null;
-  /**
-   * 前台位置：页脚 › Follow Us。留空则不显示该图标
-   */
-  youtube?: string | null;
-  /**
-   * 前台位置：页脚 › Follow Us。留空则不显示该图标
-   */
-  linkedin?: string | null;
-  /**
-   * 前台位置：页头导航和页脚 Quick Links（顺序固定）。留空时使用默认文案（输入框里的灰色提示）。
-   */
-  navLabels?: {
+  formTexts?: {
     /**
-     * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 1 项
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 必填说明
      */
-    home?: string | null;
-    homeStyle?:
+    requiredNote?: string | null;
+    requiredNoteStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3698,10 +3977,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 2 项
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 产品页自动带入提示
      */
-    about?: string | null;
-    aboutStyle?:
+    productPrefill?: string | null;
+    productPrefillStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3711,10 +3990,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 3 项
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 姓名：字段名
      */
-    products?: string | null;
-    productsStyle?:
+    nameLabel?: string | null;
+    nameLabelStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3724,10 +4003,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 4 项
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 姓名：占位
      */
-    cases?: string | null;
-    casesStyle?:
+    namePlaceholder?: string | null;
+    namePlaceholderStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3737,10 +4016,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 5 项
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 邮箱：字段名
      */
-    blog?: string | null;
-    blogStyle?:
+    emailLabel?: string | null;
+    emailLabelStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3750,28 +4029,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：页头导航和页脚 Quick Links（顺序固定） › 导航第 6 项
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 邮箱：占位
      */
-    contact?: string | null;
-    contactStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-  };
-  /**
-   * 前台位置：右侧悬浮栏的提示文字。留空时使用默认文案（输入框里的灰色提示）。
-   */
-  floatingTools?: {
-    /**
-     * 前台位置：右侧悬浮栏的提示文字 › 悬浮栏区域朗读名
-     */
-    region?: string | null;
-    regionStyle?:
+    emailPlaceholder?: string | null;
+    emailPlaceholderStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3781,10 +4042,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 按钮 1（邮箱）
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 国家：字段名
      */
-    email?: string | null;
-    emailStyle?:
+    countryLabel?: string | null;
+    countryLabelStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3794,10 +4055,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 按钮 2（电话）
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 国家：离线留言字段名
      */
-    phone?: string | null;
-    phoneStyle?:
+    countryOptionalLabel?: string | null;
+    countryOptionalLabelStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3807,10 +4068,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 按钮 3（联系我们）
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 国家：下拉首项
      */
-    contact?: string | null;
-    contactStyle?:
+    countryPlaceholder?: string | null;
+    countryPlaceholderStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3820,10 +4081,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 按钮 4（在线客服）
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 电话：字段名
      */
-    chat?: string | null;
-    chatStyle?:
+    phoneLabel?: string | null;
+    phoneLabelStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3833,10 +4094,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 按钮 5（返回顶部）
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 电话：占位
      */
-    top?: string | null;
-    topStyle?:
+    phonePlaceholder?: string | null;
+    phonePlaceholderStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3846,10 +4107,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 按钮 6（在线沟通）
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 公司：字段名
      */
-    blue?: string | null;
-    blueStyle?:
+    companyLabel?: string | null;
+    companyLabelStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3859,10 +4120,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 手机：展开按钮朗读。手机上六个按钮收起成一个，点开后展开
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 公司：占位
      */
-    expand?: string | null;
-    expandStyle?:
+    companyPlaceholder?: string | null;
+    companyPlaceholderStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3872,10 +4133,348 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：右侧悬浮栏的提示文字 › 手机：收起按钮朗读
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 产品/型号：字段名
      */
-    collapse?: string | null;
-    collapseStyle?:
+    productLabel?: string | null;
+    productLabelStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 产品/型号：占位（联系页）
+     */
+    productPlaceholder?: string | null;
+    productPlaceholderStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 产品/型号：占位（产品页）
+     */
+    productPagePlaceholder?: string | null;
+    productPagePlaceholderStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 需求：字段名
+     */
+    requirementsLabel?: string | null;
+    requirementsLabelStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 需求：占位
+     */
+    requirementsPlaceholder?: string | null;
+    requirementsPlaceholderStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 人机验证提示（预留）
+     */
+    captchaPrompt?: string | null;
+    captchaPromptStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 人机验证失败（预留）
+     */
+    captchaFailed?: string | null;
+    captchaFailedStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 校验失败总提示
+     */
+    errorSummary?: string | null;
+    errorSummaryStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 提交按钮（联系页、产品页、弹窗）
+     */
+    submitInquiry?: string | null;
+    submitInquiryStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 提交按钮（离线留言）
+     */
+    submitMessage?: string | null;
+    submitMessageStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 提交中按钮
+     */
+    sending?: string | null;
+    sendingStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 隐私说明
+     */
+    privacyNote?: string | null;
+    privacyNoteStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 隐私说明中的链接文字。隐私说明里与这几个字相同的部分会变成链接
+     */
+    privacyLinkText?: string | null;
+    privacyLinkTextStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 姓名为空
+     */
+    errNameRequired?: string | null;
+    errNameRequiredStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 姓名超长
+     */
+    errNameTooLong?: string | null;
+    errNameTooLongStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 邮箱为空
+     */
+    errEmailRequired?: string | null;
+    errEmailRequiredStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 邮箱格式错误
+     */
+    errEmailInvalid?: string | null;
+    errEmailInvalidStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 国家未选
+     */
+    errCountryRequired?: string | null;
+    errCountryRequiredStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 电话超长
+     */
+    errPhoneTooLong?: string | null;
+    errPhoneTooLongStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 公司超长
+     */
+    errCompanyTooLong?: string | null;
+    errCompanyTooLongStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 产品/型号超长
+     */
+    errProductTooLong?: string | null;
+    errProductTooLongStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 需求为空
+     */
+    errRequirementsRequired?: string | null;
+    errRequirementsRequiredStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 需求超长
+     */
+    errRequirementsTooLong?: string | null;
+    errRequirementsTooLongStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 提交太频繁
+     */
+    errRateLimited?: string | null;
+    errRateLimitedStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 服务器错误
+     */
+    errServer?: string | null;
+    errServerStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 网络失败
+     */
+    errNetwork?: string | null;
+    errNetworkStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：联系页、产品页、联系弹窗和离线留言；按页面表单的顺序排列 › 隐藏陷阱字段的标签
+     */
+    honeypotLabel?: string | null;
+    honeypotLabelStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3933,14 +4532,47 @@ export interface SiteSetting {
       | null;
   };
   /**
-   * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单。留空时使用默认文案（输入框里的灰色提示）。
+   * 前台位置：页脚 › 品牌区
    */
-  formTexts?: {
+  footerIntro?: string | null;
+  footerIntroStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * 前台位置：页脚 › Follow Us。留空则不显示该图标
+   */
+  facebook?: string | null;
+  /**
+   * 前台位置：页脚 › Follow Us。留空则不显示该图标
+   */
+  instagram?: string | null;
+  /**
+   * 前台位置：页脚 › Follow Us。留空则不显示该图标
+   */
+  tiktok?: string | null;
+  /**
+   * 前台位置：页脚 › Follow Us。留空则不显示该图标
+   */
+  youtube?: string | null;
+  /**
+   * 前台位置：页脚 › Follow Us。留空则不显示该图标
+   */
+  linkedin?: string | null;
+  /**
+   * 前台位置：右侧悬浮栏从上往下的提示文字。留空时使用默认文案（输入框里的灰色提示）。
+   */
+  floatingTools?: {
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 必填说明
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 按钮 1（邮箱）
      */
-    requiredNote?: string | null;
-    requiredNoteStyle?:
+    email?: string | null;
+    emailStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3950,10 +4582,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 姓名：字段名
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 按钮 2（电话）
      */
-    nameLabel?: string | null;
-    nameLabelStyle?:
+    phone?: string | null;
+    phoneStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3963,10 +4595,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 姓名：占位
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 按钮 3（联系我们）
      */
-    namePlaceholder?: string | null;
-    namePlaceholderStyle?:
+    contact?: string | null;
+    contactStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3976,10 +4608,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 邮箱：字段名
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 按钮 4（在线客服）
      */
-    emailLabel?: string | null;
-    emailLabelStyle?:
+    chat?: string | null;
+    chatStyle?:
       | {
           [k: string]: unknown;
         }
@@ -3989,10 +4621,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 邮箱：占位
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 按钮 5（返回顶部）
      */
-    emailPlaceholder?: string | null;
-    emailPlaceholderStyle?:
+    top?: string | null;
+    topStyle?:
       | {
           [k: string]: unknown;
         }
@@ -4002,10 +4634,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 国家：字段名
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 按钮 6（在线沟通）
      */
-    countryLabel?: string | null;
-    countryLabelStyle?:
+    blue?: string | null;
+    blueStyle?:
       | {
           [k: string]: unknown;
         }
@@ -4015,10 +4647,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 国家：离线留言字段名
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 悬浮栏区域朗读名
      */
-    countryOptionalLabel?: string | null;
-    countryOptionalLabelStyle?:
+    region?: string | null;
+    regionStyle?:
       | {
           [k: string]: unknown;
         }
@@ -4028,10 +4660,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 国家：下拉首项
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 手机：展开按钮朗读。手机上六个按钮收起成一个，点开后展开
      */
-    countryPlaceholder?: string | null;
-    countryPlaceholderStyle?:
+    expand?: string | null;
+    expandStyle?:
       | {
           [k: string]: unknown;
         }
@@ -4041,413 +4673,10 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 电话：字段名
+     * 前台位置：右侧悬浮栏从上往下的提示文字 › 手机：收起按钮朗读
      */
-    phoneLabel?: string | null;
-    phoneLabelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 电话：占位
-     */
-    phonePlaceholder?: string | null;
-    phonePlaceholderStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 公司：字段名
-     */
-    companyLabel?: string | null;
-    companyLabelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 公司：占位
-     */
-    companyPlaceholder?: string | null;
-    companyPlaceholderStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 产品/型号：字段名
-     */
-    productLabel?: string | null;
-    productLabelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 产品/型号：占位（联系页）
-     */
-    productPlaceholder?: string | null;
-    productPlaceholderStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 产品/型号：占位（产品页）
-     */
-    productPagePlaceholder?: string | null;
-    productPagePlaceholderStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 产品页自动带入提示
-     */
-    productPrefill?: string | null;
-    productPrefillStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 需求：字段名
-     */
-    requirementsLabel?: string | null;
-    requirementsLabelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 需求：占位
-     */
-    requirementsPlaceholder?: string | null;
-    requirementsPlaceholderStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 隐私说明
-     */
-    privacyNote?: string | null;
-    privacyNoteStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 隐私说明中的链接文字。隐私说明里与这几个字相同的部分会变成链接
-     */
-    privacyLinkText?: string | null;
-    privacyLinkTextStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 提交按钮（联系页、产品页、弹窗）
-     */
-    submitInquiry?: string | null;
-    submitInquiryStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 提交按钮（离线留言）
-     */
-    submitMessage?: string | null;
-    submitMessageStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 提交中按钮
-     */
-    sending?: string | null;
-    sendingStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 校验失败总提示
-     */
-    errorSummary?: string | null;
-    errorSummaryStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 姓名为空
-     */
-    errNameRequired?: string | null;
-    errNameRequiredStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 姓名超长
-     */
-    errNameTooLong?: string | null;
-    errNameTooLongStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 邮箱为空
-     */
-    errEmailRequired?: string | null;
-    errEmailRequiredStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 邮箱格式错误
-     */
-    errEmailInvalid?: string | null;
-    errEmailInvalidStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 国家未选
-     */
-    errCountryRequired?: string | null;
-    errCountryRequiredStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 电话超长
-     */
-    errPhoneTooLong?: string | null;
-    errPhoneTooLongStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 公司超长
-     */
-    errCompanyTooLong?: string | null;
-    errCompanyTooLongStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 产品/型号超长
-     */
-    errProductTooLong?: string | null;
-    errProductTooLongStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 需求为空
-     */
-    errRequirementsRequired?: string | null;
-    errRequirementsRequiredStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 需求超长
-     */
-    errRequirementsTooLong?: string | null;
-    errRequirementsTooLongStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 提交太频繁
-     */
-    errRateLimited?: string | null;
-    errRateLimitedStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 服务器错误
-     */
-    errServer?: string | null;
-    errServerStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 网络失败
-     */
-    errNetwork?: string | null;
-    errNetworkStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 人机验证提示（预留）
-     */
-    captchaPrompt?: string | null;
-    captchaPromptStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 人机验证失败（预留）
-     */
-    captchaFailed?: string | null;
-    captchaFailedStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：联系页、产品页、联系弹窗和离线留言四种表单 › 隐藏陷阱字段的标签
-     */
-    honeypotLabel?: string | null;
-    honeypotLabelStyle?:
+    collapse?: string | null;
+    collapseStyle?:
       | {
           [k: string]: unknown;
         }
@@ -4458,14 +4687,6 @@ export interface SiteSetting {
       | null;
   };
   /**
-   * 前台位置：红色在线服务窗口、蓝色在线沟通面板接入的在线客服；不填时按离线处理。在 tawk.to 后台 Administration › Chat Widget 中查看
-   */
-  tawkPropertyId?: string | null;
-  /**
-   * 前台位置：同上。通常为 default 或一串字符
-   */
-  tawkWidgetId?: string | null;
-  /**
    * 前台位置：悬浮栏第 4 个按钮打开的窗口。留空时使用默认文案（输入框里的灰色提示）。
    */
   redPanel?: {
@@ -4474,19 +4695,6 @@ export interface SiteSetting {
      */
     title?: string | null;
     titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：悬浮栏第 4 个按钮打开的窗口 › 欢迎语
-     */
-    welcome?: string | null;
-    welcomeStyle?:
       | {
           [k: string]: unknown;
         }
@@ -4513,6 +4721,32 @@ export interface SiteSetting {
      */
     onlineStatus?: string | null;
     onlineStatusStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：悬浮栏第 4 个按钮打开的窗口 › 离线：状态
+     */
+    offlineStatus?: string | null;
+    offlineStatusStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：悬浮栏第 4 个按钮打开的窗口 › 欢迎语
+     */
+    welcome?: string | null;
+    welcomeStyle?:
       | {
           [k: string]: unknown;
         }
@@ -4574,19 +4808,6 @@ export interface SiteSetting {
       | boolean
       | null;
     /**
-     * 前台位置：悬浮栏第 4 个按钮打开的窗口 › 离线：状态
-     */
-    offlineStatus?: string | null;
-    offlineStatusStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
      * 前台位置：悬浮栏第 4 个按钮打开的窗口 › 离线：说明
      */
     offlineText?: string | null;
@@ -4630,32 +4851,6 @@ export interface SiteSetting {
    * 前台位置：悬浮栏第 6 个按钮打开的欢迎面板。留空时使用默认文案（输入框里的灰色提示）。
    */
   bluePanel?: {
-    /**
-     * 前台位置：悬浮栏第 6 个按钮打开的欢迎面板 › 面板朗读名
-     */
-    ariaLabel?: string | null;
-    ariaLabelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：悬浮栏第 6 个按钮打开的欢迎面板 › 关闭按钮朗读
-     */
-    closeLabel?: string | null;
-    closeLabelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：悬浮栏第 6 个按钮打开的欢迎面板 › 欢迎语
      */
@@ -4734,7 +4929,41 @@ export interface SiteSetting {
       | number
       | boolean
       | null;
+    /**
+     * 前台位置：悬浮栏第 6 个按钮打开的欢迎面板 › 面板朗读名
+     */
+    ariaLabel?: string | null;
+    ariaLabelStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：悬浮栏第 6 个按钮打开的欢迎面板 › 关闭按钮朗读
+     */
+    closeLabel?: string | null;
+    closeLabelStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
   };
+  /**
+   * 前台位置：红色在线服务窗口、蓝色在线沟通面板接入的在线客服；不填时按离线处理。在 tawk.to 后台 Administration › Chat Widget 中查看
+   */
+  tawkPropertyId?: string | null;
+  /**
+   * 前台位置：同上。通常为 default 或一串字符
+   */
+  tawkWidgetId?: string | null;
   /**
    * 前台位置：点击 WhatsApp 链接时预填的第一句话（不含客户信息）。留空时使用默认文案（输入框里的灰色提示）。
    */
@@ -7082,7 +7311,937 @@ export interface UiText {
 export interface HomePage {
   id: number;
   /**
-   * 前台位置：首页。拖动调整模块顺序；点下方“添加模块”可插入图片模块或图片网格（可以插多个）；取消“显示”后整个模块在前台隐藏；模块没有内容时也会自动隐藏
+   * V4 样稿默认隐藏首页顶部细条；右侧联系浮窗仍按原设置显示。
+   */
+  showTopBar?: boolean | null;
+  /**
+   * 前台位置：首页 › Banner。按顺序播放已启用的 Banner，每 5 秒切换一次
+   */
+  banners?: {
+    slides?:
+      | {
+          /**
+           * 前台位置：首页 › Banner › 主标题
+           */
+          title: string;
+          titleStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          /**
+           * 前台位置：首页 › Banner › 主标题上方
+           */
+          kicker?: string | null;
+          kickerHidden?: boolean | null;
+          kickerStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          /**
+           * 前台位置：首页 › Banner › 主标题下方。选填。留空不显示副标题。
+           */
+          subtitle?: string | null;
+          subtitleStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          /**
+           * 前台位置：首页 › Banner › 副标题下方。选填。留空不显示核心价值介绍。
+           */
+          description?: string | null;
+          descriptionStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          /**
+           * 前台位置：首页 › Banner › 行动按钮。指定跳转后留空显示 Learn More。沿用原按钮时使用原默认文案。
+           */
+          quoteButtonText?: string | null;
+          quoteButtonTextHidden?: boolean | null;
+          quoteButtonTextStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          /**
+           * 前台位置：首页 › Banner 图片、文字和按钮共用此链接
+           */
+          link?: {
+            type?: ('default' | 'none' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+            product?: (number | null) | Product;
+            caseStudy?: (number | null) | Case;
+            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+            url?: string | null;
+            newTab?: boolean | null;
+          };
+          /**
+           * 有图就用所选图片，两张图都留空时用默认实拍图。保存草稿看预览，发布后更新官网。建议 1920×800 px。
+           */
+          desktopImage?: (number | null) | Media;
+          /**
+           * 手机上优先显示这张图。想让手机跟随桌面图，请将此处留空。建议 1080×1440 px。
+           */
+          mobileImage?: (number | null) | Media;
+          /**
+           * 设为 0% 可关闭渐变遮罩。图片较亮、文字不易读时可调深一点。
+           */
+          overlay?: number | null;
+          enabled?: boolean | null;
+          mediaApproved?: boolean | null;
+          replacementNote?: string | null;
+          quoteLink?: {
+            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+            product?: (number | null) | Product;
+            caseStudy?: (number | null) | Case;
+            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+            url?: string | null;
+            newTab?: boolean | null;
+          };
+          productButtonText?: string | null;
+          productButtonTextHidden?: boolean | null;
+          productButtonTextStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          productLink?: {
+            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+            product?: (number | null) | Product;
+            caseStudy?: (number | null) | Case;
+            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+            url?: string | null;
+            newTab?: boolean | null;
+          };
+          product?: (number | null) | Product;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * 前台位置：首页 › 生产线。按产品管理顺序平铺已勾选的核心生产线。标题、简介、配图和 ALT 在产品管理的「首页产品卡片」维护。
+   */
+  productLines?: {
+    /**
+     * 前台位置：首页 › 生产线 › 模块标题
+     */
+    title?: string | null;
+    titleHidden?: boolean | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 生产线 › 模块说明
+     */
+    subtitle?: string | null;
+    subtitleHidden?: boolean | null;
+    subtitleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 生产线 › 卡片按钮
+     */
+    buttonText?: string | null;
+    buttonTextHidden?: boolean | null;
+    buttonTextStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 生产线 › 下方咨询按钮
+     */
+    inquiryButton?: string | null;
+    inquiryButtonHidden?: boolean | null;
+    inquiryButtonStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 生产线 › 咨询按钮
+     */
+    inquiryLink?: {
+      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+      product?: (number | null) | Product;
+      caseStudy?: (number | null) | Case;
+      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+      url?: string | null;
+      newTab?: boolean | null;
+    };
+    products?: (number | Product)[] | null;
+  };
+  /**
+   * 前台位置：首页 › 生产线下方的公司通栏、公司简介按钮下方的数字。数字样式与数值随每条数据一起设置。
+   */
+  companyStats?: {
+    /**
+     * 前台位置：首页 › 公司数据通栏 › 左侧身份标签
+     */
+    supplierLabel?: string | null;
+    supplierLabelHidden?: boolean | null;
+    supplierLabelStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 留空时显示全站公司名。此项只影响首页数据通栏。
+     */
+    companyName?: string | null;
+    companyNameHidden?: boolean | null;
+    companyNameStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 可拖动排序，最多 5 组。数值和英文说明都填写才会显示，发布前请确认数字准确。没有可展示的数据时，默认显示已确认的 20+ Countries & Regions、10+ R&D Engineers、300+ Enterprise Customers。如需隐藏整组，请在模块设置中关闭「公司数据通栏」。
+     */
+    stats?:
+      | {
+          value: string;
+          label: string;
+          valueStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          labelStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          source?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * 左侧显示标题、简介和按钮，右侧仅显示下方设置的一张图片。
+   */
+  aboutIntro?: {
+    /**
+     * 前台位置：首页 › 公司简介 › 标题
+     */
+    title?: string | null;
+    titleHidden?: boolean | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 公司简介 › 首页公司介绍。填写英文。留空使用示例中的默认文案。
+     */
+    summary?: string | null;
+    summaryStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 公司简介 › 按钮
+     */
+    buttonText?: string | null;
+    buttonTextHidden?: boolean | null;
+    buttonTextStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 公司简介按钮
+     */
+    buttonLink?: {
+      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+      product?: (number | null) | Product;
+      caseStudy?: (number | null) | Case;
+      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+      url?: string | null;
+      newTab?: boolean | null;
+    };
+    /**
+     * 前台位置：首页 › 公司简介 › 小标题
+     */
+    kicker?: string | null;
+    kickerHidden?: boolean | null;
+    kickerStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 公司简介 › 公司名标题。{companyName} 自动替换为全站设置里的公司名
+     */
+    companyTitle?: string | null;
+    companyTitleHidden?: boolean | null;
+    companyTitleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    tagsHidden?: boolean | null;
+    /**
+     * 逐条展开可隐藏；通过每行右侧的菜单可以删除。
+     */
+    tags?:
+      | {
+          label: string;
+          visible?: boolean | null;
+          labelStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * 前台位置：首页 › 公司简介 › 正文
+     */
+    body?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    bodyStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 公司简介。建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+     */
+    image?: (number | null) | Media;
+    /**
+     * 前台位置：首页 › 公司简介。“按用途默认”取主题里的默认比例
+     */
+    imageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+    /**
+     * 图框比例选“自定义…”时填写，例如 5:4、21:9
+     */
+    imageRatioCustom?: string | null;
+    /**
+     * 前台位置：首页 › 公司简介
+     */
+    imageFit?: ('default' | 'contain' | 'cover') | null;
+    /**
+     * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）。第一张为首图，拖动可排序。建议使用清晰横图 1600×1000 px；设备细节图可上传竖图 1000×1400 px。前台按数量自动排列，手机端收成单列。
+     */
+    photos?:
+      | {
+          /**
+           * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）。推荐横图 1600×1000 px 或竖图 1000×1400 px。默认完整显示。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+           */
+          image: number | Media;
+          /**
+           * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）。“按用途默认”取主题里的默认比例
+           */
+          imageRatio?:
+            ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+          /**
+           * 图框比例选“自定义…”时填写，例如 5:4、21:9
+           */
+          imageRatioCustom?: string | null;
+          /**
+           * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）
+           */
+          imageFit?: ('default' | 'contain' | 'cover') | null;
+          /**
+           * 显示在本图正下方，可说明设备、现场进度或交付情况。
+           */
+          caption?: string | null;
+          captionStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * 初始素材为默认实拍图。建议规格：1440×1200 px，主体居中。框内按比例裁切，可在媒体库调整焦点。选图会自动切换为使用上传素材。保存草稿后查看预览，发布后同步到首页。可手动切回默认实拍图。
+   */
+  factory?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+  };
+  factoryGallery?: {
+    /**
+     * 前台位置：首页 › 厂房展示 › 小标题
+     */
+    kicker?: string | null;
+    kickerHidden?: boolean | null;
+    kickerStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 厂房展示 › 标题
+     */
+    title?: string | null;
+    titleHidden?: boolean | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 厂房展示 › 副标题
+     */
+    subtitle?: string | null;
+    subtitleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 厂房展示（对下面所有图片生效；单张图片另选了比例时以单张为准）。“按用途默认”取主题里的默认比例
+     */
+    imagesRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+    /**
+     * 图框比例选“自定义…”时填写，例如 5:4、21:9
+     */
+    imagesRatioCustom?: string | null;
+    /**
+     * 前台位置：首页 › 厂房展示（对下面所有图片生效；单张图片另选了比例时以单张为准）
+     */
+    imagesFit?: ('default' | 'contain' | 'cover') | null;
+    /**
+     * 前台位置：首页 › 厂房展示。首页 V2 按文件名前缀匹配素材：F01–F06 为工厂，Q01–Q03 为质检和服务。编号后加短横线；F06、Q03 的链接填 YouTube 视频。
+     */
+    items?:
+      | {
+          /**
+           * 前台位置：首页 › 厂房展示。建议尺寸：1200×900 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
+           */
+          image: number | Media;
+          /**
+           * 前台位置：首页 › 厂房展示。“按用途默认”取主题里的默认比例
+           */
+          imageRatio?:
+            ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+          /**
+           * 图框比例选“自定义…”时填写，例如 5:4、21:9
+           */
+          imageRatioCustom?: string | null;
+          /**
+           * 前台位置：首页 › 厂房展示
+           */
+          imageFit?: ('default' | 'contain' | 'cover') | null;
+          /**
+           * 前台位置：首页 › 厂房展示 › 点击图片跳转
+           */
+          link?: {
+            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+            product?: (number | null) | Product;
+            caseStudy?: (number | null) | Case;
+            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+            url?: string | null;
+            newTab?: boolean | null;
+          };
+          id?: string | null;
+        }[]
+      | null;
+  };
+  services?: {
+    /**
+     * 前台位置：首页 › 需求与服务 › 模块标题
+     */
+    title?: string | null;
+    titleHidden?: boolean | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 需求与服务 › 模块副标题
+     */
+    subtitle?: string | null;
+    subtitleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 初始 5 项，图标从内置图标库选择；服务名称请按真实情况确认
+     */
+    items?:
+      | {
+          icon?:
+            | (
+                | 'factory'
+                | 'settings'
+                | 'clipboard-list'
+                | 'wrench'
+                | 'package'
+                | 'headset'
+                | 'truck'
+                | 'globe'
+                | 'shield-check'
+                | 'award'
+                | 'users'
+                | 'zap'
+              )
+            | null;
+          name: string;
+          nameStyle?:
+            | {
+                [k: string]: unknown;
+              }
+            | unknown[]
+            | string
+            | number
+            | boolean
+            | null;
+          /**
+           * 填写英文。留空使用示例中的默认文案。
+           */
+          description?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  machining?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+  };
+  fabrication?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+  };
+  assembly?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+  };
+  configuration?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+  };
+  factoryVideo?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+    videoUrl?: string | null;
+  };
+  inspection?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+  };
+  testing?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+  };
+  supportVideo?: {
+    status?: ('sample' | 'approved') | null;
+    image?: (number | null) | Media;
+    /**
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
+     */
+    alt?: string | null;
+    replacementNote?: string | null;
+    videoUrl?: string | null;
+  };
+  /**
+   * 前台位置：首页 › 客户案例。在「案例管理」打开对应案例，勾选「展示到首页」并发布。首页按案例管理中的顺序显示。
+   */
+  featuredCases?: {
+    /**
+     * 前台位置：首页 › 客户案例 › 标题
+     */
+    title?: string | null;
+    titleHidden?: boolean | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 客户案例 › 小标题
+     */
+    kicker?: string | null;
+    kickerHidden?: boolean | null;
+    kickerStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 客户案例 › 副标题
+     */
+    subtitle?: string | null;
+    subtitleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 客户案例 › 标题区查看全部
+     */
+    allButton?: string | null;
+    allButtonHidden?: boolean | null;
+    allButtonStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 客户案例 › 查看全部
+     */
+    allLink?: {
+      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+      product?: (number | null) | Product;
+      caseStudy?: (number | null) | Case;
+      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+      url?: string | null;
+      newTab?: boolean | null;
+    };
+    /**
+     * 前台位置：首页 › 客户案例 › 卡片链接
+     */
+    cardButton?: string | null;
+    cardButtonHidden?: boolean | null;
+    cardButtonStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    cases?: (number | Case)[] | null;
+  };
+  standalone?: {
+    /**
+     * 前台位置：首页 › 代表性单机设备 › 标题。填写英文。留空使用示例中的默认文案。
+     */
+    title?: string | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 代表性单机设备 › 说明。填写英文。留空使用示例中的默认文案。
+     */
+    subtitle?: string | null;
+    subtitleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  /**
+   * 在「文章管理」选择已发布文章，勾选「展示到首页」。首页按发布时间从新到旧显示。
+   */
+  guides?: {
+    /**
+     * 前台位置：首页 › 文章中心 › 标题。填写英文。留空使用示例中的默认文案。
+     */
+    title?: string | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 文章中心 › 说明。填写英文。留空使用示例中的默认文案。
+     */
+    subtitle?: string | null;
+    subtitleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 文章中心 › 查看所有文章。填写英文。留空使用示例中的默认文案。
+     */
+    buttonText?: string | null;
+    buttonTextStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  /**
+   * 首页底部询价区独立设置，留空显示输入框中的默认文案。
+   */
+  inquiry?: {
+    /**
+     * 前台位置：首页 › 首页询价 › 标题
+     */
+    title?: string | null;
+    titleHidden?: boolean | null;
+    titleStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 首页询价 › 说明
+     */
+    text?: string | null;
+    textHidden?: boolean | null;
+    textStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 首页询价 › 按钮
+     */
+    buttonText?: string | null;
+    buttonTextHidden?: boolean | null;
+    buttonTextStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：首页 › 首页询价按钮
+     */
+    link?: {
+      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
+      product?: (number | null) | Product;
+      caseStudy?: (number | null) | Case;
+      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
+      url?: string | null;
+      newTab?: boolean | null;
+    };
+    /**
+     * 前台位置：首页 › 首页询价 › WhatsApp 按钮文字。填写英文。留空使用示例中的默认文案。
+     */
+    whatsappText?: string | null;
+    whatsappTextStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    custom?: boolean | null;
+  };
+  /**
+   * 上方内容按首页实际展示顺序排列。厂房展示仅保留旧设置，首页单图请在「关于我们」中更换。
    */
   sections?:
     | {
@@ -7092,7 +8251,6 @@ export interface HomePage {
           | 'companyStats'
           | 'aboutIntro'
           | 'factoryGallery'
-          | 'services'
           | 'featuredCases'
           | 'imageBanner'
           | 'imageGrid';
@@ -7193,930 +8351,6 @@ export interface HomePage {
         id?: string | null;
       }[]
     | null;
-  /**
-   * V4 样稿默认隐藏首页顶部细条；右侧联系浮窗仍按原设置显示。
-   */
-  showTopBar?: boolean | null;
-  /**
-   * 前台位置：首页 › Banner。按顺序播放已启用的 Banner，每 5 秒切换一次
-   */
-  banners?: {
-    slides?:
-      | {
-          /**
-           * 桌面 1920×1080，手机 960×1200。文字区预留空间；ALT 在媒体库维护。
-           */
-          mediaApproved?: boolean | null;
-          /**
-           * 填写英文。留空使用示例中的默认文案。
-           */
-          replacementNote?: string | null;
-          enabled?: boolean | null;
-          /**
-           * 建议使用 1920×800 px 的高清原图。每张图会按自身比例完整铺满页面宽度，高度随图片变化。
-           */
-          desktopImage?: (number | null) | Media;
-          /**
-           * 建议 1080×1440 px。不填时使用桌面图。图片按原比例完整显示，图上放不下文字时，文字和按钮排到图片下方。
-           */
-          mobileImage?: (number | null) | Media;
-          /**
-           * 设为 0% 可关闭渐变遮罩。图片较亮、文字不易读时可调深一点。
-           */
-          overlay?: number | null;
-          kicker?: string | null;
-          kickerHidden?: boolean | null;
-          kickerStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          title: string;
-          titleStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          subtitle?: string | null;
-          /**
-           * 填写英文。留空使用示例中的默认文案。
-           */
-          description?: string | null;
-          subtitleStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          /**
-           * 进入联系页并带入关联产品
-           */
-          quoteButtonText?: string | null;
-          quoteButtonTextHidden?: boolean | null;
-          quoteButtonTextStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          /**
-           * 前台位置：首页 › Banner 报价按钮
-           */
-          quoteLink?: {
-            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-            product?: (number | null) | Product;
-            caseStudy?: (number | null) | Case;
-            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-            url?: string | null;
-            newTab?: boolean | null;
-          };
-          /**
-           * 进入关联产品详情；没有已发布的关联产品时进入产品列表。
-           */
-          productButtonText?: string | null;
-          productButtonTextHidden?: boolean | null;
-          productButtonTextStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          /**
-           * 前台位置：首页 › Banner 产品按钮
-           */
-          productLink?: {
-            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-            product?: (number | null) | Product;
-            caseStudy?: (number | null) | Case;
-            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-            url?: string | null;
-            newTab?: boolean | null;
-          };
-          /**
-           * “查看产品”链接自动取该产品的网址
-           */
-          product?: (number | null) | Product;
-          /**
-           * 前台位置：首页 › Banner 图片、文字和按钮共用此链接
-           */
-          link?: {
-            type?: ('default' | 'none' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-            product?: (number | null) | Product;
-            caseStudy?: (number | null) | Case;
-            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-            url?: string | null;
-            newTab?: boolean | null;
-          };
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * 前台位置：首页 › Solutions for Your Requirements
-   */
-  services?: {
-    /**
-     * 前台位置：首页 › 需求与服务 › 模块标题
-     */
-    title?: string | null;
-    titleHidden?: boolean | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 需求与服务 › 模块副标题
-     */
-    subtitle?: string | null;
-    subtitleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 初始 6 项，图标从内置图标库选择；服务名称请按真实情况确认
-     */
-    items?:
-      | {
-          icon?:
-            | (
-                | 'factory'
-                | 'settings'
-                | 'clipboard-list'
-                | 'wrench'
-                | 'package'
-                | 'headset'
-                | 'truck'
-                | 'globe'
-                | 'shield-check'
-                | 'award'
-                | 'users'
-                | 'zap'
-              )
-            | null;
-          name: string;
-          nameStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          /**
-           * 填写英文。留空使用示例中的默认文案。
-           */
-          description?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * 前台位置：首页 › 公司数据通栏。可以为这里单独设置公司名或隐藏公司名
-   */
-  companyStats?: {
-    /**
-     * 前台位置：首页 › 公司数据通栏 › 左侧身份标签。如是生产厂家，改为 Food Processing Machinery Manufacturer
-     */
-    supplierLabel?: string | null;
-    supplierLabelHidden?: boolean | null;
-    supplierLabelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 留空时显示全站公司名。此项只影响首页数据通栏。
-     */
-    companyName?: string | null;
-    companyNameHidden?: boolean | null;
-    companyNameStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 最多 5 组，例如 15+ / Years in Business
-     */
-    stats?:
-      | {
-          value: string;
-          label: string;
-          valueStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          labelStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          /**
-           * 记录可核实的来源。留空时该数字不会出现在首页。
-           */
-          source?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * 前台位置：首页 › About Us
-   */
-  aboutIntro?: {
-    /**
-     * 前台位置：首页 › 公司简介 › 小标题
-     */
-    kicker?: string | null;
-    kickerHidden?: boolean | null;
-    kickerStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 公司简介 › 标题
-     */
-    title?: string | null;
-    titleHidden?: boolean | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 公司简介 › 公司名标题。{companyName} 自动替换为全站设置里的公司名
-     */
-    companyTitle?: string | null;
-    companyTitleHidden?: boolean | null;
-    companyTitleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 公司简介 › 按钮
-     */
-    buttonText?: string | null;
-    buttonTextHidden?: boolean | null;
-    buttonTextStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 公司简介按钮
-     */
-    buttonLink?: {
-      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-      product?: (number | null) | Product;
-      caseStudy?: (number | null) | Case;
-      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-      url?: string | null;
-      newTab?: boolean | null;
-    };
-    tagsHidden?: boolean | null;
-    /**
-     * 逐条展开可隐藏；通过每行右侧的菜单可以删除。
-     */
-    tags?:
-      | {
-          label: string;
-          visible?: boolean | null;
-          labelStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    summary?: string | null;
-    /**
-     * 前台位置：首页 › 公司简介 › 正文
-     */
-    body?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    bodyStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 公司简介。建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
-     */
-    image?: (number | null) | Media;
-    /**
-     * 前台位置：首页 › 公司简介。“按用途默认”取主题里的默认比例
-     */
-    imageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-    /**
-     * 图框比例选“自定义…”时填写，例如 5:4、21:9
-     */
-    imageRatioCustom?: string | null;
-    /**
-     * 前台位置：首页 › 公司简介
-     */
-    imageFit?: ('default' | 'contain' | 'cover') | null;
-    /**
-     * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）。第一张为首图，拖动可排序。建议使用清晰横图 1600×1000 px；设备细节图可上传竖图 1000×1400 px。前台按数量自动排列，手机端收成单列。
-     */
-    photos?:
-      | {
-          /**
-           * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）。推荐横图 1600×1000 px 或竖图 1000×1400 px。默认完整显示。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
-           */
-          image: number | Media;
-          /**
-           * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）。“按用途默认”取主题里的默认比例
-           */
-          imageRatio?:
-            ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-          /**
-           * 图框比例选“自定义…”时填写，例如 5:4、21:9
-           */
-          imageRatioCustom?: string | null;
-          /**
-           * 前台位置：首页 › 公司简介右侧图集（留空沿用现有单图或关于我们图集）
-           */
-          imageFit?: ('default' | 'contain' | 'cover') | null;
-          /**
-           * 显示在本图正下方，可说明设备、现场进度或交付情况。
-           */
-          caption?: string | null;
-          captionStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * 前台位置：首页 › Factory & Workshop。初始 6 张，桌面 3 列 2 行
-   */
-  factoryGallery?: {
-    /**
-     * 前台位置：首页 › 厂房展示 › 小标题
-     */
-    kicker?: string | null;
-    kickerHidden?: boolean | null;
-    kickerStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 厂房展示 › 标题
-     */
-    title?: string | null;
-    titleHidden?: boolean | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 厂房展示 › 副标题
-     */
-    subtitle?: string | null;
-    subtitleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 厂房展示（对下面所有图片生效；单张图片另选了比例时以单张为准）。“按用途默认”取主题里的默认比例
-     */
-    imagesRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-    /**
-     * 图框比例选“自定义…”时填写，例如 5:4、21:9
-     */
-    imagesRatioCustom?: string | null;
-    /**
-     * 前台位置：首页 › 厂房展示（对下面所有图片生效；单张图片另选了比例时以单张为准）
-     */
-    imagesFit?: ('default' | 'contain' | 'cover') | null;
-    /**
-     * 前台位置：首页 › 厂房展示。首页 V2 按文件名前缀匹配素材：F01–F06 为工厂，Q01–Q03 为质检和服务。编号后加短横线；F06、Q03 的链接填 YouTube 视频。
-     */
-    items?:
-      | {
-          /**
-           * 前台位置：首页 › 厂房展示。建议尺寸：1200×900 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
-           */
-          image: number | Media;
-          /**
-           * 前台位置：首页 › 厂房展示。“按用途默认”取主题里的默认比例
-           */
-          imageRatio?:
-            ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-          /**
-           * 图框比例选“自定义…”时填写，例如 5:4、21:9
-           */
-          imageRatioCustom?: string | null;
-          /**
-           * 前台位置：首页 › 厂房展示
-           */
-          imageFit?: ('default' | 'contain' | 'cover') | null;
-          /**
-           * 前台位置：首页 › 厂房展示 › 点击图片跳转
-           */
-          link?: {
-            type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-            product?: (number | null) | Product;
-            caseStudy?: (number | null) | Case;
-            page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-            url?: string | null;
-            newTab?: boolean | null;
-          };
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * 前台位置：首页 › 生产线。按产品管理顺序展示首页 V2 指定的四条已发布核心生产线。缺图时显示带标记的素材样板。
-   */
-  productLines?: {
-    /**
-     * 前台位置：首页 › 生产线 › 模块标题
-     */
-    title?: string | null;
-    titleHidden?: boolean | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 生产线 › 模块说明
-     */
-    subtitle?: string | null;
-    subtitleHidden?: boolean | null;
-    subtitleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 生产线 › 卡片按钮
-     */
-    buttonText?: string | null;
-    buttonTextHidden?: boolean | null;
-    buttonTextStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 生产线 › 下方咨询按钮
-     */
-    inquiryButton?: string | null;
-    inquiryButtonHidden?: boolean | null;
-    inquiryButtonStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 生产线 › 咨询按钮
-     */
-    inquiryLink?: {
-      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-      product?: (number | null) | Product;
-      caseStudy?: (number | null) | Case;
-      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-      url?: string | null;
-      newTab?: boolean | null;
-    };
-    products?: (number | Product)[] | null;
-  };
-  /**
-   * 前台位置：首页 › Customer Case Studies。在「案例管理」打开对应案例，勾选「展示到首页」并发布。首页按案例管理中的顺序显示。
-   */
-  featuredCases?: {
-    /**
-     * 前台位置：首页 › 客户案例 › 小标题
-     */
-    kicker?: string | null;
-    kickerHidden?: boolean | null;
-    kickerStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 客户案例 › 标题
-     */
-    title?: string | null;
-    titleHidden?: boolean | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 客户案例 › 副标题
-     */
-    subtitle?: string | null;
-    subtitleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 客户案例 › 卡片链接
-     */
-    cardButton?: string | null;
-    cardButtonHidden?: boolean | null;
-    cardButtonStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 客户案例 › 底部按钮
-     */
-    allButton?: string | null;
-    allButtonHidden?: boolean | null;
-    allButtonStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 客户案例 › 查看全部
-     */
-    allLink?: {
-      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-      product?: (number | null) | Product;
-      caseStudy?: (number | null) | Case;
-      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-      url?: string | null;
-      newTab?: boolean | null;
-    };
-    cases?: (number | Case)[] | null;
-  };
-  /**
-   * V4 首页底部询价区。关闭独立设置时，跟随全站设置里的报价引导条。
-   */
-  inquiry?: {
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    whatsappText?: string | null;
-    custom?: boolean | null;
-    /**
-     * 前台位置：首页 › 首页询价 › 标题
-     */
-    title?: string | null;
-    titleHidden?: boolean | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 首页询价 › 说明
-     */
-    text?: string | null;
-    textHidden?: boolean | null;
-    textStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 首页询价 › 按钮
-     */
-    buttonText?: string | null;
-    buttonTextHidden?: boolean | null;
-    buttonTextStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
-     * 前台位置：首页 › 首页询价按钮
-     */
-    link?: {
-      type?: ('default' | 'product' | 'caseStudy' | 'page' | 'custom') | null;
-      product?: (number | null) | Product;
-      caseStudy?: (number | null) | Case;
-      page?: ('/' | '/products/' | '/case-studies/' | '/about/' | '/contact/') | null;
-      url?: string | null;
-      newTab?: boolean | null;
-    };
-  };
-  standalone?: {
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    title?: string | null;
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    subtitle?: string | null;
-  };
-  guides?: {
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    title?: string | null;
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    subtitle?: string | null;
-    /**
-     * 填写英文。留空使用示例中的默认文案。
-     */
-    buttonText?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  factory?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  machining?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  fabrication?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  assembly?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  configuration?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：16:9 封面及 1920×1080 视频。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  factoryVideo?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-    videoUrl?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  inspection?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：1200×900，4:3。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  testing?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-  };
-  /**
-   * 初始素材为 SAMPLE。建议规格：16:9 封面及 1920×1080 视频。确认真实素材后再切换状态，留空时显示示意图。
-   */
-  supportVideo?: {
-    status?: ('sample' | 'approved') | null;
-    image?: (number | null) | Media;
-    /**
-     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
-     */
-    alt?: string | null;
-    /**
-     * 仅在后台显示。描述拍摄内容、构图和替换要求。
-     */
-    replacementNote?: string | null;
-    videoUrl?: string | null;
-  };
   /**
    * 只影响首页在三个地方的显示：Google 搜索结果里的标题和摘要、浏览器标签页上的名字、把链接发到 WhatsApp / Facebook 时的预览卡片。不填会自动用页面标题和简介，一般不用改。
    */
@@ -8224,20 +8458,6 @@ export interface AboutPage {
     | null;
   intro?: {
     /**
-     * 前台位置：关于我们 › 公司介绍 › 小标题
-     */
-    kicker?: string | null;
-    kickerHidden?: boolean | null;
-    kickerStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    /**
      * 前台位置：关于我们 › 公司介绍 › 标题
      */
     title?: string | null;
@@ -8252,11 +8472,11 @@ export interface AboutPage {
       | boolean
       | null;
     /**
-     * 前台位置：关于我们 › 公司介绍 › 按钮
+     * 前台位置：关于我们 › 公司介绍 › 小标题
      */
-    buttonText?: string | null;
-    buttonTextHidden?: boolean | null;
-    buttonTextStyle?:
+    kicker?: string | null;
+    kickerHidden?: boolean | null;
+    kickerStyle?:
       | {
           [k: string]: unknown;
         }
@@ -8284,6 +8504,20 @@ export interface AboutPage {
       [k: string]: unknown;
     } | null;
     bodyStyle?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    /**
+     * 前台位置：关于我们 › 公司介绍 › 按钮
+     */
+    buttonText?: string | null;
+    buttonTextHidden?: boolean | null;
+    buttonTextStyle?:
       | {
           [k: string]: unknown;
         }
@@ -8637,26 +8871,6 @@ export interface ProductsPage {
     | boolean
     | null;
   /**
-   * 前台位置：产品列表 › 生产线列表图。默认按原图宽高比显示，选择固定比例可统一图框。
-   */
-  listImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
-  /**
-   * 图框比例选“自定义…”时填写，例如 5:4、21:9
-   */
-  listImageRatioCustom?: string | null;
-  /**
-   * 前台位置：产品列表 › 生产线列表图
-   */
-  listImageFit?: ('default' | 'contain' | 'cover') | null;
-  /**
-   * 前台位置：产品列表 › 电脑和平板上图片的宽度。手机上图片始终在上方占满一行
-   */
-  listImageWidth?: ('default' | '40' | '50' | '60') | null;
-  /**
-   * 前台位置：产品列表 › 电脑和平板上图片在左边还是右边
-   */
-  listImagePosition?: ('alternate' | 'left' | 'right') | null;
-  /**
    * 前台位置：产品列表 › 分类、卡片和空列表。留空时使用默认文案（输入框里的灰色提示）。
    */
   listTexts?: {
@@ -8753,6 +8967,26 @@ export interface ProductsPage {
       | boolean
       | null;
   };
+  /**
+   * 前台位置：产品列表 › 生产线列表图。默认按原图宽高比显示，选择固定比例可统一图框。
+   */
+  listImageRatio?: ('default' | '4/3' | '1/1' | '3/2' | '16/9' | '3/4' | '2/3' | '9/16' | 'custom' | 'original') | null;
+  /**
+   * 图框比例选“自定义…”时填写，例如 5:4、21:9
+   */
+  listImageRatioCustom?: string | null;
+  /**
+   * 前台位置：产品列表 › 生产线列表图
+   */
+  listImageFit?: ('default' | 'contain' | 'cover') | null;
+  /**
+   * 前台位置：产品列表 › 电脑和平板上图片的宽度。手机上图片始终在上方占满一行
+   */
+  listImageWidth?: ('default' | '40' | '50' | '60') | null;
+  /**
+   * 前台位置：产品列表 › 电脑和平板上图片在左边还是右边
+   */
+  listImagePosition?: ('alternate' | 'left' | 'right') | null;
   /**
    * 每个产品添加一张卡片。留空标题时显示产品名称。这里只修改产品列表的图片和文字，详情页内容在「产品管理」修改。
    */
@@ -9008,7 +9242,7 @@ export interface CasesPage {
 export interface ContactPage {
   id: number;
   /**
-   * 前台位置：联系我们 › 页面主标题
+   * 前台位置：联系我们 › 页面标题及联系方式 › 页面主标题
    */
   title?: string | null;
   titleStyle?:
@@ -9021,7 +9255,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 小标题
+   * 前台位置：联系我们 › 页面标题及联系方式 › 小标题
    */
   kicker?: string | null;
   kickerHidden?: boolean | null;
@@ -9035,7 +9269,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 标题
+   * 前台位置：联系我们 › 页面标题及联系方式 › 标题
    */
   heading?: string | null;
   headingHidden?: boolean | null;
@@ -9049,7 +9283,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 简介
+   * 前台位置：联系我们 › 页面标题及联系方式 › 简介
    */
   intro?: string | null;
   introStyle?:
@@ -9062,21 +9296,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 表单标题
-   */
-  formTitle?: string | null;
-  formTitleHidden?: boolean | null;
-  formTitleStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  /**
-   * 前台位置：联系我们 › 联系项：邮箱
+   * 前台位置：联系我们 › 页面标题及联系方式 › 联系项：邮箱
    */
   emailLabel?: string | null;
   emailLabelStyle?:
@@ -9089,7 +9309,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 联系项：电话
+   * 前台位置：联系我们 › 页面标题及联系方式 › 联系项：电话
    */
   phoneLabel?: string | null;
   phoneLabelStyle?:
@@ -9102,7 +9322,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 联系项：WhatsApp
+   * 前台位置：联系我们 › 页面标题及联系方式 › 联系项：WhatsApp
    */
   whatsappLabel?: string | null;
   whatsappLabelStyle?:
@@ -9115,7 +9335,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 联系项：电话与 WhatsApp 相同时
+   * 前台位置：联系我们 › 页面标题及联系方式 › 联系项：电话与 WhatsApp 相同时
    */
   phoneWhatsappLabel?: string | null;
   phoneWhatsappLabelStyle?:
@@ -9128,7 +9348,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 联系项：地址
+   * 前台位置：联系我们 › 页面标题及联系方式 › 联系项：地址
    */
   addressLabel?: string | null;
   addressLabelStyle?:
@@ -9141,7 +9361,7 @@ export interface ContactPage {
     | boolean
     | null;
   /**
-   * 前台位置：联系我们 › 联系项：办公时间
+   * 前台位置：联系我们 › 页面标题及联系方式 › 联系项：办公时间
    */
   hoursLabel?: string | null;
   hoursLabelStyle?:
@@ -9169,6 +9389,20 @@ export interface ContactPage {
    * 前台位置：联系我们 › 联系方式下方
    */
   imageFit?: ('default' | 'contain' | 'cover') | null;
+  /**
+   * 前台位置：联系我们 › 询盘表单 › 表单标题
+   */
+  formTitle?: string | null;
+  formTitleHidden?: boolean | null;
+  formTitleStyle?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   /**
    * 只影响联系我们在三个地方的显示：Google 搜索结果里的标题和摘要、浏览器标签页上的名字、把链接发到 WhatsApp / Facebook 时的预览卡片。不填会自动用页面标题和简介，一般不用改。
    */
@@ -9199,9 +9433,35 @@ export interface ContactPage {
  * via the `definition` "site-settings_select".
  */
 export interface SiteSettingsSelect<T extends boolean = true> {
+  email?: T;
+  emailStyle?: T;
+  whatsapp?: T;
+  whatsappStyle?: T;
+  phone?: T;
+  phoneStyle?: T;
+  address?: T;
+  addressStyle?: T;
+  officeHours?: T;
+  officeHoursStyle?: T;
+  logo?: T;
   companyName?: T;
   companyNameStyle?: T;
-  logo?: T;
+  navLabels?:
+    | T
+    | {
+        home?: T;
+        homeStyle?: T;
+        products?: T;
+        productsStyle?: T;
+        about?: T;
+        aboutStyle?: T;
+        cases?: T;
+        casesStyle?: T;
+        blog?: T;
+        blogStyle?: T;
+        contact?: T;
+        contactStyle?: T;
+      };
   headerLayout?:
     | T
     | {
@@ -9215,8 +9475,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         navFontSize?: T;
         navGap?: T;
       };
-  footerIntro?: T;
-  footerIntroStyle?: T;
   breadcrumbLayout?:
     | T
     | {
@@ -9224,77 +9482,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         fontSize?: T;
         fontSizeMobile?: T;
       };
-  email?: T;
-  emailStyle?: T;
-  phone?: T;
-  whatsapp?: T;
-  address?: T;
-  officeHours?: T;
-  phoneStyle?: T;
-  whatsappStyle?: T;
-  addressStyle?: T;
-  officeHoursStyle?: T;
-  facebook?: T;
-  instagram?: T;
-  tiktok?: T;
-  youtube?: T;
-  linkedin?: T;
-  navLabels?:
-    | T
-    | {
-        home?: T;
-        homeStyle?: T;
-        about?: T;
-        aboutStyle?: T;
-        products?: T;
-        productsStyle?: T;
-        cases?: T;
-        casesStyle?: T;
-        blog?: T;
-        blogStyle?: T;
-        contact?: T;
-        contactStyle?: T;
-      };
-  floatingTools?:
-    | T
-    | {
-        region?: T;
-        regionStyle?: T;
-        email?: T;
-        emailStyle?: T;
-        phone?: T;
-        phoneStyle?: T;
-        contact?: T;
-        contactStyle?: T;
-        chat?: T;
-        chatStyle?: T;
-        top?: T;
-        topStyle?: T;
-        blue?: T;
-        blueStyle?: T;
-        expand?: T;
-        expandStyle?: T;
-        collapse?: T;
-        collapseStyle?: T;
-      };
-  contactBand?:
-    | T
-    | {
-        title?: T;
-        titleHidden?: T;
-        titleStyle?: T;
-        text?: T;
-        textHidden?: T;
-        textStyle?: T;
-        buttonText?: T;
-        buttonTextHidden?: T;
-        buttonTextStyle?: T;
-      };
   formTexts?:
     | T
     | {
         requiredNote?: T;
         requiredNoteStyle?: T;
+        productPrefill?: T;
+        productPrefillStyle?: T;
         nameLabel?: T;
         nameLabelStyle?: T;
         namePlaceholder?: T;
@@ -9323,24 +9517,26 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         productPlaceholderStyle?: T;
         productPagePlaceholder?: T;
         productPagePlaceholderStyle?: T;
-        productPrefill?: T;
-        productPrefillStyle?: T;
         requirementsLabel?: T;
         requirementsLabelStyle?: T;
         requirementsPlaceholder?: T;
         requirementsPlaceholderStyle?: T;
-        privacyNote?: T;
-        privacyNoteStyle?: T;
-        privacyLinkText?: T;
-        privacyLinkTextStyle?: T;
+        captchaPrompt?: T;
+        captchaPromptStyle?: T;
+        captchaFailed?: T;
+        captchaFailedStyle?: T;
+        errorSummary?: T;
+        errorSummaryStyle?: T;
         submitInquiry?: T;
         submitInquiryStyle?: T;
         submitMessage?: T;
         submitMessageStyle?: T;
         sending?: T;
         sendingStyle?: T;
-        errorSummary?: T;
-        errorSummaryStyle?: T;
+        privacyNote?: T;
+        privacyNoteStyle?: T;
+        privacyLinkText?: T;
+        privacyLinkTextStyle?: T;
         errNameRequired?: T;
         errNameRequiredStyle?: T;
         errNameTooLong?: T;
@@ -9367,26 +9563,64 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         errServerStyle?: T;
         errNetwork?: T;
         errNetworkStyle?: T;
-        captchaPrompt?: T;
-        captchaPromptStyle?: T;
-        captchaFailed?: T;
-        captchaFailedStyle?: T;
         honeypotLabel?: T;
         honeypotLabelStyle?: T;
       };
-  tawkPropertyId?: T;
-  tawkWidgetId?: T;
+  contactBand?:
+    | T
+    | {
+        title?: T;
+        titleHidden?: T;
+        titleStyle?: T;
+        text?: T;
+        textHidden?: T;
+        textStyle?: T;
+        buttonText?: T;
+        buttonTextHidden?: T;
+        buttonTextStyle?: T;
+      };
+  footerIntro?: T;
+  footerIntroStyle?: T;
+  facebook?: T;
+  instagram?: T;
+  tiktok?: T;
+  youtube?: T;
+  linkedin?: T;
+  floatingTools?:
+    | T
+    | {
+        email?: T;
+        emailStyle?: T;
+        phone?: T;
+        phoneStyle?: T;
+        contact?: T;
+        contactStyle?: T;
+        chat?: T;
+        chatStyle?: T;
+        top?: T;
+        topStyle?: T;
+        blue?: T;
+        blueStyle?: T;
+        region?: T;
+        regionStyle?: T;
+        expand?: T;
+        expandStyle?: T;
+        collapse?: T;
+        collapseStyle?: T;
+      };
   redPanel?:
     | T
     | {
         title?: T;
         titleStyle?: T;
-        welcome?: T;
-        welcomeStyle?: T;
         connecting?: T;
         connectingStyle?: T;
         onlineStatus?: T;
         onlineStatusStyle?: T;
+        offlineStatus?: T;
+        offlineStatusStyle?: T;
+        welcome?: T;
+        welcomeStyle?: T;
         onlineText?: T;
         onlineTextStyle?: T;
         startChat?: T;
@@ -9395,8 +9629,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         openingStyle?: T;
         chatPrivacy?: T;
         chatPrivacyStyle?: T;
-        offlineStatus?: T;
-        offlineStatusStyle?: T;
         offlineText?: T;
         offlineTextStyle?: T;
         failedText?: T;
@@ -9407,10 +9639,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   bluePanel?:
     | T
     | {
-        ariaLabel?: T;
-        ariaLabelStyle?: T;
-        closeLabel?: T;
-        closeLabelStyle?: T;
         welcome?: T;
         welcomeStyle?: T;
         enterChat?: T;
@@ -9423,7 +9651,13 @@ export interface SiteSettingsSelect<T extends boolean = true> {
         failedTextStyle?: T;
         failedButton?: T;
         failedButtonStyle?: T;
+        ariaLabel?: T;
+        ariaLabelStyle?: T;
+        closeLabel?: T;
+        closeLabelStyle?: T;
       };
+  tawkPropertyId?: T;
+  tawkWidgetId?: T;
   whatsappTexts?:
     | T
     | {
@@ -9923,38 +10157,25 @@ export interface UiTextsSelect<T extends boolean = true> {
  * via the `definition` "home-page_select".
  */
 export interface HomePageSelect<T extends boolean = true> {
-  sections?:
+  showTopBar?: T;
+  banners?:
     | T
     | {
-        module?: T;
-        visible?: T;
-        device?: T;
-        background?: T;
-        backgroundColor?: T;
-        backgroundImage?: T;
-        backgroundOverlay?: T;
-        desktopImage?: T;
-        mobileImage?: T;
-        columns?: T;
-        mobileColumns?: T;
-        height?: T;
-        mobileHeight?: T;
-        imageWidth?: T;
-        link?:
+        slides?:
           | T
           | {
-              type?: T;
-              product?: T;
-              caseStudy?: T;
-              page?: T;
-              url?: T;
-              newTab?: T;
-            };
-        gridItems?:
-          | T
-          | {
-              image?: T;
-              mobileImage?: T;
+              title?: T;
+              titleStyle?: T;
+              kicker?: T;
+              kickerHidden?: T;
+              kickerStyle?: T;
+              subtitle?: T;
+              subtitleStyle?: T;
+              description?: T;
+              descriptionStyle?: T;
+              quoteButtonText?: T;
+              quoteButtonTextHidden?: T;
+              quoteButtonTextStyle?: T;
               link?:
                 | T
                 | {
@@ -9965,34 +10186,12 @@ export interface HomePageSelect<T extends boolean = true> {
                     url?: T;
                     newTab?: T;
                   };
-              id?: T;
-            };
-        id?: T;
-      };
-  showTopBar?: T;
-  banners?:
-    | T
-    | {
-        slides?:
-          | T
-          | {
-              mediaApproved?: T;
-              replacementNote?: T;
-              enabled?: T;
               desktopImage?: T;
               mobileImage?: T;
               overlay?: T;
-              kicker?: T;
-              kickerHidden?: T;
-              kickerStyle?: T;
-              title?: T;
-              titleStyle?: T;
-              subtitle?: T;
-              description?: T;
-              subtitleStyle?: T;
-              quoteButtonText?: T;
-              quoteButtonTextHidden?: T;
-              quoteButtonTextStyle?: T;
+              enabled?: T;
+              mediaApproved?: T;
+              replacementNote?: T;
               quoteLink?:
                 | T
                 | {
@@ -10017,36 +10216,35 @@ export interface HomePageSelect<T extends boolean = true> {
                     newTab?: T;
                   };
               product?: T;
-              link?:
-                | T
-                | {
-                    type?: T;
-                    product?: T;
-                    caseStudy?: T;
-                    page?: T;
-                    url?: T;
-                    newTab?: T;
-                  };
               id?: T;
             };
       };
-  services?:
+  productLines?:
     | T
     | {
         title?: T;
         titleHidden?: T;
         titleStyle?: T;
         subtitle?: T;
+        subtitleHidden?: T;
         subtitleStyle?: T;
-        items?:
+        buttonText?: T;
+        buttonTextHidden?: T;
+        buttonTextStyle?: T;
+        inquiryButton?: T;
+        inquiryButtonHidden?: T;
+        inquiryButtonStyle?: T;
+        inquiryLink?:
           | T
           | {
-              icon?: T;
-              name?: T;
-              nameStyle?: T;
-              description?: T;
-              id?: T;
+              type?: T;
+              product?: T;
+              caseStudy?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
             };
+        products?: T;
       };
   companyStats?:
     | T
@@ -10071,15 +10269,11 @@ export interface HomePageSelect<T extends boolean = true> {
   aboutIntro?:
     | T
     | {
-        kicker?: T;
-        kickerHidden?: T;
-        kickerStyle?: T;
         title?: T;
         titleHidden?: T;
         titleStyle?: T;
-        companyTitle?: T;
-        companyTitleHidden?: T;
-        companyTitleStyle?: T;
+        summary?: T;
+        summaryStyle?: T;
         buttonText?: T;
         buttonTextHidden?: T;
         buttonTextStyle?: T;
@@ -10093,6 +10287,12 @@ export interface HomePageSelect<T extends boolean = true> {
               url?: T;
               newTab?: T;
             };
+        kicker?: T;
+        kickerHidden?: T;
+        kickerStyle?: T;
+        companyTitle?: T;
+        companyTitleHidden?: T;
+        companyTitleStyle?: T;
         tagsHidden?: T;
         tags?:
           | T
@@ -10102,7 +10302,6 @@ export interface HomePageSelect<T extends boolean = true> {
               labelStyle?: T;
               id?: T;
             };
-        summary?: T;
         body?: T;
         bodyStyle?: T;
         image?: T;
@@ -10120,6 +10319,14 @@ export interface HomePageSelect<T extends boolean = true> {
               captionStyle?: T;
               id?: T;
             };
+      };
+  factory?:
+    | T
+    | {
+        status?: T;
+        image?: T;
+        alt?: T;
+        replacementNote?: T;
       };
   factoryGallery?:
     | T
@@ -10155,107 +10362,23 @@ export interface HomePageSelect<T extends boolean = true> {
               id?: T;
             };
       };
-  productLines?:
+  services?:
     | T
     | {
-        title?: T;
-        titleHidden?: T;
-        titleStyle?: T;
-        subtitle?: T;
-        subtitleHidden?: T;
-        subtitleStyle?: T;
-        buttonText?: T;
-        buttonTextHidden?: T;
-        buttonTextStyle?: T;
-        inquiryButton?: T;
-        inquiryButtonHidden?: T;
-        inquiryButtonStyle?: T;
-        inquiryLink?:
-          | T
-          | {
-              type?: T;
-              product?: T;
-              caseStudy?: T;
-              page?: T;
-              url?: T;
-              newTab?: T;
-            };
-        products?: T;
-      };
-  featuredCases?:
-    | T
-    | {
-        kicker?: T;
-        kickerHidden?: T;
-        kickerStyle?: T;
         title?: T;
         titleHidden?: T;
         titleStyle?: T;
         subtitle?: T;
         subtitleStyle?: T;
-        cardButton?: T;
-        cardButtonHidden?: T;
-        cardButtonStyle?: T;
-        allButton?: T;
-        allButtonHidden?: T;
-        allButtonStyle?: T;
-        allLink?:
+        items?:
           | T
           | {
-              type?: T;
-              product?: T;
-              caseStudy?: T;
-              page?: T;
-              url?: T;
-              newTab?: T;
+              icon?: T;
+              name?: T;
+              nameStyle?: T;
+              description?: T;
+              id?: T;
             };
-        cases?: T;
-      };
-  inquiry?:
-    | T
-    | {
-        whatsappText?: T;
-        custom?: T;
-        title?: T;
-        titleHidden?: T;
-        titleStyle?: T;
-        text?: T;
-        textHidden?: T;
-        textStyle?: T;
-        buttonText?: T;
-        buttonTextHidden?: T;
-        buttonTextStyle?: T;
-        link?:
-          | T
-          | {
-              type?: T;
-              product?: T;
-              caseStudy?: T;
-              page?: T;
-              url?: T;
-              newTab?: T;
-            };
-      };
-  standalone?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-      };
-  guides?:
-    | T
-    | {
-        title?: T;
-        subtitle?: T;
-        buttonText?: T;
-      };
-  factory?:
-    | T
-    | {
-        status?: T;
-        image?: T;
-        alt?: T;
-        replacementNote?: T;
       };
   machining?:
     | T
@@ -10323,6 +10446,125 @@ export interface HomePageSelect<T extends boolean = true> {
         replacementNote?: T;
         videoUrl?: T;
       };
+  featuredCases?:
+    | T
+    | {
+        title?: T;
+        titleHidden?: T;
+        titleStyle?: T;
+        kicker?: T;
+        kickerHidden?: T;
+        kickerStyle?: T;
+        subtitle?: T;
+        subtitleStyle?: T;
+        allButton?: T;
+        allButtonHidden?: T;
+        allButtonStyle?: T;
+        allLink?:
+          | T
+          | {
+              type?: T;
+              product?: T;
+              caseStudy?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        cardButton?: T;
+        cardButtonHidden?: T;
+        cardButtonStyle?: T;
+        cases?: T;
+      };
+  standalone?:
+    | T
+    | {
+        title?: T;
+        titleStyle?: T;
+        subtitle?: T;
+        subtitleStyle?: T;
+      };
+  guides?:
+    | T
+    | {
+        title?: T;
+        titleStyle?: T;
+        subtitle?: T;
+        subtitleStyle?: T;
+        buttonText?: T;
+        buttonTextStyle?: T;
+      };
+  inquiry?:
+    | T
+    | {
+        title?: T;
+        titleHidden?: T;
+        titleStyle?: T;
+        text?: T;
+        textHidden?: T;
+        textStyle?: T;
+        buttonText?: T;
+        buttonTextHidden?: T;
+        buttonTextStyle?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              product?: T;
+              caseStudy?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        whatsappText?: T;
+        whatsappTextStyle?: T;
+        custom?: T;
+      };
+  sections?:
+    | T
+    | {
+        module?: T;
+        visible?: T;
+        device?: T;
+        background?: T;
+        backgroundColor?: T;
+        backgroundImage?: T;
+        backgroundOverlay?: T;
+        desktopImage?: T;
+        mobileImage?: T;
+        columns?: T;
+        mobileColumns?: T;
+        height?: T;
+        mobileHeight?: T;
+        imageWidth?: T;
+        link?:
+          | T
+          | {
+              type?: T;
+              product?: T;
+              caseStudy?: T;
+              page?: T;
+              url?: T;
+              newTab?: T;
+            };
+        gridItems?:
+          | T
+          | {
+              image?: T;
+              mobileImage?: T;
+              link?:
+                | T
+                | {
+                    type?: T;
+                    product?: T;
+                    caseStudy?: T;
+                    page?: T;
+                    url?: T;
+                    newTab?: T;
+                  };
+              id?: T;
+            };
+        id?: T;
+      };
   seo?:
     | T
     | {
@@ -10364,17 +10606,17 @@ export interface AboutPageSelect<T extends boolean = true> {
   intro?:
     | T
     | {
-        kicker?: T;
-        kickerHidden?: T;
-        kickerStyle?: T;
         title?: T;
         titleHidden?: T;
         titleStyle?: T;
+        kicker?: T;
+        kickerHidden?: T;
+        kickerStyle?: T;
+        body?: T;
+        bodyStyle?: T;
         buttonText?: T;
         buttonTextHidden?: T;
         buttonTextStyle?: T;
-        body?: T;
-        bodyStyle?: T;
         image?: T;
         imageRatio?: T;
         imageRatioCustom?: T;
@@ -10490,11 +10732,6 @@ export interface ProductsPageSelect<T extends boolean = true> {
   subtitleStyle?: T;
   intro?: T;
   introStyle?: T;
-  listImageRatio?: T;
-  listImageRatioCustom?: T;
-  listImageFit?: T;
-  listImageWidth?: T;
-  listImagePosition?: T;
   listTexts?:
     | T
     | {
@@ -10514,6 +10751,11 @@ export interface ProductsPageSelect<T extends boolean = true> {
         emptyButton?: T;
         emptyButtonStyle?: T;
       };
+  listImageRatio?: T;
+  listImageRatioCustom?: T;
+  listImageFit?: T;
+  listImageWidth?: T;
+  listImagePosition?: T;
   cards?:
     | T
     | {
@@ -10617,9 +10859,6 @@ export interface ContactPageSelect<T extends boolean = true> {
   headingStyle?: T;
   intro?: T;
   introStyle?: T;
-  formTitle?: T;
-  formTitleHidden?: T;
-  formTitleStyle?: T;
   emailLabel?: T;
   emailLabelStyle?: T;
   phoneLabel?: T;
@@ -10636,6 +10875,9 @@ export interface ContactPageSelect<T extends boolean = true> {
   imageRatio?: T;
   imageRatioCustom?: T;
   imageFit?: T;
+  formTitle?: T;
+  formTitleHidden?: T;
+  formTitleStyle?: T;
   seo?:
     | T
     | {

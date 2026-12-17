@@ -56,6 +56,7 @@ export function ChatsAndDialogs({ settings, ui, L }: { settings: Settings; ui: U
         logoAlt={imageAlt(settings.logo) || settings.companyName}
         tawk={tawk}
         privacyLink={settings.form.privacyLinkText}
+        privacyLinkLocate={formLocate.privacyLinkText}
         locate={locateGroup(L, S, 'bluePanel', BLUE_PANEL_TEXTS)}
         brandLocate={{ companyName: L(S, 'companyName'), logo: L(S, 'logo') }}
       />

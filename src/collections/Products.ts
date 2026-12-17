@@ -3,7 +3,7 @@ import { homeMedia, homeText } from '@/fields/homeMedia'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Field, GroupField } from 'payload'
 
 import { isLoggedIn, recordCreateDeleteAccess, recordEditAccess } from '@/access'
-import { overrideGroup } from '@/content/overrideFields'
+import { moduleTitleFields, overrideGroup } from '@/content/overrideFields'
 import { UI_PRODUCT } from '@/content/texts'
 import { at, hideField, imageField, linkField, sectionsField, seoGroup, slugField, textStyleField, titleRowLabel, visibleField } from '@/fields'
 import { productListCardFields } from '@/fields/productListCard'
@@ -57,28 +57,11 @@ const hiddenGroup = (group: GroupField): GroupField => {
   }
 }
 
-// 标题、小标题、副标题、按钮可以单独设文字样式；朗读名、参数表格子文字等不设
-const STYLED_PRODUCT_KEYS = Object.keys(PRODUCT_OVERRIDES).filter((key) => /(Title|Subtitle|Kicker|Button)$/.test(key))
+// 可见模板文案都能设样式；只供读屏器使用的名称不加排版控件。
+const STYLED_PRODUCT_KEYS = Object.keys(PRODUCT_OVERRIDES).filter((key) => !key.endsWith('Aria'))
 
-const moduleTitles = (module: keyof typeof MODULE_TITLE_KEYS): Field => {
-  const keys: readonly ProductTextKey[] = MODULE_TITLE_KEYS[module]
-  return {
-    name: `${module}Titles`,
-    type: 'ui',
-    admin: {
-      components: {
-        Field: {
-          path: '@/admin/components/ModuleTitles#ModuleTitles',
-          clientProps: {
-            items: keys.map((key) => ({ key, label: UI_PRODUCT[key][0].replace(/^.*：/, ''), placeholder: UI_PRODUCT[key][1], styled: STYLED_PRODUCT_KEYS.includes(key) })),
-          },
-        },
-      },
-      // 前台点选这些标题时，定位到这里（见 admin/components/LocateProvider.tsx）
-      custom: { locateAliases: keys.flatMap((key) => [`sectionTexts.${key}`, `sectionTexts.${key}Style`]) },
-    },
-  }
-}
+const moduleTitles = (module: keyof typeof MODULE_TITLE_KEYS) =>
+  moduleTitleFields(module, 'product', UI_PRODUCT, MODULE_TITLE_KEYS[module], STYLED_PRODUCT_KEYS)
 
 // 案例列表的卡片也显示所用生产线的名称，产品改名或下架时一起刷新
 const refresh: CollectionAfterChangeHook = ({ doc, previousDoc, req }) => {
@@ -134,26 +117,15 @@ export const Products: CollectionConfig = {
   fields: [
     {
       type: 'collapsible',
-      label: '基本信息',
+      label: '记录与列表设置',
+      admin: { className: 'jk-product-after-modules', initCollapsed: true },
       fields: [
         {
-          type: 'row',
-          fields: [
-            {
-              name: 'name',
-              type: 'text',
-              label: '英文名称',
-              required: true,
-              admin: { width: '50%', description: at('详情页横幅标题、首页生产线、产品列表、相关生产线') },
-            },
-            {
-              name: 'nameZh',
-              type: 'text',
-              label: '中文名称',
-              custom: { allowChinese: true },
-              admin: { width: '50%', description: at('不在前台显示', '只在后台显示，方便识别') },
-            },
-          ],
+          name: 'nameZh',
+          type: 'text',
+          label: '中文名称',
+          custom: { allowChinese: true },
+          admin: { description: at('不在前台显示', '只在后台显示，方便识别') },
         },
         {
           type: 'row',
@@ -174,7 +146,6 @@ export const Products: CollectionConfig = {
             },
           ],
         },
-        textStyleField('name', '英文名称'),
         {
           name: 'showOnHome',
           type: 'checkbox',
@@ -196,7 +167,6 @@ export const Products: CollectionConfig = {
         textStyleField('listSummary', '首页和相关推荐简介'),
       ],
     },
-    slugField('name', '网址 /products/{网址短名}/'),
     {
       name: 'standaloneCard',
       type: 'group',
@@ -205,22 +175,32 @@ export const Products: CollectionConfig = {
       fields: productListCardFields(),
     },
     { name: 'homeCard', type: 'group', label: '首页产品卡片', admin: { description: '首页按产品网址自动链接详情页。简介建议 1–2 句，写明用途及加工对象。配图留空用示意图。' }, fields: [
-      { name: 'featuredMachine', type: 'checkbox', label: '将已核实的其他单机加入首页', admin: { condition: data => productCategory(data.category).value === 'standalone-machine' && data.slug !== 'tornado-cutting-machine', description: '须已发布并有对应图片和简介。规划中的产品请勿勾选。' } },
       homeText('title', '英文标题'),
-      homeText('summary', '简介和主要用途', undefined, true),
-      homeText('process', '核心工艺或功能'),
-      homeText('application', '加工对象与适用场景'),
+      textStyleField('title', '英文标题'),
       homeMedia('asset', '首页卡片配图', '1200×900，4:3，设备主体居中'),
+      homeText('summary', '简介和主要用途', undefined, true),
+      textStyleField('summary', '简介和主要用途'),
+      homeText('process', '核心工艺或功能'),
+      textStyleField('process', '核心工艺或功能'),
+      homeText('application', '加工对象与适用场景'),
+      textStyleField('application', '加工对象与适用场景'),
+      { name: 'featuredMachine', type: 'checkbox', label: '将已核实的其他单机加入首页', admin: { condition: data => productCategory(data.category).value === 'standalone-machine' && data.slug !== 'tornado-cutting-machine', description: '须已发布并有对应图片和简介。规划中的产品请勿勾选。' } },
     ] },
     { name: 'productEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/ProductEditorOrder#ProductEditorOrder' } } },
     sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true }),
     {
       type: 'collapsible',
-      label: '1 横幅与简介',
-      admin: { className: 'jk-product-module-hero', initCollapsed: true },
+      label: '横幅与简介',
+      admin: { className: 'jk-product-module-hero', initCollapsed: false },
       fields: [
-        moduleTitles('hero'),
-        imageField({ name: 'heroImage', label: '横幅图', location: `${D} › 横幅`, hint: '建议 1920×800 px 的生产线或设备场景横图。详情页两侧留边，默认按原图比例完整显示。' }),
+        {
+          name: 'name',
+          type: 'text',
+          label: '英文名称',
+          required: true,
+          admin: { description: at('详情页横幅标题、首页生产线、产品列表、相关生产线') },
+        },
+        textStyleField('name', '英文名称'),
         {
           type: 'row',
           fields: [
@@ -231,11 +211,28 @@ export const Products: CollectionConfig = {
         textStyleField('heroKicker', '小标题'),
         { name: 'heroSummary', type: 'textarea', label: '简介', admin: { description: at(`${D} › 横幅 › 简介`) } },
         textStyleField('heroSummary', '横幅简介'),
+        moduleTitles('hero'),
+        imageField({ name: 'heroImage', label: '横幅图', location: `${D} › 横幅`, hint: '建议 1920×800 px 的生产线或设备场景横图。详情页两侧留边，默认按原图比例完整显示。' }),
+        moduleTitles('brochure'),
+        imageField({
+          name: 'brochure',
+          label: '产品手册 PDF',
+          location: `${D} › 页面顶部横幅里“Get a Quote”旁的 Download Brochure 按钮`,
+          hint: '上传了 PDF 才显示；打开实时预览后点“在前台定位”可直接滚到这个按钮',
+          documents: true,
+        }),
+        {
+          name: 'brochureInSpecs',
+          type: 'checkbox',
+          label: '参数表下方也显示下载入口',
+          defaultValue: true,
+          admin: { description: at(`${D} › Technical Specifications 下方`, '客户看完参数顺手就能下载；没上传 PDF 时不显示') },
+        },
       ],
     },
     {
       type: 'collapsible',
-      label: '2 可生产成品',
+      label: '可生产成品',
       admin: { className: 'jk-product-module-applications', initCollapsed: true },
       fields: [
         moduleTitles('applications'),
@@ -256,21 +253,23 @@ export const Products: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '3 图文介绍',
+      label: '图文介绍',
       admin: { className: 'jk-product-module-introduction', initCollapsed: true },
       fields: [
         moduleTitles('intro'),
         { name: 'introduction', type: 'richText', label: '产品介绍正文', admin: { description: at(`${D} › Product Introduction`) } },
+        textStyleField('introduction', '产品介绍正文'),
         imageField({ name: 'overviewImage', label: '全景图', location: `${D} › Product Introduction › 全景图`, hint: '可点击放大' }),
       ],
     },
     {
       type: 'collapsible',
-      label: '4 设备特点与报价入口',
+      label: '设备特点与报价入口',
       admin: { className: 'jk-product-module-features', initCollapsed: true },
       fields: [
         moduleTitles('features'),
         { name: 'features', type: 'richText', label: '设备特点', admin: { description: at(`${D} › Equipment Features`) } },
+        textStyleField('features', '设备特点'),
         {
           type: 'row',
           fields: [
@@ -293,17 +292,18 @@ export const Products: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '5 工艺流程',
+      label: '工艺流程',
       admin: { className: 'jk-product-module-process', initCollapsed: true },
       fields: [
         moduleTitles('process'),
         { name: 'processText', type: 'richText', label: '工艺流程说明', admin: { description: at(`${D} › Production Process`) } },
+        textStyleField('processText', '工艺流程说明'),
         imageField({ name: 'flowImage', label: '流程图', location: `${D} › Production Process › 流程图`, hint: '默认保持原图比例，可点击放大' }),
       ],
     },
     {
       type: 'collapsible',
-      label: '6 参数表',
+      label: '参数表',
       admin: { className: 'jk-product-module-specs', initCollapsed: true },
       fields: [
         moduleTitles('specs'),
@@ -318,22 +318,25 @@ export const Products: CollectionConfig = {
             components: { Field: '@/admin/components/SpecTableField#SpecTableField' },
           },
         },
+        textStyleField('specTable', '表格型号、参数名和数值'),
       ],
     },
     {
       type: 'collapsible',
-      label: '7 适用客户与项目支持',
+      label: '适用客户与项目支持',
       admin: { className: 'jk-product-module-audience', initCollapsed: true },
       fields: [
         moduleTitles('audience'),
         { name: 'audience', type: 'richText', label: '适用客户', admin: { description: at(`${D} › Who This Line Is For`) } },
+        textStyleField('audience', '适用客户'),
         { name: 'projectSupport', type: 'richText', label: '项目支持', admin: { description: at(`${D} › Project Support`, '安装、培训、保修、备件说明') } },
+        textStyleField('projectSupport', '项目支持'),
         imageField({ name: 'detailImage', label: '细节或交付现场图', location: `${D} › 适用客户与项目支持下方` }),
       ],
     },
     {
       type: 'collapsible',
-      label: '8 FAQ',
+      label: 'FAQ',
       admin: { className: 'jk-product-module-faqs', initCollapsed: true },
       fields: [
         moduleTitles('faq'),
@@ -355,21 +358,21 @@ export const Products: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '9 运行视频',
+      label: '运行视频',
       admin: { className: 'jk-product-module-video', initCollapsed: true },
       fields: [
-        { name: 'videoUrl', type: 'text', label: 'YouTube 视频链接', validate: validateYoutubeUrl, admin: { description: at(`${D} › Production Line Video`), components: { afterInput: ['@/admin/components/YouTubePreview#YouTubePreview'] } } },
         {
           type: 'row',
           fields: [{ name: 'videoTitle', type: 'text', label: '视频标题', admin: { width: '75%', description: at(`${D} › 视频标题`), placeholder: UI_PRODUCT.videoTitle[1] } }, hideField('videoTitle', '视频标题')],
         },
         textStyleField('videoTitle', '视频标题'),
+        { name: 'videoUrl', type: 'text', label: 'YouTube 视频链接', validate: validateYoutubeUrl, admin: { description: at(`${D} › Production Line Video`), components: { afterInput: ['@/admin/components/YouTubePreview#YouTubePreview'] } } },
         imageField({ name: 'videoCover', label: '视频封面图片（选填）', location: `${D} › 视频封面`, hint: '只能放图片，16:9；不填时用 YouTube 缩略图' }),
       ],
     },
     {
       type: 'collapsible',
-      label: '10 设备优势',
+      label: '设备优势',
       admin: { className: 'jk-product-module-advantages', initCollapsed: true },
       fields: [
         moduleTitles('advantages'),
@@ -391,7 +394,7 @@ export const Products: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '11 工艺步骤切换',
+      label: '工艺步骤切换',
       admin: { className: 'jk-product-module-processSteps', initCollapsed: true },
       fields: [
         moduleTitles('steps'),
@@ -414,7 +417,7 @@ export const Products: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '12 相关生产线',
+      label: '相关生产线',
       admin: { className: 'jk-product-module-relatedProducts', initCollapsed: true },
       fields: [
         moduleTitles('related'),
@@ -431,7 +434,7 @@ export const Products: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '13 客户案例',
+      label: '客户案例',
       admin: { className: 'jk-product-module-relatedCases', initCollapsed: true },
       fields: [
         moduleTitles('cases'),
@@ -447,10 +450,9 @@ export const Products: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '14 询盘表单',
+      label: '询盘表单',
       admin: { className: 'jk-product-module-inquiry', initCollapsed: true },
       fields: [
-        moduleTitles('inquiry'),
         {
           type: 'row',
           fields: [
@@ -459,7 +461,7 @@ export const Products: CollectionConfig = {
           ],
         },
         textStyleField('formTitle', '表单标题'),
-        textStyleField('formIntro', '表单说明'),
+        moduleTitles('inquiry'),
         {
           type: 'row',
           fields: [
@@ -467,33 +469,13 @@ export const Products: CollectionConfig = {
             hideField('formIntro', '表单说明'),
           ],
         },
+        textStyleField('formIntro', '表单说明'),
         imageField({ name: 'contactImage', label: '联系区域图片', location: `${D} › 询盘区左侧` }),
-      ],
-    },
-    {
-      type: 'collapsible',
-      label: '产品手册',
-      admin: { className: 'jk-product-after-modules', initCollapsed: true },
-      fields: [
-        moduleTitles('brochure'),
-        imageField({
-          name: 'brochure',
-          label: '产品手册 PDF',
-          location: `${D} › 页面顶部横幅里“Get a Quote”旁的 Download Brochure 按钮`,
-          hint: '上传了 PDF 才显示；打开实时预览后点“在前台定位”可直接滚到这个按钮',
-          documents: true,
-        }),
-        {
-          name: 'brochureInSpecs',
-          type: 'checkbox',
-          label: '参数表下方也显示下载入口',
-          defaultValue: true,
-          admin: { description: at(`${D} › Technical Specifications 下方`, '客户看完参数顺手就能下载；没上传 PDF 时不显示') },
-        },
       ],
     },
     // 输入框已放到各模块分组里（moduleTitles），这里只保留数据，后台不再单独显示
     hiddenGroup(overrideGroup('sectionTexts', '本产品的模块标题和按钮', PRODUCT_OVERRIDES, '', `本产品的${D}页`, STYLED_PRODUCT_KEYS)),
-    seoGroup('本产品'),
+    slugField('name', '网址 /products/{网址短名}/'),
+    seoGroup('本产品', 'jk-product-after-modules'),
   ],
 }

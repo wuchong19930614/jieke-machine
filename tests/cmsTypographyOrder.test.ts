@@ -1,0 +1,117 @@
+import type { Field } from 'payload'
+import { describe, expect, it } from 'vitest'
+
+import { Cases } from '@/collections/Cases'
+import { Products } from '@/collections/Products'
+import { AboutPage } from '@/globals/AboutPage'
+import { HomePage } from '@/globals/HomePage'
+import { CasesPage, ContactPage, ProductsPage } from '@/globals/ListPages'
+import { labelForPath } from '@/lib/fieldWalk'
+
+function shown(fields: Field[]): Field[] {
+  return fields.flatMap(field => {
+    if (field.admin && 'hidden' in field.admin && field.admin.hidden) return []
+    if (field.type === 'collapsible' || field.type === 'row') return shown(field.fields)
+    return [field]
+  })
+}
+
+const fieldName = (field?: Field) => (field && 'name' in field ? field.name : '')
+
+function children(fields: Field[], path: string): Field[] {
+  return path.split('.').reduce((container, key) => {
+    const field = shown(container).find(field => fieldName(field) === key)
+    if (field?.type !== 'group' && field?.type !== 'array') throw new Error('Editor field missing: ' + path)
+    return field.fields
+  }, fields)
+}
+
+function expectOrder(fields: Field[], names: string[]) {
+  const actual = shown(fields).map(fieldName)
+  const positions = names.map(name => {
+    const index = actual.indexOf(name)
+    expect(index, 'missing editor field ' + name).toBeGreaterThanOrEqual(0)
+    return index
+  })
+  expect(positions, names.join(' → ')).toEqual([...positions].sort((a, b) => a - b))
+}
+
+function expectStyle(fields: Field[], path: string) {
+  const lastDot = path.lastIndexOf('.')
+  const name = path.slice(lastDot + 1)
+  const peers = lastDot === -1 ? fields : children(fields, path.slice(0, lastDot))
+  const flattened = shown(peers)
+  const field = flattened.find(field => fieldName(field) === name + 'Style')
+  expect(field?.type, path + ' editor style sibling').toBe('json')
+  expectOrder(peers, [name, name + 'Style'])
+}
+
+describe('CMS order and typography contract', () => {
+  it('edits the current fixed homepage modules in their public order', () => {
+    expectOrder(HomePage.fields, [
+      'showTopBar', 'banners', 'productLines', 'companyStats', 'aboutIntro', 'factory',
+      'featuredCases', 'standalone', 'guides', 'inquiry',
+    ])
+    expectOrder(children(HomePage.fields, 'aboutIntro'), ['title', 'titleStyle', 'summary', 'summaryStyle', 'buttonText', 'buttonTextStyle'])
+    expectOrder(children(HomePage.fields, 'inquiry'), ['title', 'titleStyle', 'text', 'textStyle', 'buttonText', 'buttonTextStyle', 'whatsappText', 'whatsappTextStyle'])
+  })
+
+  it.each(['banners.slides', 'productLines', 'aboutIntro', 'featuredCases', 'standalone', 'guides', 'inquiry'])(
+    'puts the main heading first in the homepage %s editor',
+    path => expect(fieldName(shown(children(HomePage.fields, path))[0])).toBe('title'),
+  )
+
+  it.each([
+    'banners.slides.description', 'aboutIntro.summary',
+    'standalone.title', 'standalone.subtitle', 'guides.title', 'guides.subtitle',
+    'guides.buttonText', 'inquiry.whatsappText',
+  ])('keeps editable homepage text %s tied to its style input', path => expectStyle(HomePage.fields, path))
+
+  it.each(['title', 'summary', 'process', 'application'])(
+    'keeps homepage product card %s at its existing path, with its own style input',
+    name => expectStyle(Products.fields, 'homeCard.' + name),
+  )
+
+  it.each(['banner', 'intro', 'scenes', 'capabilities'])(
+    'puts the main heading first in the About Us %s editor',
+    path => expect(fieldName(shown(children(AboutPage.fields, path))[0])).toBe('title'),
+  )
+
+  it('keeps public page titles first, with style settings', () => {
+    for (const fields of [ProductsPage.fields, CasesPage.fields, ContactPage.fields, Cases.fields]) {
+      expect(fieldName(shown(fields)[0])).toBe('title')
+      expectStyle(fields, 'title')
+    }
+  })
+
+  it.each([
+    ['companyStats.stats', HomePage.fields, 'source', 'text'],
+    ['factory', HomePage.fields, 'replacementNote', 'textarea'],
+    ['homeCard.asset', Products.fields, 'replacementNote', 'textarea'],
+  ] as const)('keeps an internal metadata field stored without an editor for %s', (container, fields, name, type) => {
+    const peers = children(fields, container)
+    const field = peers.find(field => fieldName(field) === name)
+    expect(field?.type, container + '.' + name).toBe(type)
+    expect(field?.admin).toMatchObject({ hidden: true })
+    expect(shown(peers).map(fieldName)).not.toContain(name)
+    expect(labelForPath(fields, container + '.' + name)).toBeTruthy()
+  })
+
+  it('preserves paths for legacy arrays and preview field location', () => {
+    expect(labelForPath(HomePage.fields, 'banners.slides.2.title')).toBeTruthy()
+    expect(labelForPath(HomePage.fields, 'companyStats.stats.1.value')).toBeTruthy()
+    expect(labelForPath(Products.fields, 'sectionTexts.introTitle')).toBeTruthy()
+    expect(labelForPath(Products.fields, 'processSteps.2.description')).toBeTruthy()
+    expect(labelForPath(Cases.fields, 'sectionTexts.requirements')).toBeTruthy()
+    expect(labelForPath(Cases.fields, 'photos.1.caption')).toBeTruthy()
+  })
+
+  it('keeps the product video title above its URL and its style under the title', () => {
+    const video = Products.fields.find(field => field.admin && 'className' in field.admin &&
+      field.admin.className === 'jk-product-module-video')
+    expect(video?.type).toBe('collapsible')
+    if (video?.type !== 'collapsible') throw new Error('Missing video editor')
+    expect(fieldName(shown(video.fields)[0])).toBe('videoTitle')
+    expectOrder(video.fields, ['videoTitle', 'videoTitleStyle', 'videoUrl'])
+  })
+})

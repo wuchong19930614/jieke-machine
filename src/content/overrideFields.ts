@@ -26,6 +26,32 @@ export function overrideGroup(name: string, label: string, defs: TextDefs, descr
   }
 }
 
+// 只移动后台的输入控件，旧记录和历史版本仍使用 sectionTexts.* 路径。
+export function moduleTitleFields<T extends TextDefs>(
+  module: string,
+  source: 'product' | 'caseDetail',
+  defs: T,
+  keys: readonly (keyof T & string)[],
+  styledKeys: readonly string[],
+): Field {
+  return {
+    name: `${module}Titles`,
+    type: 'ui',
+    admin: {
+      components: {
+        Field: {
+          path: '@/admin/components/ModuleTitles#ModuleTitles',
+          clientProps: {
+            group: source,
+            items: keys.map((key) => ({ key, label: defs[key][0].replace(/^.*：/, ''), placeholder: defs[key][1], styled: styledKeys.includes(key) })),
+          },
+        },
+      },
+      custom: { locateAliases: keys.flatMap((key) => [`sectionTexts.${key}`, `sectionTexts.${key}Style`]) },
+    },
+  }
+}
+
 // 单条记录“模块文案覆盖”里填了内容的字段，用来盖过界面文案里的默认值
 export const overrideTexts = (value: unknown): Record<string, string> =>
   Object.fromEntries(Object.entries((value ?? {}) as Record<string, unknown>).filter(([, v]) => typeof v === 'string' && v.trim() !== '')) as Record<string, string>

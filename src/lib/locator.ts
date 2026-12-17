@@ -8,9 +8,15 @@ import { isDraft } from './data'
 import { labelForPath } from './fieldWalk'
 import type { DocKey } from './locate'
 import { getPayloadClient } from './payload'
-import { collectTextStyles, textStyleCss, textStyleId, textStyleSelector } from './textStyle'
+import { collectTextStyles, isInquiryPlaceholderText, textStyleCss, textStyleId, textStyleSelector } from './textStyle'
 
-export type LocateAttrs = { 'data-locate'?: string; 'data-locate-label'?: string; 'data-ts'?: string }
+export type LocateAttrs = {
+  'data-locate'?: string
+  'data-locate-label'?: string
+  'data-locate-pseudo'?: 'placeholder'
+  'data-ts'?: string
+  'data-ts-placeholder'?: string
+}
 export type Locator = (doc: DocKey | null | undefined, path: string) => LocateAttrs
 
 // 本次请求里已登记的文字样式：“记录#字段路径” → data-ts 值
@@ -18,7 +24,8 @@ const textStyleRegistry = cache(() => new Map<string, string>())
 
 const styleAttrs = (doc: DocKey | null | undefined, path: string): LocateAttrs => {
   const id = doc ? textStyleRegistry().get(`${doc}#${path}`) : undefined
-  return id ? { 'data-ts': id } : {}
+  if (!id) return {}
+  return isInquiryPlaceholderText(doc, path) ? { 'data-ts-placeholder': id } : { 'data-ts': id }
 }
 
 // 页面取到数据后、生成页面内容之前直接调用（不是组件：组件要等返回后才执行，那时 L() 已经调用过了）。
@@ -30,7 +37,15 @@ export function textStyleSheet(doc: DocKey, data: unknown): React.ReactNode {
       const id = textStyleId(`${doc}#${path}`)
       registry.set(`${doc}#${path}`, id)
       // 按钮的透明度会连底色一起变淡，样式控件里不提供；这里照常输出
-      return textStyleCss(textStyleSelector(id), style)
+      const placeholder = isInquiryPlaceholderText(doc, path)
+      const selector = textStyleSelector(id, placeholder)
+      const field = path.split('.').reduce<unknown>((value, key) =>
+        value && typeof value === 'object' ? (value as Record<string, unknown>)[key] : undefined, data)
+      const rich = !placeholder && Boolean(field && typeof field === 'object' && 'root' in field)
+      const css = textStyleCss(selector, style)
+      // Keep Lexical inline formatting and heading sizes. Body styles must still reach paragraphs
+      // and lists when the site theme targets those nested elements instead of the field wrapper.
+      return rich ? css + textStyleCss(`${selector}.lp-rich :where(p,li,td,th,blockquote)`, style, { opacity: false }) : css
     })
     .join('')
   // 内容都来自清洗后的数字、色号和内置字体名（lib/textStyle.ts），可以直接写入
@@ -55,6 +70,7 @@ export const getLocator = cache(async (): Promise<Locator> => {
     return {
       ...styleAttrs(doc, path),
       'data-locate': `${doc}#${path}`,
+      ...(isInquiryPlaceholderText(doc, path) ? { 'data-locate-pseudo': 'placeholder' as const } : {}),
       'data-locate-label': [typeof where === 'string' ? where : kind, label ?? path].join(' › '),
     }
   }
@@ -65,7 +81,7 @@ export function locateGroup<T extends TextDefs>(L: Locator, doc: DocKey, group: 
   const result: Partial<Record<keyof T, LocateAttrs>> = {}
   for (const key of Object.keys(defaultsOf(defs)) as (keyof T)[]) {
     const attrs = L(doc, `${group}.${String(key)}`)
-    if (attrs['data-locate'] || attrs['data-ts']) result[key] = attrs
+    if (attrs['data-locate'] || attrs['data-ts'] || attrs['data-ts-placeholder']) result[key] = attrs
   }
   return result
 }

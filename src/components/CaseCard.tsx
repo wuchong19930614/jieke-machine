@@ -4,7 +4,7 @@ import { imageAlt } from '@/content/imageAlt'
 import type { ReactNode } from 'react'
 
 import { countryName } from '@/lib/countries'
-import { collectionDoc } from '@/lib/locate'
+import { collectionDoc, globalDoc } from '@/lib/locate'
 import type { LocateAttrs, Locator } from '@/lib/locator'
 import { youtubeId } from '@/lib/youtube'
 import type { Case, Product } from '@/payload-types'
@@ -22,7 +22,7 @@ type Props = {
   ratio: string
   sizes?: string
   variant: 'featured' | 'list' | 'related'
-  labels?: { country: string; equipment: string }
+  labels?: { country: string; equipment: string; countryAttrs?: LocateAttrs; equipmentAttrs?: LocateAttrs }
   photosLabel?: { text: string; attrs?: LocateAttrs }
   zoomLabel?: string
   videoTexts?: { playAria: string; videoError: string; watchOnYouTube: string; contactUs: string; opensNewTab: string }
@@ -33,6 +33,7 @@ type Props = {
 
 export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(max-width: 767px) 100vw, 400px', variant, labels, photosLabel, zoomLabel, videoTexts, mediaFallback, mediaOverride, draft }: Props) {
   const doc = collectionDoc('cases', item.id)
+  const U = globalDoc('ui-texts')
   const href = `/case-studies/${item.slug}/`
   const video = variant === 'featured' ? youtubeId(item.videoUrl) : null
   const videoCover = mediaOf(item.videoCover)
@@ -62,6 +63,11 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
           cover={videoCover?.url ? { url: videoCover.url, alt: imageAlt(videoCover) } : null}
           texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', item.title) }}
           sizes={sizes}
+          textAttrs={{
+            videoError: L(U, 'common.videoError'),
+            watchOnYouTube: L(U, 'common.watchOnYouTube'),
+            contactUs: L(U, 'common.contactUs'),
+          }}
         />
       ) : !image && mediaFallback ? mediaFallback : (
         <Link href={href} tabIndex={-1} aria-hidden="true">
@@ -88,13 +94,13 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
         {labels && (item.country || equipmentText) ? (
           <div className="lp-params">
             {item.country ? (
-              <span {...L(doc, 'country')}>
-                <span>{labels.country}</span> <b>{countryName(item.country)}</b>
+              <span>
+                <span {...labels.countryAttrs}>{labels.country}</span> <b {...L(doc, 'country')}>{countryName(item.country)}</b>
               </span>
             ) : null}
             {equipmentText ? (
               <span>
-                <span>{labels.equipment}</span> <b {...L(doc, item.equipmentConfiguration ? 'equipmentConfiguration' : 'products')}>{equipmentText}</b>
+                <span {...labels.equipmentAttrs}>{labels.equipment}</span> <b {...L(doc, item.equipmentConfiguration ? 'equipmentConfiguration' : 'products')}>{equipmentText}</b>
               </span>
             ) : null}
           </div>

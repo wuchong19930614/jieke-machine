@@ -8,6 +8,8 @@ import { CASES_PER_PAGE_DEFAULT } from '@/lib/constants'
 
 import { editableGlobal } from './helpers'
 
+const { formTitle, ...CONTACT_HEADER_TEXTS } = CONTACT_PAGE_TEXTS
+
 export const ProductsPage = editableGlobal({
   slug: 'products-page',
   editViews: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } },
@@ -17,6 +19,7 @@ export const ProductsPage = editableGlobal({
   description: '列表按产品归属分区，每组沿用“产品管理”里的拖拽顺序',
   fields: [
     ...textFields(PRODUCTS_PAGE_TEXTS, '产品列表 › 页头', { styled: true }),
+    textGroup('listTexts', '分类和通用按钮文案', '产品列表 › 分类、卡片和空列表', PRODUCT_LIST_CARD_TEXTS, { styled: true }),
     {
       type: 'collapsible',
       label: '列表图片设置',
@@ -58,7 +61,6 @@ export const ProductsPage = editableGlobal({
         },
       ],
     },
-    textGroup('listTexts', '分类和通用按钮文案', '产品列表 › 分类、卡片和空列表', PRODUCT_LIST_CARD_TEXTS, { styled: true }),
     {
       name: 'cards',
       type: 'array',
@@ -115,8 +117,9 @@ export const ContactPage = editableGlobal({
   refresh: [PATHS.contact],
   description: '联系方式自动取“全站设置”，这里只改标题、简介、配图和标签文字',
   fields: [
-    ...textFields(CONTACT_PAGE_TEXTS, '联系我们', { styled: true }),
+    ...textFields(CONTACT_HEADER_TEXTS, '联系我们 › 页面标题及联系方式', { styled: true }),
     imageField({ name: 'image', label: '配图', location: '联系我们 › 联系方式下方' }),
+    ...textFields({ formTitle }, '联系我们 › 询盘表单', { styled: true }),
     seoGroup('联系我们'),
   ],
 })
