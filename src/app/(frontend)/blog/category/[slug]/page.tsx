@@ -23,8 +23,5 @@ export async function generateMetadata({ params, searchParams }: Props) {
 export default async function BlogCategoryPage({ params, searchParams }: Props) {
   const category = await getPublicBlogCategory((await params).slug)
   if (!category) notFound()
-  return <section className="container">
-    <h1>{category.name}</h1><p>{category.description}</p>
-    <BlogList category={category} page={blogPageNumber((await searchParams).page)} />
-  </section>
+  return <BlogList category={category} page={blogPageNumber((await searchParams).page)} />
 }

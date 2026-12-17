@@ -5,7 +5,7 @@ import { z } from 'zod'
 import { normalizeBlogSlug } from '@/lib/blogEditorial'
 import { getPayloadClient } from '@/lib/payload'
 import { checkStaff } from '@/lib/staffAuth'
-import { blogActor, blogMutation, canReadBlog, runBlogCommand, saveBlogDraft, setBlogGrant } from '@/lib/server/blogFileWorkflow'
+import { blogActor, blogMutation, canReadBlog, runBlogCommand, saveBlogDraft, setBlogGrant, setBlogHomeVisibility } from '@/lib/server/blogFileWorkflow'
 import { blogRepository } from '@/lib/server/blogRepository'
 import { validateBlogRelease } from '@/lib/server/blogReleaseChecks'
 
@@ -31,6 +31,7 @@ const schemas = z.union([
     name: short.min(1), slug: short, description: short, enabled: z.boolean(), seoTitle: short.optional(), seoDescription: short.optional(),
     allowIndexing: z.boolean(), sortOrder: z.number().int().min(0), updatedAt: z.iso.datetime().optional(),
   }).strict(),
+  z.object({ action: z.literal('home'), postId: id, versionId: id, showOnHome: z.boolean(), key }).strict(),
   z.object({ action: z.literal('grant'), userId: id, key, grant: z.array(z.enum(['review', 'publish'])).max(2) }).strict(),
 ])
 
@@ -78,6 +79,11 @@ async function handle(request: Request, write: boolean) {
         const { action: _, ...draft } = command
         return json(await saveBlogDraft(repo, actor, draft))
       }
+      case 'home': {
+        const result = await setBlogHomeVisibility(repo, actor, command)
+        revalidatePath('/')
+        return json(result)
+      }
       case 'grant':
         if (!actor.admin) return json({ code: 'FORBIDDEN' }, 403)
         await payload.findByID({ collection: 'users', id: command.userId, depth: 0 })
@@ -104,6 +110,7 @@ async function handle(request: Request, write: boolean) {
       default: {
         const result = await runBlogCommand(repo, actor, command, (version, state, body) => validateBlogRelease(payload, version, state, body))
         if (result.status === 'published' || result.status === 'withdrawn') {
+          revalidatePath('/')
           revalidatePath('/blog', 'layout')
           revalidatePath('/sitemap.xml')
         }

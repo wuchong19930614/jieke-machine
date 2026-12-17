@@ -17,7 +17,7 @@ export type BlogFields = {
 }
 
 export type BlogVersion = BlogFields & { id: number; createdAt: string; body: string }
-export type BlogArticle = { id: number; versions: BlogVersion[]; publicVersion?: number; publishedAt?: string; releasedAt?: string }
+export type BlogArticle = { id: number; versions: BlogVersion[]; showOnHome?: boolean; publicVersion?: number; publishedAt?: string; releasedAt?: string }
 export type BlogPermission = 'review' | 'publish'
 export type BlogAction = 'submit' | 'approve' | 'reject' | 'publish' | 'withdraw'
 export type BlogReceipt = { fingerprint: string; result: unknown }

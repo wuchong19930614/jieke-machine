@@ -33,6 +33,23 @@ export function setBlogGrant(repo: BlogRepository, actor: BlogActor, userId: num
   })
 }
 
+// Homepage placement is independent of the reviewed article snapshot.
+export function setBlogHomeVisibility(repo: BlogRepository, actor: BlogActor, command: {
+  postId: number; versionId: number; showOnHome: boolean; key: string
+}) {
+  const { postId, versionId, showOnHome, key } = command
+  return blogMutation(repo, actor, 'home', key, [postId, versionId, showOnHome],
+    (state) => actor.admin || permitted(state, actor, 'publish'), (state) => {
+      const post = state.articles[postId]
+      if (!post?.publicVersion) throw new APIError('ARTICLE_NOT_PUBLIC', 409)
+      if (post.publicVersion !== versionId || !post.versions.some((item) => item.id === versionId)) {
+        throw new APIError('VERSION_CONFLICT', 409)
+      }
+      post.showOnHome = showOnHome
+      return { postId, versionId, showOnHome }
+    })
+}
+
 export async function saveBlogDraft(repo: BlogRepository, actor: BlogActor, draft: Draft) {
   if (!actor.editor) throw new APIError('FORBIDDEN', 403)
   const { postId, versionId, markdown, key, ...fields } = draft
@@ -80,6 +97,7 @@ export function runBlogCommand(repo: BlogRepository, actor: BlogActor, command: 
     if (action === 'withdraw') {
       if (!comments?.trim()) throw new APIError('WITHDRAWAL_REASON_REQUIRED', 400)
       post.publicVersion = undefined
+      post.showOnHome = false
       publishedVersionId = checked.id
       publicUrl = '/blog/' + checked.slug + '/'
       status = 'withdrawn'

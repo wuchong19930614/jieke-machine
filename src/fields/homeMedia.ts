@@ -8,15 +8,15 @@ export function homeText(name: string, label: string, placeholder?: string, mult
   return multiline ? { ...field, type: 'textarea' } : { ...field, type: 'text' }
 }
 
-export function homeMedia(name: string, label: string, format: string, video = false): GroupField {
+export function homeMedia(name: string, label: string, format: string, video = false, fallback = '默认实拍图'): GroupField {
   return {
     name, label, type: 'group',
-    admin: { description: `初始素材为 默认实拍图。建议规格：${format}。选图会自动切换为使用上传素材。保存草稿后查看预览，发布后同步到首页。可手动切回 默认实拍图。` },
+    admin: { description: `初始素材为${fallback}。建议规格：${format}。选图会自动切换为使用上传素材。保存草稿后查看预览，发布后同步到首页。可手动切回${fallback}。` },
     fields: [
       {
         name: 'status', type: 'select', label: '素材状态',
         defaultValue: 'sample',
-        options: [{ label: '默认实拍图', value: 'sample' }, { label: '使用上传素材', value: 'approved' }],
+        options: [{ label: fallback, value: 'sample' }, { label: '使用上传素材', value: 'approved' }],
       },
       { name: 'image', type: 'upload', relationTo: 'media', label: video ? '视频封面（无视频时显示为图片）' : '首页图片',
         filterOptions: { mimeType: { contains: 'image' } },

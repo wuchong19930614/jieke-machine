@@ -20,6 +20,7 @@ vi.mock('@payloadcms/ui', () => ({
 }))
 
 it.each([
+  ['factory.image', 'factory.status', 'approved'],
   ['factoryVideo.image', 'factoryVideo.status', 'approved'],
   ['homeCard.asset.image', 'homeCard.asset.status', 'approved'],
   ['homeAsset.image', 'homeAsset.status', 'approved'],
