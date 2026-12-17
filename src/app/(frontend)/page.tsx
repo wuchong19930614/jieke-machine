@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, Factory, Globe, Handshake, MapPin, UsersRound } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
@@ -7,13 +7,13 @@ import type { ReactNode } from 'react'
 import { CaseCard } from '@/components/CaseCard'
 import { BannerCarousel } from '@/components/client/BannerCarousel'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
-import { Img, mediaOf } from '@/components/Img'
+import { Img } from '@/components/Img'
 import { linkHref, LinkTo } from '@/components/LinkTo'
 import { backgroundProps, deviceClass, orderedSections, Section, SectionTitle } from '@/components/Section'
 import { withDefaults } from '@/content/defineTexts'
 import {
   HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES,
-  HOME_MEDIA, HOME_PRODUCT_COPY, HOME_SEO, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS,
+  HOME_PRODUCT_COPY, HOME_SEO, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS,
 } from '@/content/homepage'
 import * as T from '@/content/texts'
 import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS } from '@/lib/constants'
@@ -30,6 +30,7 @@ import { bannerImages, versionedImage } from '@/lib/bannerImages'
 import { youtubeId } from '@/lib/youtube'
 import type { HomePage, Media, Product } from '@/payload-types'
 
+const statIcons = [Globe, UsersRound, Factory, Handshake, MapPin]
 const H = globalDoc('home-page')
 const S = globalDoc('site-settings')
 const U = globalDoc('ui-texts')
@@ -148,11 +149,14 @@ export default async function HomePageView() {
   const about = withDefaults(T.HOME_ABOUT_TEXTS, home.aboutIntro)
   const inquiry = withDefaults(T.HOME_INQUIRY_TEXTS, home.inquiry)
   const numbers = (home.companyStats?.stats ?? []).flatMap((row, index) =>
-    row.value && row.label && row.source?.trim() ? [{ row, index }] : [])
+    row.value?.trim() && row.label?.trim() && row.source?.trim() ? [{ row, index }] : [])
   const companyName = home.companyStats?.companyNameHidden ? '' : home.companyStats?.companyName?.trim() || settings.companyName
   const sections = orderedSections(home.sections, HOME_SECTIONS, HOME_SECTION_DEFAULT_BACKGROUND)
   const bg = (module: (typeof HOME_SECTIONS)[number]['value']) =>
     sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
+  const showStats = sections.some(({ module }) => module === 'companyStats')
+  const showBrand = showStats && (companyName || supplierLabel)
+  const showNumbers = showStats && numbers.length > 0
   const configuredSlides = home.banners?.slides ?? []
   const bannerSlides = configuredSlides.flatMap((slide, index) =>
     slide.enabled !== false ? [{ slide, index }] : [])
@@ -167,8 +171,10 @@ export default async function HomePageView() {
     if (videoId) return <VideoEmbed videoId={videoId} title={label} attrs={L(field, path + '.videoUrl')}
       cover={media?.url ? { url: media.url, alt: config?.alt || media.alt || label } : null}
       texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', label) }} />
-    if (media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio={video || image === 'project' ? '16/9' : '4/3'} defaultFit="contain"
-      sizes="(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px" attrs={attrs} />
+    if (media) return <Img media={{ ...media, alt: config?.alt || media.alt }} ratio={image === 'factory' ? '6/5' : '16/9'}
+      fit={image === 'factory' ? 'cover' : 'contain'}
+      sizes={image === 'factory' ? '(max-width: 767px) 92vw, (max-width: 1440px) 44vw, 650px' : '(max-width: 767px) 92vw, (max-width: 1200px) 55vw, 960px'}
+      attrs={attrs} />
     // Without a homepage override, CaseCard uses the case's own video, cover or gallery.
     if (image === 'project') return null
     return <div {...attrs}><DefaultPhoto photo={HOME_DEFAULTS[image]} wide={video} /></div>
@@ -226,35 +232,39 @@ export default async function HomePageView() {
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
         <div className="lp-catalog-grid">{machines.map(cardView)}</div>
       </Section> : null}
-      {companyName || supplierLabel || numbers.length ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
+      {showBrand ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
         <div className="lp-store-brandline">
           {supplierLabel ? <span {...L(H, 'companyStats.supplierLabel')}>{supplierLabel}</span> : null}
           {companyName ? <strong {...L(H, 'companyStats.companyName')}>{companyName}</strong> : null}
         </div>
-        {numbers.length ? <ul className="lp-store-stats">{numbers.map(({ row, index }) => <li key={index}>
-          <strong {...L(H, `companyStats.stats.${index}.value`)}>{row.value}</strong>
-          <span {...L(H, `companyStats.stats.${index}.label`)}>{row.label}</span>
-        </li>)}</ul> : null}
       </div> : null}
-      <Section id="company" background={bg('aboutIntro')} className="lp-store-about lp-home-story">
-        <div className="lp-home-story-copy has-image">
-          <aside>{about.title ? <h2 {...L(H, 'aboutIntro.title')}>{about.title}</h2> : null}</aside>
-          <div className="lp-store-about-copy">
+      {sections.some(({ module }) => module === 'aboutIntro') ? (
+        <Section id="company" background={bg('aboutIntro')} className="lp-home-story">
+          <div className="lp-home-story-copy">
+            {about.title ? <h2 {...L(H, 'aboutIntro.title')}>{about.title}</h2> : null}
             <p {...L(H, 'aboutIntro.summary')}>{copy(home.aboutIntro?.summary, HOME_FACTORY.summary)}</p>
             {about.buttonText ? <LinkTo link={linkHref(home.aboutIntro?.buttonLink, draft) ?? { href: '/about/', newTab: false }}
               className="lp-store-blue-button" attrs={L(H, 'aboutIntro.buttonText')}>
               {about.buttonText}
             </LinkTo> : null}
+            {showNumbers ? (
+              <ul id={showBrand ? undefined : 'company-stats'} className={`lp-home-metrics ${deviceClass(bg('companyStats'))}`}>
+                {numbers.map(({ row, index }, position) => {
+                  const Icon = statIcons[position % statIcons.length]
+                  return <li key={row.id ?? index}>
+                    <Icon aria-hidden size={30} strokeWidth={1.5} />
+                    <strong {...L(H, `companyStats.stats.${index}.value`)}>{row.value}</strong>
+                    <span {...L(H, `companyStats.stats.${index}.label`)}>{row.label}</span>
+                  </li>
+                })}
+              </ul>
+            ) : null}
           </div>
-        </div>
-        <div className="lp-store-factory-grid">
-          {HOME_MEDIA.slice(0, 6).map(({ key, title, video }) => <div key={key}>
-            {asset(home[key], key, title, H, key, video)}
-            <h3>{home[key]?.status === 'approved' && (mediaOf(home[key]?.image)?.url || (video && youtubeId(home[key]?.videoUrl)))
-              ? title : HOME_PHOTOS[HOME_DEFAULTS[key]]}</h3>
-          </div>)}
-        </div>
-      </Section>
+          <div className="lp-home-story-photo">
+            {asset(home.factory, 'factory', 'Factory Overview', H, 'factory')}
+          </div>
+        </Section>
+      ) : null}
       <Section id="cases" background={bg('featuredCases')} className={`lp-home-cases${homeCases.length === 1 ? ' lp-home-cases--single' : ''}`}>
         <div className="lp-home-cases-heading">
           <SectionTitle kicker={{ text: caseText.kicker, attrs: L(H, 'featuredCases.kicker') }}

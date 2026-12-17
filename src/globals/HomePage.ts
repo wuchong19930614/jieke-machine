@@ -52,7 +52,7 @@ export const HomePage = editableGlobal({
       fields: [{
         ...homeSections, label: '模块',
         hooks: { afterRead: [activeSections], beforeValidate: [activeSections] },
-        admin: { ...homeSections.admin, description: '下方编辑区按首页实际展示顺序排列。' },
+        admin: { ...homeSections.admin, description: '下方编辑区按首页实际展示顺序排列。厂房展示仅保留旧设置，首页单图请在「关于我们」中更换。' },
       }],
     },
     { name: 'showTopBar', type: 'checkbox', label: '首页显示顶部联系方式细条', defaultValue: false, admin: { description: 'V4 样稿默认隐藏首页顶部细条；右侧联系浮窗仍按原设置显示。' } },
@@ -156,78 +156,84 @@ export const HomePage = editableGlobal({
       homeText('subtitle', '说明', HOME_MACHINES.subtitle, true),
     ] },
     {
-      name: 'companyStats',
-      type: 'group',
-      label: '公司数据通栏',
-      admin: { description: at(`${H} › 公司数据通栏`, '可以为这里单独设置公司名或隐藏公司名') },
+      type: 'collapsible', label: '关于我们',
       fields: [
-        ...textFields(HOME_STATS_TEXTS, `${H} › 公司数据通栏`, { styled: true }),
         {
-          type: 'row',
+          name: 'aboutIntro',
+          type: 'group',
+          label: '公司简介',
+          admin: { description: '左侧显示标题、简介和按钮，右侧仅显示下方设置的一张图片。' },
           fields: [
-            { name: 'companyName', type: 'text', label: '通栏公司名', admin: { width: '75%', description: '留空时显示全站公司名。此项只影响首页数据通栏。' } },
-            hideField('companyName', '通栏公司名'),
+            ...textFields({ title: HOME_ABOUT_TEXTS.title, buttonText: HOME_ABOUT_TEXTS.buttonText }, `${H} › 公司简介`, { styled: true }),
+            linkField({ name: 'buttonLink', label: '公司简介按钮跳转', location: `${H} › 公司简介按钮`, defaultLabel: '关于我们' }),
+            homeText('summary', '首页公司介绍', HOME_FACTORY.summary, true),
+            // Retain fields from the previous layout without offering edits that never appear.
+            { type: 'row', admin: { condition: () => false }, fields: [
+              ...textFields({ kicker: HOME_ABOUT_TEXTS.kicker, companyTitle: HOME_ABOUT_TEXTS.companyTitle }, '首页 › 公司简介', { styled: true }),
+              hideField('tags', '全部优势标签'),
+              {
+                name: 'tags',
+                type: 'array',
+                label: '优势标签',
+                labels: { singular: '标签', plural: '标签' },
+                admin: { description: '逐条展开可隐藏；通过每行右侧的菜单可以删除。', components: { RowLabel: titleRowLabel('label') } },
+                defaultValue: [
+                  { label: 'Reliable Supplier' },
+                  { label: 'Extensive Experience' },
+                  { label: 'Wide Range of Models' },
+                  { label: 'Strict Quality Inspection' },
+                ],
+                fields: [
+                  { name: 'label', type: 'text', label: '标签', required: true },
+                  { name: 'visible', type: 'checkbox', label: '在首页显示', defaultValue: true },
+                  textStyleField('label', '优势标签'),
+                ],
+              },
+              { name: 'body', type: 'richText', label: '简介正文', admin: { description: at(`${H} › 公司简介 › 正文`) } },
+              textStyleField('body', '简介正文'),
+              imageField({ name: 'image', label: '公司简介配图', location: `${H} › 公司简介`, hint: '建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。' }),
+              photoGalleryField(`${H} › 公司简介右侧图集（留空沿用现有单图或关于我们图集）`),
+            ] },
           ],
         },
-        textStyleField('companyName', '通栏公司名'),
+        homeMedia('factory', '右侧图片', '1440×1200 px，主体居中。框内按比例裁切，可在媒体库调整焦点'),
         {
-          name: 'stats',
-          type: 'array',
-          label: '数据',
-          labels: { singular: '数据', plural: '数据' },
-          maxRows: 5,
-          admin: { description: '最多 5 组，例如 15+ / Years in Business', components: { RowLabel: titleRowLabel('label') } },
+          name: 'companyStats',
+          type: 'group',
+          label: '公司名称与数字',
+          admin: { description: '身份标签和公司名在简介上方单独显示，数字和说明在简介按钮下方显示。' },
           fields: [
+            ...textFields(HOME_STATS_TEXTS, `${H} › 公司数据通栏`, { styled: true }),
             {
               type: 'row',
               fields: [
-                { name: 'value', type: 'text', label: '数值', required: true, admin: { width: '40%' } },
-                { name: 'label', type: 'text', label: '标签', required: true, admin: { width: '60%' } },
+                { name: 'companyName', type: 'text', label: '通栏公司名', admin: { width: '75%', description: '留空时显示全站公司名。此项只影响首页数据通栏。' } },
+                hideField('companyName', '通栏公司名'),
               ],
             },
-            textStyleField('value', '数值'),
-            textStyleField('label', '数据标签'),
-            { name: 'source', type: 'text', label: '数据依据（仅后台）', admin: { description: '记录可核实的来源。留空时该数字不会出现在首页。' } },
+            textStyleField('companyName', '通栏公司名'),
+            {
+              name: 'stats',
+              type: 'array',
+              label: '简介下方的数字和文字',
+              labels: { singular: '数据', plural: '数据' },
+              maxRows: 5,
+              admin: { description: '可拖动排序，建议 3 组，最多 5 组。填好数值、英文说明和数据依据后才会展示。', components: { RowLabel: titleRowLabel('label') } },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    { name: 'value', type: 'text', label: '数值', required: true, admin: { width: '40%' } },
+                    { name: 'label', type: 'text', label: '英文说明', required: true, admin: { width: '60%' } },
+                  ],
+                },
+                textStyleField('value', '数值'),
+                textStyleField('label', '数据标签'),
+                { name: 'source', type: 'text', label: '数据依据（仅后台）', custom: { allowChinese: true }, admin: { description: '可用中文填写可核实的来源。留空时该数字不会出现在首页。' } },
+              ],
+            },
           ],
         },
-      ],
-    },
-    {
-      name: 'aboutIntro',
-      type: 'group',
-      label: '公司简介',
-      admin: { description: '首页公司简介右侧图片请在「厂房素材」中更换。' },
-      fields: [
-        ...textFields({ title: HOME_ABOUT_TEXTS.title, buttonText: HOME_ABOUT_TEXTS.buttonText }, `${H} › 公司简介`, { styled: true }),
-        linkField({ name: 'buttonLink', label: '公司简介按钮跳转', location: `${H} › 公司简介按钮`, defaultLabel: '关于我们' }),
-        homeText('summary', '首页公司介绍', HOME_FACTORY.summary, true),
-        // Retain fields from the previous layout without offering edits that never appear.
-        { type: 'row', admin: { condition: () => false }, fields: [
-          ...textFields({ kicker: HOME_ABOUT_TEXTS.kicker, companyTitle: HOME_ABOUT_TEXTS.companyTitle }, '首页 › 公司简介', { styled: true }),
-          hideField('tags', '全部优势标签'),
-          {
-            name: 'tags',
-            type: 'array',
-            label: '优势标签',
-            labels: { singular: '标签', plural: '标签' },
-            admin: { description: '逐条展开可隐藏；通过每行右侧的菜单可以删除。', components: { RowLabel: titleRowLabel('label') } },
-            defaultValue: [
-              { label: 'Reliable Supplier' },
-              { label: 'Extensive Experience' },
-              { label: 'Wide Range of Models' },
-              { label: 'Strict Quality Inspection' },
-            ],
-            fields: [
-              { name: 'label', type: 'text', label: '标签', required: true },
-              { name: 'visible', type: 'checkbox', label: '在首页显示', defaultValue: true },
-              textStyleField('label', '优势标签'),
-            ],
-          },
-          { name: 'body', type: 'richText', label: '简介正文', admin: { description: at(`${H} › 公司简介 › 正文`) } },
-          textStyleField('body', '简介正文'),
-          imageField({ name: 'image', label: '公司简介配图', location: `${H} › 公司简介`, hint: '建议 1200×800 px；留空时使用「关于我们 › 公司介绍」配图。' }),
-          photoGalleryField(`${H} › 公司简介右侧图集（留空沿用现有单图或关于我们图集）`),
-        ] },
       ],
     },
     {
@@ -255,9 +261,6 @@ export const HomePage = editableGlobal({
         },
       ],
     },
-    { type: 'collapsible', label: '厂房素材', admin: { initCollapsed: false },
-      fields: HOME_MEDIA.slice(0, 6).map(({ key, label, video }) =>
-        collapsibleEditor(homeMedia(key, label, video ? '16:9 封面及 1920×1080 视频' : '1200×900，4:3', video))) },
     {
       name: 'services',
       type: 'group',
@@ -287,7 +290,7 @@ export const HomePage = editableGlobal({
         },
       ],
     },
-    ...HOME_MEDIA.slice(6).map(({ key, label, video }) => ({
+    ...HOME_MEDIA.filter(({ key }) => key !== 'factory').map(({ key, label, video }) => ({
       ...homeMedia(key, label, '', video),
       label: false as const,
       admin: { hidden: true },
