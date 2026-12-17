@@ -1,7 +1,7 @@
 // 首页配置（技术方案 3.3），模块默认顺序按需求书第二部分
 import type { Field } from 'payload'
 
-import { HOME_FACTORY, HOME_GUIDES, HOME_HERO, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
+import { HOME_FACTORY, HOME_GUIDES, HOME_INQUIRY, HOME_MACHINES, HOME_MEDIA, HOME_SEO, HOME_SERVICES } from '@/content/homepage'
 import { homeMedia, homeText } from '@/fields/homeMedia'
 import { textFields } from '@/content/defineTexts'
 import {
@@ -108,8 +108,8 @@ export const HomePage = editableGlobal({
             textStyleField('kicker', '小标题'),
             { name: 'title', type: 'text', label: '标题', required: true },
             textStyleField('title', '标题'),
-            { name: 'subtitle', type: 'textarea', label: '副标题', admin: { description: '留空时仅首张启用的 Banner 显示默认副标题。', placeholder: HOME_HERO.subtitle } },
-            { name: 'description', type: 'textarea', label: '核心价值介绍', admin: { placeholder: HOME_HERO.description, description: '留空时仅首张启用的 Banner 显示默认介绍。' } },
+            { name: 'subtitle', type: 'textarea', label: '副标题', admin: { description: '选填。留空不显示副标题。' } },
+            { name: 'description', type: 'textarea', label: '核心价值介绍', admin: { description: '选填。留空不显示核心价值介绍。' } },
             textStyleField('subtitle', '副标题'),
             {
               type: 'row',

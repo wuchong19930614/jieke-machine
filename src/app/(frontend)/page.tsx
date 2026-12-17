@@ -95,8 +95,8 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
   const { desktop, mobile } = bannerImages(slide)
   const path = 'banners.slides.' + index
   const title = copy(slide.title, HOME_HERO.title)
-  const subtitle = copy(slide.subtitle, first ? HOME_HERO.subtitle : '')
-  const description = copy(slide.description, first ? HOME_HERO.description : '')
+  const subtitle = slide.subtitle?.trim()
+  const description = slide.description?.trim()
   const legacy = !slide.link?.type || slide.link.type === 'default'
   const useProduct = legacy && slide.quoteButtonTextHidden && !slide.productButtonTextHidden
   const button = useProduct ? copy(slide.productButtonText, HOME_HERO.products)
@@ -159,7 +159,7 @@ export default async function HomePageView() {
   const configuredSlides = home.banners?.slides ?? []
   const bannerSlides = configuredSlides.flatMap((slide, index) =>
     slide.enabled !== false ? [{ slide, index }] : [])
-  if (!configuredSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title }, index: 0 })
+  if (!configuredSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title, subtitle: HOME_HERO.subtitle, description: HOME_HERO.description }, index: 0 })
 
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube,
     contactUs: ui.common.contactUs, opensNewTab: ui.common.opensNewTab }
