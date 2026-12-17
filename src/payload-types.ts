@@ -247,13 +247,13 @@ export interface Page {
 export interface Media {
   id: number;
   /**
-   * 前台位置：图片的替代文字：读屏软件朗读、图片加载失败时显示，搜索引擎也会读取。必填，英文。描述图片内容，例如 “Latiao production line in a customer factory”；PDF 填文件标题
+   * 前台位置：图片的替代文字：读屏软件朗读、图片加载失败时显示，搜索引擎也会读取。用 5–15 个英文单词描述画面，区分设备和角度，不填文件名或堆砌关键词。换图时请同步更新。纯装饰图在用途选择「纯装饰图片」，PDF 填标题。
    */
   alt: string;
   /**
    * 前台位置：不在前台显示。便于在媒体库里筛选
    */
-  usage?: ('equipment' | 'factory' | 'team' | 'case' | 'application' | 'banner' | 'document' | 'other') | null;
+  usage?: ('equipment' | 'factory' | 'team' | 'case' | 'application' | 'decorative' | 'banner' | 'document' | 'other') | null;
   /**
    * 前台位置：图片放大层下方的说明（选填）
    */
@@ -504,7 +504,7 @@ export interface Product {
       status?: ('sample' | 'approved') | null;
       image?: (number | null) | Media;
       /**
-       * 留空时使用媒体库的英文 ALT。
+       * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
        */
       alt?: string | null;
       /**
@@ -1440,7 +1440,7 @@ export interface Case {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -7987,7 +7987,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8002,7 +8002,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8017,7 +8017,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8032,7 +8032,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8047,7 +8047,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8062,7 +8062,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8078,7 +8078,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8093,7 +8093,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**
@@ -8108,7 +8108,7 @@ export interface HomePage {
     status?: ('sample' | 'approved') | null;
     image?: (number | null) | Media;
     /**
-     * 留空时使用媒体库的英文 ALT。
+     * 留空时使用媒体库的英文 ALT。仅在此位置需单独说明时填写，换图后自动清空此处旧说明。
      */
     alt?: string | null;
     /**

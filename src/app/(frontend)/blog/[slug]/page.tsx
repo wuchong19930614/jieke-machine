@@ -4,7 +4,9 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import { preserveTextBreaks } from '@/lib/markdownBreaks'
 
+import { imageAlt } from '@/content/imageAlt'
 import { getSettings } from '@/lib/data'
 import { getPayloadClient } from '@/lib/payload'
 import { siteUrl } from '@/lib/previewPath'
@@ -32,7 +34,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   const cover = article.coverImage
   const metadata = buildMetadata({
     settings: await getSettings(false), path: blogPath(article.slug), pageName: article.title,
-    description: article.excerpt, seo: article, image: cover ? { ...cover, alt: article.coverAlt || cover.alt } : null,
+    description: article.excerpt, seo: article, image: cover ? { ...cover, alt: imageAlt(cover, article.coverAlt) } : null,
     noindex: preview,
   })
   return { ...metadata, openGraph: { ...metadata.openGraph, type: 'article', publishedTime: article.publishedAt, modifiedTime: article.updatedAt } }
@@ -56,9 +58,13 @@ export default async function BlogArticlePage({ params, searchParams }: Props) {
     {article.excerpt && <p>{article.excerpt}</p>}
     {article.author && <p>{article.author}</p>}
     {article.publishedAt && <time dateTime={article.publishedAt}>{article.publishedAt.slice(0, 10)}</time>}
-    {image && <img src={image} alt={article.coverAlt ?? ''} />}
+    {image && <img src={image} alt={imageAlt(article.coverImage, article.coverAlt)} />}
     <div className={styles.markdown}>
-      <Markdown remarkPlugins={[remarkGfm]} skipHtml components={{
+      <Markdown remarkPlugins={[remarkGfm, preserveTextBreaks]} skipHtml components={{
+        img: ({ node: _, src, alt, ...props }) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img {...props} src={src} loading="lazy" alt={imageAlt({ url: typeof src === 'string' ? src : '', alt })} />
+        ),
         table: ({ node: _, ...props }) => <div className={styles.table} tabIndex={0} role="region" aria-label="Article table"><table {...props} /></div>,
         a: ({ node: _, href, children, ...props }) => href && /^(?:https:\/\/|\/(?!\/))[^?#]+\.(?:mp4|webm)(?:[?#]|$)/i.test(href)
           ? <video controls preload="metadata" src={href} aria-label={typeof children === 'string' ? children : 'Article video'} />

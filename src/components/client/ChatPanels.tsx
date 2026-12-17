@@ -127,6 +127,7 @@ type BlueProps = {
   texts: TextsOf<typeof BLUE_PANEL_TEXTS>
   companyName: string
   logoUrl?: string | null
+  logoAlt?: string
   tawk: { propertyId: string; widgetId: string }
   // 隐私说明里变成链接的文字，取表单文案的同一项
   privacyLink?: string
@@ -134,7 +135,7 @@ type BlueProps = {
   brandLocate?: { companyName?: LocateAttrs; logo?: LocateAttrs }
 }
 
-export function BluePanel({ texts, companyName, logoUrl, tawk, privacyLink, locate = {}, brandLocate = {} }: BlueProps) {
+export function BluePanel({ texts, companyName, logoUrl, logoAlt, tawk, privacyLink, locate = {}, brandLocate = {} }: BlueProps) {
   const { overlay, close, open } = useUi()
   const isOpen = overlay === 'blue'
   const [state, setState] = useState<'idle' | 'connecting' | 'failed'>('idle')
@@ -183,7 +184,7 @@ export function BluePanel({ texts, companyName, logoUrl, tawk, privacyLink, loca
       <div className="lp-blue-welcome">
         <div className="lp-blue-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          {logoUrl ? <img src={logoUrl} alt="" {...brandLocate.logo} /> : null}
+          {logoUrl ? <img src={logoUrl} alt={logoAlt || companyName} {...brandLocate.logo} /> : null}
           <strong {...brandLocate.companyName}>{companyName}</strong>
         </div>
         <h2 {...L('welcome')}>{texts.welcome}</h2>

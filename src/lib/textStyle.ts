@@ -44,7 +44,7 @@ export function cleanTextStyle(value: unknown): TextStyle | null {
 // 后台保存前的校验：说清楚哪一项不对
 export function validateTextStyle(value: unknown): true | string {
   if (value === null || value === undefined || value === '') return true
-  if (typeof value !== 'object') return '文字样式格式不对，请点“恢复跟随主题”后重新设置'
+  if (typeof value !== 'object') return '文字样式格式不对，请点“恢复默认”后重新设置'
   const v = value as Record<string, unknown>
   for (const [key, label] of [
     ['size', '电脑字号'],
@@ -59,6 +59,10 @@ export function validateTextStyle(value: unknown): true | string {
 
 export const fontFamily = (key: string): string => (key !== 'system' && FONT_VARS[key] ? `var(${FONT_VARS[key]}), ${SYSTEM}` : SYSTEM)
 
+export function mobileTextSize(style: TextStyle) {
+  return style.sizeMobile ?? (style.size ? Math.max(TEXT_SIZE_MIN, Math.round(style.size * MOBILE_SCALE)) : undefined)
+}
+
 // 一条样式 → 电脑端声明和手机端声明（手机只放字号）
 export function textStyleDeclarations(style: TextStyle, { opacity = true } = {}): { desktop: string; mobile: string } {
   const desktop: string[] = []
@@ -67,7 +71,7 @@ export function textStyleDeclarations(style: TextStyle, { opacity = true } = {})
   if (style.color) desktop.push(`color:${style.color}`)
   if (style.weight) desktop.push(`font-weight:${style.weight}`)
   if (opacity && style.opacity) desktop.push(`opacity:${style.opacity / 100}`)
-  const mobileSize = style.sizeMobile ?? (style.size ? Math.max(TEXT_SIZE_MIN, Math.round(style.size * MOBILE_SCALE)) : undefined)
+  const mobileSize = mobileTextSize(style)
   return { desktop: desktop.join(';'), mobile: mobileSize ? `font-size:max(8px, calc(${mobileSize}px + var(--font-size-adjustment, 0px)))` : '' }
 }
 

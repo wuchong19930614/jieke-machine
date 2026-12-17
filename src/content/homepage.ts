@@ -65,6 +65,27 @@ export const HOME_SERVICES = [
   { icon: 'headset', name: 'After-Sales Service', description: 'Contact us about replacement parts, troubleshooting and ongoing equipment support.' },
 ] as const
 
+// Approved company figures from JIEKE_Website_Content_V1.0 (HOME001).
+// Older CMS rows predate the source field. Only these exact pairs are pre-verified.
+export const HOME_COMPANY_FIGURES = [
+  { value: '20+', label: 'Countries & Regions' },
+  { value: '10+', label: 'R&D Engineers' },
+  { value: '300+', label: 'Enterprise Customers' },
+]
+
+type CompanyFigure = { value?: string | null; label?: string | null; source?: string | null }
+
+export function homeCompanyFigures(rows?: CompanyFigure[] | null) {
+  const configured = (rows ?? []).flatMap((row, index) => {
+    const value = row.value?.trim()
+    const label = row.label?.trim()
+    if (!value || !label) return []
+    const approved = HOME_COMPANY_FIGURES.some((item) => item.value === value && item.label === label)
+    return approved || row.source?.trim() ? [{ value, label, index }] : []
+  })
+  return configured.length ? configured : HOME_COMPANY_FIGURES.map((item) => ({ ...item, index: null }))
+}
+
 export const HOME_FACTORY = {
   title: 'How We Configure Your Line',
   summary: 'Jetco Machinery designs and builds equipment for snack producers and produce processors. We match each processing step to your raw material, output requirements and available floor space. Our work includes fabrication, assembly and technical support.',

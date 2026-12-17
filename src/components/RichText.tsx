@@ -2,6 +2,7 @@
 import type { SerializedEditorState } from '@payloadcms/richtext-lexical/lexical'
 import { type JSXConvertersFunction, LinkJSXConverter, RichText as LexicalRichText, TextJSXConverter } from '@payloadcms/richtext-lexical/react'
 
+import { imageAlt } from '@/content/imageAlt'
 import { lexicalText } from '@/lib/fieldWalk'
 import type { LocateAttrs } from '@/lib/locator'
 import { frontendPath } from '@/lib/previewPath'
@@ -13,7 +14,7 @@ const converters = (articleImages: boolean): JSXConvertersFunction => ({ default
   ...(articleImages ? {
     upload: ({ node }) => {
       const { value, fields } = node as unknown as { value?: { url?: string; alt?: string }; fields?: { decorative?: boolean; alt?: string } }
-      return value?.url ? <img src={value.url} alt={fields?.decorative === true ? '' : (fields?.alt?.trim() ?? value.alt ?? '')} /> : null
+      return value?.url ? <img src={value.url} alt={fields?.decorative === true ? '' : imageAlt(value, fields?.alt)} /> : null
     },
   } : {}),
   text: (args) => {

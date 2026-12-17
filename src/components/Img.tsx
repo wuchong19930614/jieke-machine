@@ -1,6 +1,6 @@
 // 图片组件：统一处理图框比例、适配方式、焦点和懒加载（技术方案 4.2）
 import Image from 'next/image'
-import { meaningful } from '@/content/productSeo'
+import { imageAlt } from '@/content/imageAlt'
 
 import type { LocateAttrs } from '@/lib/locator'
 import type { Media } from '@/payload-types'
@@ -52,14 +52,14 @@ export function mediaOf(value: unknown): Media | null {
 export function Img({ media, ratio, fit, defaultRatio = '4/3', defaultFit = 'contain', naturalAspectWhenContained, sizes, priority, className, attrs, alt }: Props) {
   const m = mediaOf(media)
   if (!m?.url) return null
-  const imageAlt = alt ?? meaningful(m.alt) ?? (m.alt?.trim() ? meaningful(m.caption) : '') ?? ''
+  const description = imageAlt(m, alt)
   const objectFit: Fit = fit === 'contain' || fit === 'cover' ? fit : defaultFit
   if (naturalAspectWhenContained && objectFit === 'contain') {
     return (
       <div className={`lp-frame ${className ?? ''}`} {...attrs}>
         <Image
           src={imageSrc(m.url)}
-          alt={imageAlt}
+          alt={description}
           width={m.width || 4}
           height={m.height || 3}
           sizes={sizes}
@@ -77,7 +77,7 @@ export function Img({ media, ratio, fit, defaultRatio = '4/3', defaultFit = 'con
     <div className={`lp-frame ${className ?? ''}`} style={{ aspectRatio: aspect }} {...attrs}>
       <Image
         src={imageSrc(m.url)}
-        alt={imageAlt}
+        alt={description}
         fill
         sizes={sizes}
         priority={priority}

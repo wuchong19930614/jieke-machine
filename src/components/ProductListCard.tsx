@@ -2,7 +2,7 @@ import { ArrowRight, FileText } from 'lucide-react'
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
 
-import { meaningful, productCopy } from '@/content/productSeo'
+import { productCopy } from '@/content/productSeo'
 import { fill } from '@/content/defineTexts'
 import { globalDoc } from '@/lib/locate'
 import type { LocateAttrs, Locator } from '@/lib/locator'
@@ -60,7 +60,6 @@ export function ProductListCard({
   const image = (
     <Img
       media={media}
-      alt={meaningful(media?.alt) || title}
       ratio={ratio}
       fit={fit}
       defaultRatio="original"

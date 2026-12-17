@@ -1,5 +1,6 @@
 // 案例卡片：首页精选案例、案例列表、产品详情的客户案例块共用
 import Link from 'next/link'
+import { imageAlt } from '@/content/imageAlt'
 import type { ReactNode } from 'react'
 
 import { countryName } from '@/lib/countries'
@@ -58,7 +59,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
           videoId={video}
           attrs={L(doc, 'videoUrl')}
           title={item.title}
-          cover={videoCover?.url ? { url: videoCover.url, alt: videoCover.alt ?? '' } : null}
+          cover={videoCover?.url ? { url: videoCover.url, alt: imageAlt(videoCover) } : null}
           texts={{ ...videoTexts, playAria: videoTexts.playAria.replace('{videoTitle}', item.title) }}
           sizes={sizes}
         />

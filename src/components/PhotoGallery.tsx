@@ -1,3 +1,4 @@
+import { imageAlt } from '@/content/imageAlt'
 import { Img, mediaOf, pickRatio } from '@/components/Img'
 import { ZoomButton } from '@/components/client/Lightbox'
 import type { DocKey } from '@/lib/locate'
@@ -27,7 +28,7 @@ export function galleryPhotos(rows: PhotoRow[] | null | undefined, legacy: unkno
 
 export function PhotoGallery({ photos, doc, basePath = '', L, zoomLabel, compact = false }: { photos: GalleryPhoto[]; doc: DocKey; basePath?: string; L: Locator; zoomLabel: string; compact?: boolean }) {
   if (!photos.length) return null
-  const entries = photos.map(({ media, caption }) => ({ src: media.url!, alt: media.alt ?? '', caption, width: media.width, height: media.height }))
+  const entries = photos.map(({ media, caption }) => ({ src: media.url!, alt: imageAlt(media), caption, width: media.width, height: media.height }))
   return (
     <div className={`lp-photo-gallery${compact ? ' lp-photo-gallery--compact' : ''}`} data-photos={Math.min(photos.length, 3)}>
       {photos.map(({ key, media, caption, ratio, fit, path }, index) => {

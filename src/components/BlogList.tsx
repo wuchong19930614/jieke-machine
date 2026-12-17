@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import styles from '@/app/(frontend)/blog/blog.module.css'
 import { Breadcrumbs, PageBanner, Section } from '@/components/Section'
+import { imageAlt } from '@/content/imageAlt'
 import { getUiTexts } from '@/lib/data'
 import { getPayloadClient } from '@/lib/payload'
 import { blogCategoryPath, blogPath, getPublicBlogPosts, readBlog } from '@/lib/server/blogPublic'
@@ -37,7 +38,7 @@ export async function BlogList({ page, category }: { page: number; category?: { 
         <li key={article.id}>
           <Link href={blogPath(article.slug)}>
             {typeof article.coverImage === 'object' && article.coverImage?.url &&
-              <img src={article.coverImage.url} alt={article.coverAlt ?? ''} width={320} loading="lazy" />}
+              <img src={article.coverImage.url} alt={imageAlt(article.coverImage, article.coverAlt)} width={320} loading="lazy" />}
             <h2>{article.title}</h2>
           </Link>
           {article.excerpt && <p>{article.excerpt}</p>}

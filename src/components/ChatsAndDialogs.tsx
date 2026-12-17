@@ -1,5 +1,6 @@
 // 全站弹层：悬浮栏、邮箱/电话弹层、联系弹窗、红色客服窗口、蓝色在线沟通、Cookie 设置
 import { BLUE_PANEL_TEXTS, FLOATING_TEXTS, FORM_TEXTS, RED_PANEL_TEXTS, UI_COMMON, UI_COOKIE } from '@/content/texts'
+import { imageAlt } from '@/content/imageAlt'
 import { getCountries } from '@/lib/countries'
 import type { Settings, UiTexts } from '@/lib/data'
 import { globalDoc } from '@/lib/locate'
@@ -52,6 +53,7 @@ export function ChatsAndDialogs({ settings, ui, L }: { settings: Settings; ui: U
         texts={settings.bluePanel}
         companyName={settings.companyName}
         logoUrl={settings.logo?.url}
+        logoAlt={imageAlt(settings.logo) || settings.companyName}
         tawk={tawk}
         privacyLink={settings.form.privacyLinkText}
         locate={locateGroup(L, S, 'bluePanel', BLUE_PANEL_TEXTS)}
