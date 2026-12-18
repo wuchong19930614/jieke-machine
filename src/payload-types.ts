@@ -468,15 +468,6 @@ export interface Product {
      * 填写英文。留空使用示例中的默认文案。
      */
     title?: string | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 初始素材为默认实拍图。建议规格：1200×900，4:3，设备主体居中。选图会自动切换为使用上传素材。保存草稿后查看预览，发布后同步到首页。可手动切回默认实拍图。
      */
@@ -493,41 +484,14 @@ export interface Product {
      * 填写英文。留空使用示例中的默认文案。
      */
     summary?: string | null;
-    summaryStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 填写英文。留空使用示例中的默认文案。
      */
     process?: string | null;
-    processStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 填写英文。留空使用示例中的默认文案。
      */
     application?: string | null;
-    applicationStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 须已发布并有对应图片和简介。规划中的产品请勿勾选。
      */
@@ -714,15 +678,6 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  introductionStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：产品详情 › Product Introduction › 全景图。可点击放大 建议尺寸：1600×1000 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -758,15 +713,6 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  featuresStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：产品详情 › 报价入口 › 标题
    */
@@ -826,15 +772,6 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  processTextStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：产品详情 › Production Process › 流程图。默认保持原图比例，可点击放大 建议尺寸：1600×900 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -863,15 +800,6 @@ export interface Product {
     | number
     | boolean
     | null;
-  specTableStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：产品详情 › Who This Line Is For
    */
@@ -890,15 +818,6 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  audienceStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：产品详情 › Project Support。安装、培训、保修、备件说明
    */
@@ -917,15 +836,6 @@ export interface Product {
     };
     [k: string]: unknown;
   } | null;
-  projectSupportStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：产品详情 › 适用客户与项目支持下方。建议尺寸：1200×800 px。 选择「按原图比例」可随上传图片自动调整图框；手动比例优先。
    */
@@ -1175,15 +1085,6 @@ export interface Product {
      * 前台位置：本产品的产品详情页 › 手册文件说明
      */
     brochureMeta?: string | null;
-    brochureMetaStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本产品的产品详情页 › 可生产成品：标题
      */
@@ -1283,41 +1184,14 @@ export interface Product {
      * 前台位置：本产品的产品详情页 › 参数表：表头第一格
      */
     specsModel?: string | null;
-    specsModelStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本产品的产品详情页 › 参数表：手机横滑提示
      */
     specsSwipe?: string | null;
-    specsSwipeStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本产品的产品详情页 › 参数表：空单元格
      */
     specsEmpty?: string | null;
-    specsEmptyStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本产品的产品详情页 › 适用客户：标题
      */
@@ -1905,15 +1779,6 @@ export interface Case {
         | 'ZW'
       )
     | null;
-  countryStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：案例详情 › 项目概况 › Equipment Configuration
    */
@@ -1944,15 +1809,6 @@ export interface Case {
    * 前台位置：案例详情 › 项目概况 › Delivery Date。前台显示为 “March 2025”
    */
   deliveryDate?: string | null;
-  deliveryDateStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：案例详情 › Customer Requirements
    */
@@ -1971,15 +1827,6 @@ export interface Case {
     };
     [k: string]: unknown;
   } | null;
-  customerRequirementsStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：案例详情 › Equipment Solution
    */
@@ -1998,15 +1845,6 @@ export interface Case {
     };
     [k: string]: unknown;
   } | null;
-  solutionStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：案例详情 › Delivery & Operation
    */
@@ -2025,15 +1863,6 @@ export interface Case {
     };
     [k: string]: unknown;
   } | null;
-  deliveryOperationStyle?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
   /**
    * 前台位置：案例详情 › 现场图片 / 首页精选案例。第一张为首图，拖动可排序。建议使用清晰横图 1600×1000 px；设备细节图可上传竖图 1000×1400 px。前台按数量自动排列，手机端收成单列。
    */
@@ -2165,67 +1994,22 @@ export interface Case {
      * 前台位置：本案例的案例详情页 › 行：客户
      */
     customer?: string | null;
-    customerStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：国家 / 地区
      */
     country?: string | null;
-    countryStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：设备配置
      */
     configuration?: string | null;
-    configurationStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：产能
      */
     capacity?: string | null;
-    capacityStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本案例的案例详情页 › 行：交付日期
      */
     deliveryDate?: string | null;
-    deliveryDateStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：本案例的案例详情页 › 正文小节 1
      */
@@ -3129,7 +2913,6 @@ export interface ProductsSelect<T extends boolean = true> {
     | T
     | {
         title?: T;
-        titleStyle?: T;
         asset?:
           | T
           | {
@@ -3139,11 +2922,8 @@ export interface ProductsSelect<T extends boolean = true> {
               replacementNote?: T;
             };
         summary?: T;
-        summaryStyle?: T;
         process?: T;
-        processStyle?: T;
         application?: T;
-        applicationStyle?: T;
         featuredMachine?: T;
       };
   sections?:
@@ -3184,13 +2964,11 @@ export interface ProductsSelect<T extends boolean = true> {
         id?: T;
       };
   introduction?: T;
-  introductionStyle?: T;
   overviewImage?: T;
   overviewImageRatio?: T;
   overviewImageRatioCustom?: T;
   overviewImageFit?: T;
   features?: T;
-  featuresStyle?: T;
   proposalTitle?: T;
   proposalTitleHidden?: T;
   proposalTitleStyle?: T;
@@ -3200,17 +2978,13 @@ export interface ProductsSelect<T extends boolean = true> {
   proposalButtonTextHidden?: T;
   proposalButtonTextStyle?: T;
   processText?: T;
-  processTextStyle?: T;
   flowImage?: T;
   flowImageRatio?: T;
   flowImageRatioCustom?: T;
   flowImageFit?: T;
   specTable?: T;
-  specTableStyle?: T;
   audience?: T;
-  audienceStyle?: T;
   projectSupport?: T;
-  projectSupportStyle?: T;
   detailImage?: T;
   detailImageRatio?: T;
   detailImageRatioCustom?: T;
@@ -3277,7 +3051,6 @@ export interface ProductsSelect<T extends boolean = true> {
         brochureButton?: T;
         brochureButtonStyle?: T;
         brochureMeta?: T;
-        brochureMetaStyle?: T;
         applicationsTitle?: T;
         applicationsTitleStyle?: T;
         applicationsSubtitle?: T;
@@ -3294,11 +3067,8 @@ export interface ProductsSelect<T extends boolean = true> {
         specsTitle?: T;
         specsTitleStyle?: T;
         specsModel?: T;
-        specsModelStyle?: T;
         specsSwipe?: T;
-        specsSwipeStyle?: T;
         specsEmpty?: T;
-        specsEmptyStyle?: T;
         audienceTitle?: T;
         audienceTitleStyle?: T;
         supportTitle?: T;
@@ -3369,19 +3139,14 @@ export interface CasesSelect<T extends boolean = true> {
   customerNameStyle?: T;
   showCustomerName?: T;
   country?: T;
-  countryStyle?: T;
   equipmentConfiguration?: T;
   equipmentConfigurationStyle?: T;
   capacity?: T;
   capacityStyle?: T;
   deliveryDate?: T;
-  deliveryDateStyle?: T;
   customerRequirements?: T;
-  customerRequirementsStyle?: T;
   solution?: T;
-  solutionStyle?: T;
   deliveryOperation?: T;
-  deliveryOperationStyle?: T;
   photos?:
     | T
     | {
@@ -3422,15 +3187,10 @@ export interface CasesSelect<T extends boolean = true> {
         overviewTitle?: T;
         overviewTitleStyle?: T;
         customer?: T;
-        customerStyle?: T;
         country?: T;
-        countryStyle?: T;
         configuration?: T;
-        configurationStyle?: T;
         capacity?: T;
-        capacityStyle?: T;
         deliveryDate?: T;
-        deliveryDateStyle?: T;
         requirements?: T;
         requirementsStyle?: T;
         solution?: T;
@@ -7364,15 +7124,6 @@ export interface HomePage {
            * 前台位置：首页 › Banner › 副标题下方。选填。留空不显示核心价值介绍。
            */
           description?: string | null;
-          descriptionStyle?:
-            | {
-                [k: string]: unknown;
-              }
-            | unknown[]
-            | string
-            | number
-            | boolean
-            | null;
           /**
            * 前台位置：首页 › Banner › 行动按钮。指定跳转后留空显示 Learn More。沿用原按钮时使用原默认文案。
            */
@@ -7602,15 +7353,6 @@ export interface HomePage {
      * 前台位置：首页 › 公司简介 › 首页公司介绍。填写英文。留空使用示例中的默认文案。
      */
     summary?: string | null;
-    summaryStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：首页 › 公司简介 › 按钮
      */
@@ -8101,28 +7843,10 @@ export interface HomePage {
      * 前台位置：首页 › 代表性单机设备 › 标题。填写英文。留空使用示例中的默认文案。
      */
     title?: string | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：首页 › 代表性单机设备 › 说明。填写英文。留空使用示例中的默认文案。
      */
     subtitle?: string | null;
-    subtitleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
   };
   /**
    * 在「文章管理」选择已发布文章，勾选「展示到首页」。首页按发布时间从新到旧显示。
@@ -8132,41 +7856,14 @@ export interface HomePage {
      * 前台位置：首页 › 文章中心 › 标题。填写英文。留空使用示例中的默认文案。
      */
     title?: string | null;
-    titleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：首页 › 文章中心 › 说明。填写英文。留空使用示例中的默认文案。
      */
     subtitle?: string | null;
-    subtitleStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     /**
      * 前台位置：首页 › 文章中心 › 查看所有文章。填写英文。留空使用示例中的默认文案。
      */
     buttonText?: string | null;
-    buttonTextStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
   };
   /**
    * 首页底部询价区独立设置，留空显示输入框中的默认文案。
@@ -8229,15 +7926,6 @@ export interface HomePage {
      * 前台位置：首页 › 首页询价 › WhatsApp 按钮文字。填写英文。留空使用示例中的默认文案。
      */
     whatsappText?: string | null;
-    whatsappTextStyle?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
     custom?: boolean | null;
   };
   /**
@@ -10172,7 +9860,6 @@ export interface HomePageSelect<T extends boolean = true> {
               subtitle?: T;
               subtitleStyle?: T;
               description?: T;
-              descriptionStyle?: T;
               quoteButtonText?: T;
               quoteButtonTextHidden?: T;
               quoteButtonTextStyle?: T;
@@ -10273,7 +9960,6 @@ export interface HomePageSelect<T extends boolean = true> {
         titleHidden?: T;
         titleStyle?: T;
         summary?: T;
-        summaryStyle?: T;
         buttonText?: T;
         buttonTextHidden?: T;
         buttonTextStyle?: T;
@@ -10479,19 +10165,14 @@ export interface HomePageSelect<T extends boolean = true> {
     | T
     | {
         title?: T;
-        titleStyle?: T;
         subtitle?: T;
-        subtitleStyle?: T;
       };
   guides?:
     | T
     | {
         title?: T;
-        titleStyle?: T;
         subtitle?: T;
-        subtitleStyle?: T;
         buttonText?: T;
-        buttonTextStyle?: T;
       };
   inquiry?:
     | T
@@ -10516,7 +10197,6 @@ export interface HomePageSelect<T extends boolean = true> {
               newTab?: T;
             };
         whatsappText?: T;
-        whatsappTextStyle?: T;
         custom?: T;
       };
   sections?:

@@ -111,6 +111,15 @@ export function collectTextStyles(data: unknown, prefix = '', out: Record<string
     if (key.endsWith('Style') && key.length > 5 && value && typeof value === 'object' && !Array.isArray(value)) {
       const style = cleanTextStyle(value)
       if (style) out[`${prefix}${key.slice(0, -5)}`] = style
+      const stored = value as { extraStyles?: Record<string, unknown>; rowStyles?: Record<string, unknown> }
+      for (const [path, extra] of Object.entries(stored.extraStyles ?? {})) {
+        const cleaned = cleanTextStyle(extra)
+        if (cleaned) out[path] = cleaned
+      }
+      for (const [path, extra] of Object.entries(stored.rowStyles ?? {})) {
+        const cleaned = cleanTextStyle(extra)
+        if (cleaned) out[`${prefix}${path}`] = cleaned
+      }
     } else if (value && typeof value === 'object') {
       collectTextStyles(value, `${prefix}${key}.`, out)
     }

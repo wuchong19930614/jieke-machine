@@ -1,4 +1,3 @@
-import * as editorTypography from './20261217_110700_editor_typography';
 import * as homeContent from './20261210_090000_home_content';
 import * as migration_20261021_153138_initial from './20261021_153138_initial';
 import * as migration_20261022_003835_hidden_text_flags from './20261022_003835_hidden_text_flags';
@@ -159,5 +158,4 @@ export const migrations = [
     name: '20261205_035936_product_list_editor',
   },
   { up: homeContent.up, down: homeContent.down, name: '20261210_090000_home_content' },
-  { up: editorTypography.up, down: editorTypography.down, name: '20261217_110700_editor_typography' },
 ];

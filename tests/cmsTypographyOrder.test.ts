@@ -6,6 +6,7 @@ import { Products } from '@/collections/Products'
 import { AboutPage } from '@/globals/AboutPage'
 import { HomePage } from '@/globals/HomePage'
 import { CasesPage, ContactPage, ProductsPage } from '@/globals/ListPages'
+import { typographyStorage } from '@/lib/editorTypographyStorage'
 import { labelForPath } from '@/lib/fieldWalk'
 
 function shown(fields: Field[]): Field[] {
@@ -42,7 +43,8 @@ function expectStyle(fields: Field[], path: string) {
   const peers = lastDot === -1 ? fields : children(fields, path.slice(0, lastDot))
   const flattened = shown(peers)
   const field = flattened.find(field => fieldName(field) === name + 'Style')
-  expect(field?.type, path + ' editor style sibling').toBe('json')
+  const scope = fields === HomePage.fields ? 'home-page' : fields === Products.fields ? 'products' : fields === Cases.fields ? 'cases' : undefined
+  expect(field?.type, path + ' editor style sibling').toBe(typographyStorage(scope, path + 'Style') ? 'ui' : 'json')
   expectOrder(peers, [name, name + 'Style'])
 }
 

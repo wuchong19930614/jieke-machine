@@ -1,3 +1,4 @@
+import { reuseTypographyFields } from '@/lib/editorTypographyStorage'
 // 客户案例（技术方案 3.5）
 import { homeMedia } from '@/fields/homeMedia'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Field } from 'payload'
@@ -72,7 +73,7 @@ export const Cases: CollectionConfig = {
     afterChange: [slugRedirectHook('/case-studies'), refresh],
     afterDelete: [refreshAfterDelete],
   },
-  fields: [
+  fields: reuseTypographyFields('cases', [
     {
       type: 'collapsible',
       label: '页头与主图',
@@ -225,5 +226,5 @@ export const Cases: CollectionConfig = {
       fields: sectionTexts.fields.map((field) => isPlaced(field) ? ({ ...field, admin: { ...field.admin, hidden: true } } as Field) : field),
     },
     seoGroup('本案例'),
-  ],
+  ]),
 }

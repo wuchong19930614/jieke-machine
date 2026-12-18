@@ -1,3 +1,4 @@
+import { reuseTypographyFields } from '@/lib/editorTypographyStorage'
 // 产品（生产线）：一条生产线一条记录，共用同一个详情模板（技术方案 3.4）
 import { homeMedia, homeText } from '@/fields/homeMedia'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig, Field, GroupField } from 'payload'
@@ -114,7 +115,7 @@ export const Products: CollectionConfig = {
     afterChange: [slugRedirectHook('/products'), refresh],
     afterDelete: [refreshAfterDelete],
   },
-  fields: [
+  fields: reuseTypographyFields('products', [
     {
       type: 'collapsible',
       label: '记录与列表设置',
@@ -477,5 +478,5 @@ export const Products: CollectionConfig = {
     hiddenGroup(overrideGroup('sectionTexts', '本产品的模块标题和按钮', PRODUCT_OVERRIDES, '', `本产品的${D}页`, STYLED_PRODUCT_KEYS)),
     slugField('name', '网址 /products/{网址短名}/'),
     seoGroup('本产品', 'jk-product-after-modules'),
-  ],
+  ]),
 }
