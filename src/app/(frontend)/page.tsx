@@ -29,6 +29,7 @@ import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
 import { imageAlt } from '@/content/imageAlt'
+import { resolveBannerFile } from '@/lib/server/resolveBannerFile'
 import { bannerImages, versionedImage } from '@/lib/bannerImages'
 import { youtubeId } from '@/lib/youtube'
 import type { HomePage, Media, Product } from '@/payload-types'
@@ -172,6 +173,12 @@ export default async function HomePageView() {
   const configuredSlides = home.banners?.slides ?? []
   const bannerSlides = configuredSlides.flatMap((slide, index) =>
     slide.enabled !== false ? [{ slide, index }] : [])
+  await Promise.all(bannerSlides.map(async (entry) => {
+    const [desktopImage, mobileImage] = await Promise.all([
+      resolveBannerFile(entry.slide.desktopImage), resolveBannerFile(entry.slide.mobileImage),
+    ])
+    entry.slide = { ...entry.slide, desktopImage, mobileImage }
+  }))
   if (!configuredSlides.length) bannerSlides.push({ slide: { title: HOME_HERO.title, subtitle: HOME_HERO.subtitle, description: HOME_HERO.description }, index: 0 })
 
   const videoTexts = { playAria: ui.common.playVideo, videoError: ui.common.videoError, watchOnYouTube: ui.common.watchOnYouTube,
