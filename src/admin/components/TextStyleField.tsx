@@ -6,13 +6,26 @@ import type { JSONFieldClientComponent } from 'payload'
 import { useEffect, useRef, useState } from 'react'
 
 import { HEX_COLOR as HEX, TEXT_STYLE_FONTS, TEXT_STYLE_SWATCHES } from '@/lib/constants'
-import { displayTextStyle } from '@/lib/textDefaults'
+import { displayTextStyle, themeReference, type TextDefaults } from '@/lib/textDefaults'
 import { mobileTextSize, type TextStyle } from '@/lib/textStyle'
 
 import { useTextDefaults } from './TextDefaultsProvider'
 
 export function TextStyleEditor({ path, target, opacity = true }: { path: string; target?: string; opacity?: boolean }) {
   const { value, setValue, showError } = useField<TextStyle | null>({ path })
+  const reference = useTextDefaults(path)
+  return <StylePanel {...reference} {...{ path, target, opacity, value, setValue, showError }} />
+}
+
+export function FileTextStyle({ path, target, value, onChange }: { path: string; target: string; value?: TextStyle; onChange: (value: TextStyle | null) => void }) {
+  return <StylePanel path={path} target={target} value={value} setValue={onChange} opacity
+    defaults={themeReference({}, path)} adjustment={0} source="基础参考" />
+}
+
+function StylePanel({ path, target, opacity, value, setValue, defaults, adjustment, source, showError }: {
+  path: string; target?: string; opacity: boolean; value?: TextStyle | null; setValue: (value: TextStyle | null) => void
+  defaults: TextDefaults; adjustment: number; source: string; showError?: boolean
+}) {
   const style: TextStyle = value && typeof value === 'object' ? value : {}
   const [open, setOpen] = useState(false)
   // 连续修改（还没重新渲染）时也在最新的值上合并，避免后一次覆盖前一次
@@ -28,7 +41,6 @@ export function TextStyleEditor({ path, target, opacity = true }: { path: string
   }
   const num = (raw: string) => (raw.trim() === '' ? undefined : Number(raw))
   const color = style.color && HEX.test(style.color) ? style.color : ''
-  const { defaults, adjustment, source } = useTextDefaults(path)
   const display = displayTextStyle(defaults, style, adjustment)
   const autoMobile = mobileTextSize({ size: style.size })
   const sizes = `电脑 ${display.size} / 手机 ${display.sizeMobile} px`
@@ -117,7 +129,7 @@ export function TextStyleEditor({ path, target, opacity = true }: { path: string
           </div>
         </div>
       ) : null}
-      <FieldError path={path} showError={showError} />
+      {showError && <FieldError path={path} showError />}
     </div>
   )
 }

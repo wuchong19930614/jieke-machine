@@ -1,3 +1,4 @@
+import type { ArticleText, BlogTypography, CategoryText } from '@/lib/blogTypography'
 import { randomUUID } from 'node:crypto'
 import { APIError } from 'payload'
 
@@ -5,11 +6,13 @@ import { APIError } from 'payload'
 import { configuredBlogFiles, digest, type BlogFiles } from './blogFiles'
 
 export type BlogCategory = {
+  typography?: BlogTypography<CategoryText>
   id: number; name: string; slug: string; description: string; enabled: boolean; allowIndexing: boolean
   sortOrder: number; seoTitle?: string; seoDescription?: string; createdAt: string; updatedAt: string
 }
 
 export type BlogFields = {
+  typography?: BlogTypography<ArticleText>
   articleId: string; title: string; slug: string; productId: string; targetPageId: string
   excerpt?: string; author?: string; coverImage?: number; coverAlt?: string; category?: number; primaryProduct?: number
   relatedProducts?: number[]; relatedArticles?: number[]; seoTitle?: string; seoDescription?: string; focusKeyword?: string

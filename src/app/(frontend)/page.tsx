@@ -1,3 +1,4 @@
+import { blogTextAttrs, blogTextCss } from '@/lib/blogTypography'
 import { ArrowRight, Factory, Globe, Handshake, MapPin, UsersRound } from 'lucide-react'
 import type { Metadata } from 'next'
 import Image, { getImageProps } from 'next/image'
@@ -288,13 +289,14 @@ export default async function HomePageView() {
       <Section id="guides">
         <SectionTitle title={{ text: copy(home.guides?.title, HOME_GUIDES.title), attrs: L(H, 'guides.title') }}
           subtitle={{ text: copy(home.guides?.subtitle, HOME_GUIDES.subtitle), attrs: L(H, 'guides.subtitle') }} />
+        <style>{guides.map(post => blogTextCss(post.typography)).join('')}</style>
         {guides.length ? <div className="lp-grid3">{guides.map((post) => (
           <article key={post.id} className="lp-product">
             {post.coverImage?.url ? <Link href={blogPath(post.slug)} tabIndex={-1} aria-hidden="true">
               <Img media={post.coverImage} alt={post.coverAlt} ratio="16/9" defaultFit="cover" sizes="(max-width: 620px) 92vw, 440px" />
             </Link> : null}
-            <div className="lp-product-body"><h3><Link href={blogPath(post.slug)}>{post.title}</Link></h3>
-              {post.excerpt ? <p>{post.excerpt}</p> : null}
+            <div className="lp-product-body"><h3><Link {...blogTextAttrs(post.typography?.title)} href={blogPath(post.slug)}>{post.title}</Link></h3>
+              {post.excerpt ? <p {...blogTextAttrs(post.typography?.excerpt)}>{post.excerpt}</p> : null}
             </div>
           </article>
         ))}</div> : null}

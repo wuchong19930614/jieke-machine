@@ -1,3 +1,4 @@
+import type { ArticleText, BlogTypography } from './blogTypography'
 import { createHash } from 'node:crypto'
 
 const plannedProducts = [
@@ -35,6 +36,7 @@ type RecordID = number | string
 type Relationship = RecordID | { id: RecordID } | null | undefined
 
 type EditorialFields = {
+  typography?: BlogTypography<ArticleText>
   title: string
   slug: string
   excerpt?: string | null
@@ -67,6 +69,7 @@ function sortObjectKeys(_key: string, value: unknown) {
 
 export function snapshotBlogVersion(fields: EditorialFields) {
   const content = {
+    ...(fields.typography && Object.keys(fields.typography).length ? { typography: fields.typography } : {}),
     title: fields.title,
     slug: fields.slug,
     excerpt: fields.excerpt ?? null,

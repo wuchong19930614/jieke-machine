@@ -1,3 +1,4 @@
+import { blogTextAttrs, blogTextCss } from '@/lib/blogTypography'
 import { cache } from 'react'
 import { headers } from 'next/headers'
 import Link from 'next/link'
@@ -51,15 +52,16 @@ export default async function BlogArticlePage({ params, searchParams }: Props) {
   const related = ids.length ? (await getPublicBlogPosts(await getPayloadClient(), { ids }, ids.length)).docs : []
 
   return <article className={'container ' + styles.article}>
+    <style>{blogTextCss(article.typography) + blogTextCss(category?.typography) + related.map(item => blogTextCss(item.typography)).join('')}</style>
     <nav aria-label="Breadcrumb"><Link href={blogPath()}>Articles</Link>
-      {category?.enabled && <> / <Link href={blogCategoryPath(category.slug)}>{category.name}</Link></>}
+      {category?.enabled && <> / <Link {...blogTextAttrs(category.typography?.name)} href={blogCategoryPath(category.slug)}>{category.name}</Link></>}
     </nav>
-    <h1>{article.title}</h1>
-    {article.excerpt && <p>{article.excerpt}</p>}
-    {article.author && <p>{article.author}</p>}
+    <h1 {...blogTextAttrs(article.typography?.title)}>{article.title}</h1>
+    {article.excerpt && <p {...blogTextAttrs(article.typography?.excerpt)}>{article.excerpt}</p>}
+    {article.author && <p {...blogTextAttrs(article.typography?.author)}>{article.author}</p>}
     {article.publishedAt && <time dateTime={article.publishedAt}>{article.publishedAt.slice(0, 10)}</time>}
     {image && <img src={image} alt={imageAlt(article.coverImage, article.coverAlt)} />}
-    <div className={styles.markdown}>
+    <div className={styles.markdown} {...blogTextAttrs(article.typography?.markdown)}>
       <Markdown remarkPlugins={[remarkGfm, preserveTextBreaks]} skipHtml components={{
         img: ({ node: _, src, alt, ...props }) => (
           // eslint-disable-next-line @next/next/no-img-element
@@ -75,7 +77,7 @@ export default async function BlogArticlePage({ params, searchParams }: Props) {
       {article.products.map((item) => <li key={item.id}><Link href={'/products/' + item.slug + '/'}>{item.name}</Link></li>)}
     </ul></section>}
     {related.length > 0 && <section><h2>Related articles</h2><ul>
-      {related.map((item) => <li key={item.id}><Link href={blogPath(item.slug)}>{item.title}</Link></li>)}
+      {related.map((item) => <li key={item.id}><Link {...blogTextAttrs(item.typography?.title)} href={blogPath(item.slug)}>{item.title}</Link></li>)}
     </ul></section>}
     {!preview && <JsonLd data={{
       '@context': 'https://schema.org', '@type': 'Article', headline: article.title,
