@@ -21,11 +21,24 @@ import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS, SERVICE_ICONS } from '@
 import { editableGlobal } from './helpers'
 
 const H = '首页'
-const homeSections = sectionsField(HOME_SECTIONS.filter(({ value }) => value !== 'services'), H, HOME_SECTION_DEFAULT_BACKGROUND, { imageModules: true })
+const homeSections = sectionsField(HOME_SECTIONS, H, HOME_SECTION_DEFAULT_BACKGROUND, { imageModules: true })
 
-// Older home documents include a services row. Exclude it from the editor and legacy form submissions.
-function activeSections({ value }: { value?: { module?: string }[] | null }) {
-  return value?.filter((row) => row.module !== 'services') ?? value
+// Old documents predate the last three modules. Add missing defaults on read only,
+// so removing a required row in the editor still triggers the normal validation.
+type LayoutRow = { module?: string; visible?: boolean; device?: string; background?: string; columns?: string | null; mobileColumns?: string | null }
+function activeSections({ value }: { value?: LayoutRow[] | null }) {
+  const rows = value?.filter(row => row.module !== 'services') ?? []
+  const legacy = !rows.some(row => row.module === 'standalone')
+  for (const { value: module } of HOME_SECTIONS) {
+    if (!rows.some(row => row.module === module)) {
+      rows.push({ module, visible: true, device: 'all', background: HOME_SECTION_DEFAULT_BACKGROUND[module] })
+    }
+  }
+  return rows.map(row => {
+    if (row.module !== 'productLines' && row.module !== 'standalone') return row
+    const columns = row.module === 'standalone' ? '4' : '3'
+    return { ...row, columns: row.columns || columns, mobileColumns: legacy ? '1' : row.mobileColumns || '1' }
+  })
 }
 
 // Unnamed wrappers keep the saved field paths and live preview bindings intact.
@@ -62,7 +75,12 @@ export const HomePage = editableGlobal({
   editViews: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } },
   refresh: [PATHS.home],
   fields: reuseTypographyFields('home-page', homeEditors([
-    // The public homepage uses a fixed layout. Keep the settings and editor groups in that same order.
+    {
+      ...homeSections,
+      defaultValue: () => activeSections({}),
+      hooks: { afterRead: [activeSections] },
+      admin: { ...homeSections.admin, description: '拖动调整首页顺序，取消显示可隐藏模块。展开「核心生产线」或「关联设备」可分别设置电脑和手机每行数量。公司数据通栏中的数字随公司简介显示。' },
+    },
     { name: 'showTopBar', type: 'checkbox', label: '首页显示顶部联系方式细条', defaultValue: false, admin: { description: 'V4 样稿默认隐藏首页顶部细条；右侧联系浮窗仍按原设置显示。' } },
     {
       name: 'banners',
@@ -321,7 +339,7 @@ export const HomePage = editableGlobal({
         { name: 'cases', type: 'relationship', relationTo: 'cases', hasMany: true, maxRows: 3, label: '精选案例', admin: { hidden: true } },
       ],
     },
-    { name: 'standalone', type: 'group', label: '代表性单机设备', fields: [
+    { name: 'standalone', type: 'group', label: '关联设备', fields: [
       ...styledHomeText('title', '标题', HOME_MACHINES.title, `${H} › 代表性单机设备`),
       ...styledHomeText('subtitle', '说明', HOME_MACHINES.subtitle, `${H} › 代表性单机设备`, { multiline: true }),
     ] },
@@ -345,15 +363,6 @@ export const HomePage = editableGlobal({
         ...styledHomeText('whatsappText', 'WhatsApp 按钮文字', HOME_INQUIRY.whatsappText, `${H} › 首页询价`, { opacity: false }),
         { name: 'custom', type: 'checkbox', label: '使用首页独立文案', defaultValue: false, admin: { hidden: true } },
       ],
-    },
-    {
-      type: 'collapsible', label: '模块显示与背景设置',
-      admin: { initCollapsed: true },
-      fields: [{
-        ...homeSections, label: '模块',
-        hooks: { afterRead: [activeSections], beforeValidate: [activeSections] },
-        admin: { ...homeSections.admin, description: '上方内容按首页实际展示顺序排列。厂房展示仅保留旧设置，首页单图请在「关于我们」中更换。' },
-      }],
     },
     seoGroup(H, 'jk-home-seo', HOME_SEO),
   ])),

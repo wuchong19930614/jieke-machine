@@ -2265,10 +2265,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
 .lp-catalog-grid {
   display: grid;
   gap: clamp(14px, 1.5vw, 24px);
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-@media (min-width: 1000px) {
-  #standalone-equipment .lp-catalog-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  grid-template-columns: repeat(var(--catalog-columns, 3), minmax(0, 1fr));
 }
 .lp-catalog-card {
   display: flex;
@@ -2311,7 +2308,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
   .lp-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 559px) {
-  .lp-catalog-grid { grid-template-columns: minmax(0, 1fr); }
+  .lp-catalog-grid { grid-template-columns: repeat(var(--catalog-mobile, 1), minmax(0, 1fr)); }
 }
 .lp-home > .lp-home-story, .lp-home > .lp-home-cases {
   padding-inline: var(--home-inset);

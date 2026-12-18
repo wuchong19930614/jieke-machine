@@ -93,8 +93,8 @@ export function SiteHeader({ settings, ui, L, products }: ChromeProps & { produc
   } as CSSProperties
   const items = [
     { href: '/', key: 'home' as const },
-    { href: '/products/', key: 'products' as const },
     { href: '/about/', key: 'about' as const },
+    { href: '/products/', key: 'products' as const },
     { href: '/case-studies/', key: 'cases' as const },
     { href: '/blog/', key: 'blog' as const },
     { href: '/contact/', key: 'contact' as const },

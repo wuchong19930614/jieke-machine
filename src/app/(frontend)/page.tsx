@@ -3,8 +3,9 @@ import { ArrowRight, Factory, Globe, Handshake, MapPin, UsersRound } from 'lucid
 import type { Metadata } from 'next'
 import Image, { getImageProps } from 'next/image'
 import Link from 'next/link'
-import type { ReactNode } from 'react'
+import { Fragment, type CSSProperties, type ReactNode } from 'react'
 
+import { ImageModule } from '@/components/ImageModule'
 import { CaseCard } from '@/components/CaseCard'
 import { BannerCarousel } from '@/components/client/BannerCarousel'
 import { PictureImage } from '@/components/client/PictureImage'
@@ -18,7 +19,7 @@ import {
   HOME_PRODUCT_COPY, HOME_SEO, HOME_PHOTOS, HOME_DEFAULTS, HERO_PHOTOS, homeCompanyFigures,
 } from '@/content/homepage'
 import * as T from '@/content/texts'
-import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS } from '@/lib/constants'
+import { HOME_SECTION_DEFAULT_BACKGROUND, HOME_SECTIONS, IMAGE_SECTION_MODULES, type HomeSectionKey } from '@/lib/constants'
 import { getHomeCases, getHomePage, getProducts, getSettings, getUiTexts, isDraft } from '@/lib/data'
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, locateGroup, type Locator, textStyleSheet } from '@/lib/locator'
@@ -152,7 +153,18 @@ export default async function HomePageView() {
   const inquiry = withDefaults(T.HOME_INQUIRY_TEXTS, home.inquiry)
   const numbers = homeCompanyFigures(home.companyStats?.stats)
   const companyName = home.companyStats?.companyNameHidden ? '' : home.companyStats?.companyName?.trim() || settings.companyName
-  const sections = orderedSections(home.sections, HOME_SECTIONS, HOME_SECTION_DEFAULT_BACKGROUND)
+  const sections = orderedSections(home.sections, HOME_SECTIONS, HOME_SECTION_DEFAULT_BACKGROUND, IMAGE_SECTION_MODULES.map(item => item.value))
+  const grid = (module: 'standalone' | 'productLines') => {
+    const row = sections.find(section => section.module === module)?.row
+    const columns = row?.columns || (module === 'standalone' ? '4' : '3')
+    const mobile = row?.mobileColumns || '1'
+    return {
+      style: { '--catalog-columns': columns, '--catalog-mobile': mobile } as CSSProperties,
+      sizes: `(max-width: 559px) ${90 / Number(mobile)}vw, (max-width: 999px) 45vw, ${Math.ceil(100 / Number(columns))}vw`,
+    }
+  }
+  const linesGrid = grid('productLines')
+  const machinesGrid = grid('standalone')
   const bg = (module: (typeof HOME_SECTIONS)[number]['value']) =>
     sections.find((section) => section.module === module)?.background ?? { value: HOME_SECTION_DEFAULT_BACKGROUND[module] }
   const showStats = sections.some(({ module }) => module === 'companyStats')
@@ -195,7 +207,7 @@ export default async function HomePageView() {
     return <article className="lp-catalog-card" key={product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
         {media ? <Img media={media} alt={image ? card?.asset?.alt ?? undefined : undefined} ratio="4/3"
-          fit="contain" sizes={`(max-width: 559px) 90vw, (max-width: 999px) 45vw, ${line ? '32vw' : '24vw'}`} attrs={attrs} />
+          fit="contain" sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
       <div className="lp-catalog-body">
@@ -213,31 +225,28 @@ export default async function HomePageView() {
   const caseText = withDefaults(T.HOME_CASES_TEXTS, home.featuredCases)
   const quoteWhatsapp = settings.whatsapp?.replace(/\D/g, '') ? whatsappLink(settings.whatsapp) : null
   const statsBg = backgroundProps(bg('companyStats'), 'lp-bg-blue')
-  return (
-    <div className="lp-home lp-home-v2" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
-      {textStyleSheet(H, home)}
-      {[...featuredLines, ...machines].map((product) =>
-        textStyleSheet(collectionDoc('products', product.id), { homeCard: product.homeCard }))}
-      {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
-      {sections.some((section) => section.module === 'banners') && bannerSlides.length > 0 ? (
+  const quoteBg = backgroundProps(bg('inquiry'))
+  const blocks: Record<HomeSectionKey, ReactNode> = {
+    factoryGallery: null,
+    banners: bannerSlides.length > 0 ? (
         <BannerCarousel className={deviceClass(bg('banners'))} texts={ui.banner}
           locate={locateGroup(L, U, 'banner', T.UI_BANNER)}
           slides={bannerSlides.map(({ slide, index }, position) =>
             <BannerSlide key={index} slide={slide} index={index} position={position} L={L} draft={draft} />)} />
-      ) : <h1 className="sr-only">{HOME_HERO.title}</h1>}
-      {featuredLines.length ? <Section id="lines" background={bg('productLines')} className="lp-home-production lp-catalog">
+      ) : null,
+    productLines: featuredLines.length ? <Section id="lines" background={bg('productLines')} className="lp-home-production lp-catalog">
         <SectionTitle
           title={{ text: lines.title, attrs: L(H, 'productLines.title') }}
           subtitle={{ text: lines.subtitle, attrs: L(H, 'productLines.subtitle') }} />
-        <div className="lp-catalog-grid">{featuredLines.map(cardView)}</div>
-      </Section> : null}
-      {showBrand ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
+        <div className="lp-catalog-grid" style={linesGrid.style}>{featuredLines.map(cardView)}</div>
+      </Section> : null,
+    companyStats: showBrand ? <div id="company-stats" className={`lp-store-company ${statsBg.className}`} style={statsBg.style}>
         <div className="lp-store-brandline">
           {supplierLabel ? <span {...L(H, 'companyStats.supplierLabel')}>{supplierLabel}</span> : null}
           {companyName ? <strong {...L(H, 'companyStats.companyName')}>{companyName}</strong> : null}
         </div>
-      </div> : null}
-      {sections.some(({ module }) => module === 'aboutIntro') ? (
+      </div> : null,
+    aboutIntro: (
         <Section id="company" background={bg('aboutIntro')} className="lp-home-story">
           <div className="lp-home-story-copy">
             {about.title ? <h2 {...L(H, 'aboutIntro.title')}>{about.title}</h2> : null}
@@ -264,7 +273,8 @@ export default async function HomePageView() {
             {asset(home.factory, 'factory', 'Factory Overview', H, 'factory')}
           </div>
         </Section>
-      ) : null}
+      ),
+    featuredCases: (
       <Section id="cases" background={bg('featuredCases')} className={`lp-home-cases${homeCases.length === 1 ? ' lp-home-cases--single' : ''}`}>
         <div className="lp-home-cases-heading">
           <SectionTitle kicker={{ text: caseText.kicker, attrs: L(H, 'featuredCases.kicker') }}
@@ -281,12 +291,14 @@ export default async function HomePageView() {
             labels={{ country: ui.caseList.countryLabel, equipment: ui.caseList.equipmentLabel }} draft={draft} />
         })}</div> : null}
       </Section>
-      {machines.length ? <Section id="standalone-equipment" className="lp-catalog">
+    ),
+    standalone: machines.length ? <Section id="standalone-equipment" background={bg('standalone')} className="lp-catalog">
         <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
-        <div className="lp-catalog-grid">{machines.map(cardView)}</div>
-      </Section> : null}
-      <Section id="guides">
+        <div className="lp-catalog-grid" style={machinesGrid.style}>{machines.map(cardView)}</div>
+      </Section> : null,
+    guides: (
+      <Section id="guides" background={bg('guides')}>
         <SectionTitle title={{ text: copy(home.guides?.title, HOME_GUIDES.title), attrs: L(H, 'guides.title') }}
           subtitle={{ text: copy(home.guides?.subtitle, HOME_GUIDES.subtitle), attrs: L(H, 'guides.subtitle') }} />
         <style>{guides.map(post => blogTextCss(post.typography)).join('')}</style>
@@ -302,7 +314,9 @@ export default async function HomePageView() {
         ))}</div> : null}
         <Link href={blogPath()} className="lp-link" {...L(H, 'guides.buttonText')}>{copy(home.guides?.buttonText, HOME_GUIDES.button)}</Link>
       </Section>
-      <section id="quote" className="lp-contact-band lp-home-quote">
+    ),
+    inquiry: (
+      <section id="quote" className={`lp-contact-band lp-home-quote ${quoteBg.className}`} style={quoteBg.style}>
         <div>
           {!inquiry.title ? null : <h2 {...L(H, 'inquiry.title')}>{inquiry.title}</h2>}
           {inquiry.text ? <p {...L(H, 'inquiry.text')}>{inquiry.text}</p> : null}
@@ -316,6 +330,20 @@ export default async function HomePageView() {
           </Link> : null}
         </div>
       </section>
+    ),
+  }
+  return (
+    <div className="lp-home lp-home-v2" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
+      {textStyleSheet(H, home)}
+      {[...featuredLines, ...machines].map((product) =>
+        textStyleSheet(collectionDoc('products', product.id), { homeCard: product.homeCard }))}
+      {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
+      {!blocks.banners || !sections.some(section => section.module === 'banners') ? <h1 className="sr-only">{HOME_HERO.title}</h1> : null}
+      {sections.map(({ module, row, index, background }) =>
+        module === 'imageBanner' || module === 'imageGrid'
+          ? <ImageModule key={row.id ?? index} row={row} index={index} background={background} doc={H} L={L} draft={draft} />
+          : <Fragment key={module}>{blocks[module]}</Fragment>
+      )}
     </div>
   )
 }

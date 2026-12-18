@@ -7940,6 +7940,9 @@ export interface HomePage {
           | 'aboutIntro'
           | 'factoryGallery'
           | 'featuredCases'
+          | 'standalone'
+          | 'guides'
+          | 'inquiry'
           | 'imageBanner'
           | 'imageGrid';
         visible?: boolean | null;
