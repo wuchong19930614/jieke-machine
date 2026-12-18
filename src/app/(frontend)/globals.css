@@ -2099,7 +2099,6 @@ body.lp-locating .lp-banner-link { pointer-events: none; }
   padding-bottom: clamp(52px, 6vw, 82px);
 }
 .lp-home > .lp-section > .lp-title {
-  max-width: 780px;
   margin: 0 auto 38px;
 }
 .lp-home > .lp-section > .lp-title h2 {
@@ -2107,7 +2106,6 @@ body.lp-locating .lp-banner-link { pointer-events: none; }
   line-height: 1.22;
 }
 .lp-home > .lp-section > .lp-title p {
-  max-width: 680px;
   margin: 12px auto 0;
   line-height: 1.75;
 }
@@ -2255,7 +2253,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
   font-size: calc(clamp(2rem, 3.6vw, 3rem) * var(--font-scale));
   letter-spacing: -.043em;
 }
-.lp-home .lp-title p { color: inherit; opacity: .84; }
+.lp-home .lp-title p { color: inherit; opacity: .84; white-space: normal; }
 .lp-home > .lp-home-production {
   padding: clamp(28px,4vw,54px) 0 clamp(36px,6vw,82px);
   border-radius: 0 0 var(--home-radius) var(--home-radius);
