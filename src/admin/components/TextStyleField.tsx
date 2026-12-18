@@ -1,7 +1,7 @@
 'use client'
 // “文字样式”小面板（第 4、15 点）：平时收起只显示一行摘要，点开后设置字号（电脑 / 手机）、字体、颜色和透明度。
 // 值存成 JSON；全部清空 = 跟随主题。TextStyleEditor 也被产品模块标题（ModuleTitles）直接复用
-import { FieldError, useField, useFormFields } from '@payloadcms/ui'
+import { FieldError, useDocumentInfo, useField, useForm, useFormFields } from '@payloadcms/ui'
 import type { JSONFieldClientComponent } from 'payload'
 import { useEffect, useRef, useState } from 'react'
 
@@ -9,10 +9,20 @@ import { HEX_COLOR as HEX, TEXT_STYLE_FONTS, TEXT_STYLE_SWATCHES } from '@/lib/c
 import { displayTextStyle, themeReference, type TextDefaults } from '@/lib/textDefaults'
 import { mobileTextSize, type TextStyle } from '@/lib/textStyle'
 
+import { readStoredStyle, typographyStorage, writeStoredStyle } from '@/lib/editorTypographyStorage'
+
 import { useTextDefaults } from './TextDefaultsProvider'
 
 export function TextStyleEditor({ path, target, opacity = true }: { path: string; target?: string; opacity?: boolean }) {
-  const { value, setValue, showError } = useField<TextStyle | null>({ path })
+  const { collectionSlug, globalSlug } = useDocumentInfo()
+  const storage = typographyStorage(collectionSlug || globalSlug, path)
+  const storedPath = storage?.path ?? path
+  const { value: stored, setValue: setStored, showError } = useField<unknown>({ path: storedPath })
+  const { getField } = useForm()
+  const value = readStoredStyle(stored, storage)
+  const setValue = (style: TextStyle | null) => {
+    setStored(writeStoredStyle(getField(storedPath)?.value, style, storage))
+  }
   const reference = useTextDefaults(path)
   return <StylePanel {...reference} {...{ path, target, opacity, value, setValue, showError }} />
 }

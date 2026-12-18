@@ -1,3 +1,4 @@
+import { reuseTypographyFields } from '@/lib/editorTypographyStorage'
 // 首页配置（技术方案 3.3），模块默认顺序按需求书第二部分
 import type { Field } from 'payload'
 
@@ -60,7 +61,7 @@ export const HomePage = editableGlobal({
   group: '页面管理',
   editViews: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } },
   refresh: [PATHS.home],
-  fields: homeEditors([
+  fields: reuseTypographyFields('home-page', homeEditors([
     // The public homepage uses a fixed layout. Keep the settings and editor groups in that same order.
     { name: 'showTopBar', type: 'checkbox', label: '首页显示顶部联系方式细条', defaultValue: false, admin: { description: 'V4 样稿默认隐藏首页顶部细条；右侧联系浮窗仍按原设置显示。' } },
     {
@@ -355,6 +356,6 @@ export const HomePage = editableGlobal({
       }],
     },
     seoGroup(H, 'jk-home-seo', HOME_SEO),
-  ]),
+  ])),
 })
 
