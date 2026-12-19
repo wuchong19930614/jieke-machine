@@ -28,7 +28,7 @@ import { productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
-import { lineCards } from '@/lib/homeLineCards'
+import { lineCardPath, lineCards } from '@/lib/homeLineCards'
 import { imageAlt } from '@/content/imageAlt'
 import { resolveBannerFile } from '@/lib/server/resolveBannerFile'
 import { bannerImages, versionedImage } from '@/lib/bannerImages'
@@ -223,22 +223,26 @@ export default async function HomePageView() {
     const media = customImage ?? image ?? (!photo ? versionedImage(product.listImage) : null)
     const href = `/products/${product.slug}/`
     const attrs = L(doc, 'homeCard.asset.image')
+    const locateCard = (field: 'title' | 'button') => line && draft ? {
+      'data-locate': `${H}#${lineCardPath(product.slug, field)}`,
+      'data-locate-label': `首页 › 核心生产线 › ${fallback?.title ?? product.name} › ${field === 'title' ? '卡片标题' : '按钮文字'}`,
+    } : {}
     const label = line ? (lines.buttonText && copy(override?.button, lines.buttonText)) : 'Learn More'
     return <article className="lp-catalog-card" key={product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
-        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio="4/3"
+        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio={line ? '16/9' : '4/3'}
           fit="contain" sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
       <div className="lp-catalog-body">
-        <h3 {...L(doc, 'homeCard.title')}><Link href={href}>{title}</Link></h3>
+        <h3 {...L(doc, 'homeCard.title')} {...locateCard('title')}><Link href={href}>{title}</Link></h3>
         {!line && <>
           {summary ? <p {...L(doc, 'homeCard.summary')}>{summary}</p> : null}
           {card?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{card.process}</p> : null}
           {card?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{card.application}</p> : null}
         </>}
         {label ? <Link className="lp-action" href={href} aria-label={label + ' — ' + title}
-          {...(line ? L(H, 'productLines.buttonText') : {})}><ButtonLabel text={label} /></Link> : null}
+          {...(line ? L(H, 'productLines.buttonText') : {})} {...locateCard('button')}><ButtonLabel text={label} /></Link> : null}
       </div>
     </article>
   }

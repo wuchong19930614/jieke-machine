@@ -8,6 +8,7 @@ import { UI_BANNER, UI_CASE_LIST, UI_COMMON } from '@/content/texts'
 import { textStyleId } from '@/lib/textStyle'
 
 const fixtures = vi.hoisted(() => ({
+  draft: false,
   style: { size: 47, sizeMobile: 31, color: '#214365', weight: 700 },
   home: {
     productLines: undefined as { titleStyle?: unknown; buttonTextHidden?: boolean } | undefined,
@@ -30,11 +31,11 @@ vi.mock('react', async importOriginal => {
   const react = await importOriginal<typeof import('react')>()
   const cache: typeof react.cache = fn => {
     let result: unknown
-    let hasResult = false
+    let lastDraft: boolean | undefined
     return ((...args: unknown[]) => {
-      if (!hasResult) {
+      if (lastDraft !== fixtures.draft) {
         result = Reflect.apply(fn, undefined, args)
-        hasResult = true
+        lastDraft = fixtures.draft
       }
       return result
     }) as unknown as typeof fn
@@ -43,7 +44,7 @@ vi.mock('react', async importOriginal => {
 })
 
 vi.mock('@/lib/data', () => ({
-  isDraft: async () => false,
+  isDraft: async () => fixtures.draft,
   getHomePage: async () => ({
     ...fixtures.home,
     banners: { slides: [{ ...fixtures.home.banners.slides[0], descriptionStyle: fixtures.style }] },
@@ -60,6 +61,7 @@ vi.mock('@/lib/data', () => ({
 }))
 
 vi.mock('@/lib/payload', () => ({ getPayloadClient: async () => ({
+  config: { globals: [] }, collections: {},
   find: async () => ({ docs: [{ id: 44, mimeType: 'image/png', url: '/custom.png', alt: 'Custom machine', width: 800, height: 600 }] }),
 }) }))
 vi.mock('@/lib/server/blogPublic', () => ({
@@ -68,6 +70,29 @@ vi.mock('@/lib/server/blogPublic', () => ({
 }))
 
 describe('homepage typography output', () => {
+  it('targets the correct homepage title and button after production lines change order', async () => {
+    fixtures.draft = true
+    fixtures.catalog.unshift({ id: 3, slug: '123', name: 'Garlic Processing Line', category: 'production-lines' })
+    fixtures.home.productLines = { titleStyle: { lineCards: {
+      '123': { title: 'Garlic custom', button: 'Inspect garlic' },
+      'spicy-bar-production-line': { title: 'Latiao custom', button: 'Inspect latiao' },
+    } } }
+    try {
+      const html = renderToStaticMarkup(await HomePageView())
+      const cards = html.match(/<article class="lp-catalog-card"[\s\S]*?<\/article>/g) ?? []
+      for (const [slug, name] of [['123', 'Garlic'], ['spicy-bar-production-line', 'Latiao']]) {
+        const card = cards.find(c => c.includes(name + ' custom</a>'))
+        expect(card).toContain('data-locate="global:home-page#productLines.lineCardEditor.' + slug + '.title"')
+        expect(card).toContain('data-locate="global:home-page#productLines.buttonText.' + slug + '"')
+        expect(card).toContain('Inspect ' + name.toLowerCase())
+      }
+    } finally {
+      fixtures.catalog.shift()
+      fixtures.home.productLines = undefined
+      fixtures.draft = false
+    }
+  })
+
   it('links only the visible banner button and leaves no link when hidden', async () => {
     const original = fixtures.home.banners.slides[0]
     const slide = { ...original, quoteButtonText: 'About us', link: { type: 'page', page: '/about/', newTab: true } }

@@ -2394,7 +2394,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
   background: #f4f6f6;
   overflow: hidden;
 }
-.lp-home-production .lp-catalog-media { max-height: 320px; }
+.lp-home-production .lp-catalog-media { aspect-ratio: 16 / 9; max-height: none; }
 .lp-home-v2 .lp-catalog-media :is(div, figure.lp-home-sample) {
   width: 100%;
   height: 100%;

@@ -139,6 +139,7 @@ async function expandAncestors(element: HTMLElement): Promise<void> {
   const collapsed: HTMLElement[] = []
   let node = element.parentElement
   while (node) {
+    if (node instanceof HTMLDetailsElement) node.open = true
     if (node.classList.contains('collapsible--collapsed')) collapsed.unshift(node)
     node = node.parentElement
   }
