@@ -16,7 +16,7 @@ export const ProductsPage = editableGlobal({
   label: '产品列表页',
   group: '页面管理',
   refresh: [PATHS.productList],
-  description: '列表按产品归属分区，每组沿用“产品管理”里的拖拽顺序',
+  description: '列表按产品归属分区，每组按下方「产品列表卡片」的拖拽顺序展示。',
   fields: [
     ...textFields(PRODUCTS_PAGE_TEXTS, '产品列表 › 页头', { styled: true }),
     textGroup('listTexts', '分类和通用按钮文案', '产品列表 › 分类、卡片和空列表', PRODUCT_LIST_CARD_TEXTS, { styled: true }),
@@ -67,7 +67,7 @@ export const ProductsPage = editableGlobal({
       label: '产品列表卡片',
       admin: {
         components: { RowLabel: titleRowLabel('title') },
-        description: '每个产品添加一张卡片。留空标题时显示产品名称。这里只修改产品列表的图片和文字，详情页内容在「产品管理」修改。',
+        description: '拖动卡片调整同一分类内的顺序。未添加卡片的产品按「产品管理」顺序排在本组末尾。留空标题时显示产品名称。此处不影响产品详情页。',
       },
       validate: (rows) => {
         if (!Array.isArray(rows)) return true

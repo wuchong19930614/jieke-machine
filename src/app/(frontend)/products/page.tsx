@@ -11,7 +11,7 @@ import { PRODUCT_LIST_CARD_TEXTS, PRODUCTS_PAGE_TEXTS } from '@/content/texts'
 import { getProducts, getProductsPage, getSettings, getUiTexts, isDraft } from '@/lib/data'
 import { globalDoc } from '@/lib/locate'
 import { getLocator, textStyleSheet } from '@/lib/locator'
-import { groupProducts } from '@/lib/productCategories'
+import { groupProducts, orderByListCards } from '@/lib/productCategories'
 import { breadcrumbJsonLd, buildMetadata, JsonLd } from '@/lib/seo'
 
 const G = globalDoc('products-page')
@@ -66,7 +66,7 @@ export default async function ProductsListPage() {
               </Link>
             </div>
           }
-          groups={groupProducts(products).map(({ value, products: entries }) => ({
+          groups={groupProducts(orderByListCards(products, cards)).map(({ value, products: entries }) => ({
             value,
             label: value === 'production-lines' ? labels.productionLines : labels.standaloneMachines,
             attrs: L(G, value === 'production-lines' ? 'listTexts.productionLines' : 'listTexts.standaloneMachines'),

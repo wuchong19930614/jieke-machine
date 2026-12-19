@@ -1,5 +1,6 @@
 // 产品详情（技术方案 3.4、4.4）：14 个模块按本产品的“模块顺序”渲染，没有内容的模块整块不输出
-import { Download } from 'lucide-react'
+import { Download, MessageCircle } from 'lucide-react'
+import { companionFor, companionLabel } from '@/lib/productCompanion'
 import { imageAlt } from '@/content/imageAlt'
 import { meaningful, productCopy } from '@/content/productSeo'
 import type { Metadata } from 'next'
@@ -8,12 +9,14 @@ import React from 'react'
 
 import { notFoundMetadata } from '@/components/AuxPage'
 import { CaseCard } from '@/components/CaseCard'
+import { GarlicWorkflow } from '@/components/GarlicWorkflow'
 import { InquiryForm } from '@/components/client/InquiryForm'
 import { ZoomButton } from '@/components/client/Lightbox'
 import { ProcessSteps } from '@/components/client/ProcessSteps'
+import { ProductChatButton } from '@/components/client/ProductChatButton'
 import { ProductPreviewSections } from '@/components/client/ProductPreviewSections'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
-import { CurrentProduct } from '@/components/client/WhatsAppLink'
+import { CurrentProduct, WhatsAppLink } from '@/components/client/WhatsAppLink'
 import { Img, mediaOf, pickRatio } from '@/components/Img'
 import { hasRichText, RichText } from '@/components/RichText'
 import { backgroundProps, type BackgroundSpec, Breadcrumbs, crumbHome, crumbNav, orderedSections, Section, SectionTitle } from '@/components/Section'
@@ -98,7 +101,9 @@ export default async function ProductPage({ params }: Params) {
   const formIntro = own(product.formIntroHidden, product.formIntro, t.inquiryIntro)
   const brochure = mediaOf(product.brochure)
   const sections = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
-  const pair = slug === '3123' ? 'tornado-cutting-machine' : slug === 'tornado-cutting-machine' ? '3123' : null
+  const target = companionFor(slug)
+  const linkText = target ? companionLabel(product.nameStyle, target.label).trim() : ''
+  const pair = linkText && target?.slug
   const linked = sections.some(s => s.module === 'relatedProducts') && product.relatedProducts?.some(
     item => isVisibleDoc<Product>(item, draft) && item.slug === pair,
   )
@@ -142,16 +147,29 @@ export default async function ProductPage({ params }: Params) {
                 </p>
               ) : null}
               {copy && !meaningful(product.heroSummary) && <p>{copy.guidance}</p>}
-              {companion && productCopy(companion.slug, companion.name) && <Link className="lp-link" href={'/products/' + companion.slug + '/'}>
-                {slug === '3123' ? 'Explore the vegetable shredding step' : 'See the complete produce preparation line'}
+              {companion && productCopy(companion.slug, companion.name) && <Link className="lp-link" href={'/products/' + companion.slug + '/'} {...L(P, 'companionLabel')}>
+                {linkText}
               </Link>}
-              {t.heroButton || brochure?.url ? (
               <div className="lp-actions">
                 {t.heroButton ? (
                   <a href={inquiryHref} className="lp-action" {...titleAttrs('heroButton')}>
                     {t.heroButton}
                   </a>
                 ) : null}
+                {/\d/.test(settings.whatsapp) ? (
+                  <WhatsAppLink
+                    number={settings.whatsapp}
+                    message={fill(settings.whatsappTexts.productMessage, { productName: product.name }) || settings.whatsappTexts.message}
+                    productMessage={settings.whatsappTexts.productMessage}
+                    className="lp-outline lp-product-whatsapp"
+                    aria-label={ui.common.whatsappAria}
+                    data-track="click_whatsapp"
+                    data-track-location="product_hero"
+                  >
+                    <MessageCircle size={16} aria-hidden="true" /> {ui.mobileBar.whatsapp}
+                  </WhatsAppLink>
+                ) : null}
+                <ProductChatButton label={settings.redPanel.startChat} />
                 {brochure?.url ? (
                   <a
                     href={brochure.url}
@@ -169,7 +187,6 @@ export default async function ProductPage({ params }: Params) {
                   </a>
                 ) : null}
               </div>
-              ) : null}
             </div>
           </div>
         )
@@ -242,9 +259,10 @@ export default async function ProductPage({ params }: Params) {
         if (!hasRichText(product.processText) && !mediaOf(product.flowImage)) return null
         return (
           <Section key={module} background={background}>
-            <div className="lp-article">
+            <div className={slug === '123' ? 'lp-article garlic-process' : 'lp-article'}>
               {t.processTitle ? <h3 {...titleAttrs('processTitle')}>{t.processTitle}</h3> : null}
               <RichText data={product.processText} attrs={L(P, 'processText')} />
+              {slug === '123' && <GarlicWorkflow data={product.processText} />}
               {zoomable('flowImage', 'contain', 'original')}
             </div>
           </Section>

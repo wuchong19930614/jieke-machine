@@ -167,13 +167,14 @@ export const HomePage = editableGlobal({
       name: 'productLines',
       type: 'group',
       label: '核心生产线',
-      admin: { description: at(`${H} › 生产线`, '按产品管理顺序平铺已勾选的核心生产线。标题、简介、配图和 ALT 在产品管理的「首页产品卡片」维护。') },
+      admin: { description: at(`${H} › 生产线`, '按产品管理顺序平铺已勾选的核心生产线。展开下方各产线可单独设置首页图片、标题和按钮文字。') },
       fields: [
         ...textFields({ title: HOME_LINES_TEXTS.title, subtitle: HOME_LINES_TEXTS.subtitle, buttonText: HOME_LINES_TEXTS.buttonText }, `${H} › 生产线`, { styled: true }),
         { type: 'row', admin: { condition: () => false }, fields: [
           ...textFields({ inquiryButton: HOME_LINES_TEXTS.inquiryButton }, '首页 › 生产线', { styled: true }),
           linkField({ name: 'inquiryLink', label: '生产线咨询按钮跳转', location: `${H} › 生产线 › 咨询按钮`, defaultLabel: '联系页' }),
         ] },
+        { name: 'lineCardEditor', type: 'ui', admin: { components: { Field: '@/admin/components/HomeLineCards#HomeLineCards' } } },
         { name: 'products', type: 'relationship', relationTo: 'products', hasMany: true, label: '旧版手动选取', admin: { hidden: true } },
       ],
     },

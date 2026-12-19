@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 
+import { writeStoredStyle } from '@/lib/editorTypographyStorage'
 import HomePageView from '@/app/(frontend)/page'
 import { defaultsOf } from '@/content/defineTexts'
 import { UI_BANNER, UI_CASE_LIST, UI_COMMON } from '@/content/texts'
@@ -9,6 +10,7 @@ import { textStyleId } from '@/lib/textStyle'
 const fixtures = vi.hoisted(() => ({
   style: { size: 47, sizeMobile: 31, color: '#214365', weight: 700 },
   home: {
+    productLines: undefined as { titleStyle?: unknown; buttonTextHidden?: boolean } | undefined,
     sections: undefined as { module: string; visible?: boolean; columns?: string; mobileColumns?: string }[] | undefined,
     banners: { slides: [{ title: 'Banner title', description: 'Banner description' }] },
     aboutIntro: { summary: 'Company profile summary' },
@@ -57,13 +59,39 @@ vi.mock('@/lib/data', () => ({
   getUiTexts: async () => ({ common: defaultsOf(UI_COMMON), banner: defaultsOf(UI_BANNER), caseList: defaultsOf(UI_CASE_LIST) }),
 }))
 
-vi.mock('@/lib/payload', () => ({ getPayloadClient: async () => ({}) }))
+vi.mock('@/lib/payload', () => ({ getPayloadClient: async () => ({
+  find: async () => ({ docs: [{ id: 44, mimeType: 'image/png', url: '/custom.png', alt: 'Custom machine', width: 800, height: 600 }] }),
+}) }))
 vi.mock('@/lib/server/blogPublic', () => ({
   blogPath: (slug?: string) => slug ? '/blog/' + slug + '/' : '/blog/',
   getPublicBlogPosts: async () => ({ docs: [] }),
 }))
 
 describe('homepage typography output', () => {
+  it('keeps independent home cards through style resets and uses the selected media and original product link', async () => {
+    const lineCards = { 'spicy-bar-production-line': { title: 'Custom line', button: 'Inspect line', imageId: 44 } }
+    const titleStyle = writeStoredStyle({ size: 39, lineCards }, null, null)
+    expect(titleStyle).toEqual({ lineCards })
+    fixtures.home.productLines = { titleStyle }
+    try {
+      for (const columns of ['1', '2', '3', '4']) {
+        fixtures.home.sections = [{ module: 'productLines', columns }]
+        const html = renderToStaticMarkup(await HomePageView())
+        expect(html).toContain('--catalog-columns:' + columns)
+        expect(html).toContain('Custom line')
+        expect(html).toContain('Inspect line')
+        expect(html).toContain('custom.png')
+        expect(html).toContain('alt="Custom machine"')
+        expect(html).toMatch(/href="\/products\/spicy-bar-production-line\/?"/)
+      }
+      fixtures.home.productLines.buttonTextHidden = true
+      expect(renderToStaticMarkup(await HomePageView())).not.toContain('Inspect line')
+    } finally {
+      fixtures.home.sections = undefined
+      fixtures.home.productLines = undefined
+    }
+  })
+
   it('renders the selected order, visibility and independent card counts', async () => {
     fixtures.home.sections = [
       { module: 'standalone', columns: '2', mobileColumns: '1' },

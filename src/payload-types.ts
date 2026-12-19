@@ -7990,7 +7990,7 @@ export interface HomePage {
          * 建议 1080×1440 px；不填时用电脑图。
          */
         mobileImage?: (number | null) | Media;
-        columns?: ('2' | '3' | '4') | null;
+        columns?: ('1' | '2' | '3' | '4') | null;
         mobileColumns?: ('1' | '2') | null;
         /**
          * 单位 px；留空按图片原来的比例显示，填了按高度裁切（以焦点为中心）

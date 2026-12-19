@@ -212,6 +212,7 @@ export const Products: CollectionConfig = {
         textStyleField('heroKicker', '小标题'),
         { name: 'heroSummary', type: 'textarea', label: '简介', admin: { description: at(`${D} › 横幅 › 简介`) } },
         textStyleField('heroSummary', '横幅简介'),
+        { name: 'companionLabel', type: 'ui', admin: { components: { Field: '@/admin/components/ProductCompanion#ProductCompanion' } } },
         moduleTitles('hero'),
         imageField({ name: 'heroImage', label: '横幅图', location: `${D} › 横幅`, hint: '建议 1920×800 px 的生产线或设备场景横图。详情页两侧留边，默认按原图比例完整显示。' }),
         moduleTitles('brochure'),

@@ -13,3 +13,12 @@ export function groupProducts<T extends { category?: string | null }>(products: 
     products: products.filter((product) => productCategory(product.category).value === category.value),
   }))
 }
+
+// Only reorder eligible products. Stable sorting keeps unconfigured items in catalog order.
+export function orderByListCards<T extends { id: number }>(
+  products: readonly T[],
+  cards: ReadonlyMap<number, { cardIndex: number }>,
+) {
+  const rank = (product: T) => cards.get(product.id)?.cardIndex ?? Number.MAX_SAFE_INTEGER
+  return [...products].sort((a, b) => rank(a) - rank(b))
+}

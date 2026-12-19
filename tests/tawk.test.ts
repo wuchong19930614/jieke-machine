@@ -7,18 +7,22 @@ afterEach(() => {
 })
 
 describe('在线客服统计', () => {
-  it('对话开始只推送一次 start_chat', async () => {
+  it.each(['red', 'blue'] as const)('%s 入口对话开始只推送一次 start_chat', async (entry) => {
     const dataLayer: Record<string, unknown>[] = []
     vi.stubGlobal('window', { setTimeout, clearTimeout, dataLayer })
-    vi.stubGlobal('document', { createElement: () => ({ setAttribute() {}, remove() {} }), body: { appendChild() {} } })
+    vi.stubGlobal('location', { pathname: '/products/123/' })
+    vi.stubGlobal('document', { cookie: '', createElement: () => ({ setAttribute() {}, remove() {} }), body: { appendChild() {} } })
     const { loadTawk, openTawkChat } = await import('@/lib/client/tawk')
 
     const loading = loadTawk('property', 'widget')
     const api = (window as unknown as { Tawk_API: { onLoad: () => void; onChatStarted: () => void } }).Tawk_API
     api.onLoad()
-    openTawkChat(await loading, 'blue')
+    openTawkChat(await loading, entry)
+    expect(dataLayer.filter((e) => e.event === 'start_chat')).toHaveLength(0)
     api.onChatStarted()
 
-    expect(dataLayer.filter((e) => e.event === 'start_chat')).toEqual([{ event: 'start_chat', entry: 'blue' }])
+    expect(dataLayer.filter((e) => e.event === 'start_chat')).toEqual([
+      { event: 'start_chat', entry, product_id: 'P003', form_source: '' },
+    ])
   })
 })
