@@ -8,6 +8,7 @@ import React from 'react'
 
 import { notFoundMetadata } from '@/components/AuxPage'
 import { CaseCard } from '@/components/CaseCard'
+import { GarlicWorkflow } from '@/components/GarlicWorkflow'
 import { InquiryForm } from '@/components/client/InquiryForm'
 import { ZoomButton } from '@/components/client/Lightbox'
 import { ProcessSteps } from '@/components/client/ProcessSteps'
@@ -255,9 +256,10 @@ export default async function ProductPage({ params }: Params) {
         if (!hasRichText(product.processText) && !mediaOf(product.flowImage)) return null
         return (
           <Section key={module} background={background}>
-            <div className="lp-article">
+            <div className={slug === '123' ? 'lp-article garlic-process' : 'lp-article'}>
               {t.processTitle ? <h3 {...titleAttrs('processTitle')}>{t.processTitle}</h3> : null}
               <RichText data={product.processText} attrs={L(P, 'processText')} />
+              {slug === '123' && <GarlicWorkflow data={product.processText} />}
               {zoomable('flowImage', 'contain', 'original')}
             </div>
           </Section>
