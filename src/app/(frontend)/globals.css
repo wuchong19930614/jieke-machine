@@ -1011,22 +1011,35 @@ a.lp-image-link:hover {
   font-size: 0.86em;
 }
 .lp-produce-applications.lp-bg-blue:not(.lp-bg-custom) {
-  background: var(--lp-bg);
+  background: linear-gradient(180deg, #f0f6f3, var(--lp-bg));
   color: var(--lp-ink);
 }
+.lp-produce-applications .lp-title p {
+  max-width: none;
+  text-wrap: wrap;
+}
 .lp-produce-applications.lp-bg-blue:not(.lp-bg-custom) .lp-title p {
-  color: var(--lp-muted);
+  color: color-mix(in srgb, var(--lp-muted) 70%, var(--lp-ink));
   opacity: 1;
+}
+.lp-produce-applications .lp-applications {
+  gap: clamp(12px, 1.6vw, 22px);
 }
 .lp-produce-applications .lp-application {
   color: var(--lp-ink);
+  border-color: #dce6e1;
+  box-shadow: 0 6px 18px rgb(25 55 45 / 6%);
   overflow-wrap: anywhere;
   min-width: 0;
 }
 .lp-produce-applications .lp-application strong {
-  padding: 16px;
-  font-size: 1em;
+  padding: clamp(12px, 1.2vw, 18px) 8px;
+  font-size: clamp(14px, 1.2vw, 17px);
   line-height: 1.4;
+  text-wrap: balance;
+}
+.lp-produce-applications .lp-frame + strong {
+  border-top: 1px solid #edf1ef;
 }
 .lp-produce-applications .lp-applications:has(> :only-child) {
   grid-template-columns: minmax(0, 1fr);
