@@ -79,8 +79,8 @@ function orderedTexts<T extends TextDefs>(defs: T, first: readonly (keyof T & st
 
 const navInHeaderOrder = {
   home: NAV_TEXTS.home,
-  products: ['导航第 2 项', NAV_TEXTS.products[1]],
-  about: ['导航第 3 项', NAV_TEXTS.about[1]],
+  about: ['导航第 2 项', NAV_TEXTS.about[1]],
+  products: ['导航第 3 项', NAV_TEXTS.products[1]],
   cases: NAV_TEXTS.cases,
   blog: NAV_TEXTS.blog,
   contact: NAV_TEXTS.contact,

@@ -3,6 +3,7 @@ import { sqliteAdapter } from '@payloadcms/db-sqlite'
 import { importExportPlugin } from '@payloadcms/plugin-import-export'
 import { redirectsPlugin } from '@payloadcms/plugin-redirects'
 import { EXPERIMENTAL_TableFeature, lexicalEditor, LinkFeature, TextStateFeature } from '@payloadcms/richtext-lexical'
+import { protectMediaUploads } from './lib/server/protectMediaUploads'
 import { richTextStyles } from './lib/richTextStyles'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import { zh } from '@payloadcms/translations/languages/zh'
@@ -176,6 +177,7 @@ export default buildConfig({
         media: { prefix: 'media', disablePayloadAccessControl: true },
       },
     }),
+    protectMediaUploads,
     // 必须放在最后：它会给所有集合和全局配置的权限包一层双重验证检查（技术方案 3.8 第 1 点）
     payloadTotp({
       collection: 'users',

@@ -9,6 +9,7 @@ import { textStyleId } from '@/lib/textStyle'
 const fixtures = vi.hoisted(() => ({
   style: { size: 47, sizeMobile: 31, color: '#214365', weight: 700 },
   home: {
+    sections: undefined as { module: string; visible?: boolean; columns?: string; mobileColumns?: string }[] | undefined,
     banners: { slides: [{ title: 'Banner title', description: 'Banner description' }] },
     aboutIntro: { summary: 'Company profile summary' },
     standalone: { title: 'Machine lineup' },
@@ -63,6 +64,24 @@ vi.mock('@/lib/server/blogPublic', () => ({
 }))
 
 describe('homepage typography output', () => {
+  it('renders the selected order, visibility and independent card counts', async () => {
+    fixtures.home.sections = [
+      { module: 'standalone', columns: '2', mobileColumns: '1' },
+      { module: 'featuredCases', visible: false },
+      { module: 'productLines', columns: '4', mobileColumns: '2' },
+    ]
+    try {
+      const html = renderToStaticMarkup(await HomePageView())
+      expect(html).toContain('id="standalone-equipment"')
+      expect(html.indexOf('id="standalone-equipment"')).toBeLessThan(html.indexOf('id="lines"'))
+      expect(html).not.toContain('id="cases"')
+      expect(html).toContain('--catalog-columns:2;--catalog-mobile:1')
+      expect(html).toContain('--catalog-columns:4;--catalog-mobile:2')
+    } finally {
+      fixtures.home.sections = undefined
+    }
+  })
+
   it('uses CMS styles for configurable copy and related product cards without changing public order', async () => {
     const html = renderToStaticMarkup(await HomePageView())
     const check = (doc: string, path: string, caption: string) => {

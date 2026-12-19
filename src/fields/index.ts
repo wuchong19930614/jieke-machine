@@ -274,7 +274,7 @@ function imageModuleFields(location: string): Field[] {
     },
     {
       type: 'row',
-      admin: { condition: isGrid },
+      admin: { condition: (data, row) => isGrid(data, row) || row?.module === 'productLines' || row?.module === 'standalone' },
       fields: [
         {
           name: 'columns',

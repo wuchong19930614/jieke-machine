@@ -66,15 +66,19 @@ export const HOME_SECTIONS = [
   { label: '核心生产线', value: 'productLines' },
   { label: '公司数据通栏', value: 'companyStats' },
   { label: '公司简介', value: 'aboutIntro' },
-  { label: '厂房展示', value: 'factoryGallery' },
-  { label: '需求与服务', value: 'services' },
+  { label: '厂房展示（旧版，仅保留设置）', value: 'factoryGallery' },
   { label: '客户案例', value: 'featuredCases' },
+  { label: '关联设备', value: 'standalone' },
+  { label: '文章中心', value: 'guides' },
+  { label: '首页询价', value: 'inquiry' },
 ] as const
 export type HomeSectionKey = (typeof HOME_SECTIONS)[number]['value']
 
 export const HOME_SECTION_DEFAULT_BACKGROUND: Record<HomeSectionKey, SectionBackground> = {
   banners: 'default',
-  services: 'default',
+  standalone: 'default',
+  guides: 'default',
+  inquiry: 'default',
   companyStats: 'blue',
   aboutIntro: 'dark',
   factoryGallery: 'default',
