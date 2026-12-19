@@ -1,5 +1,6 @@
 // 产品详情（技术方案 3.4、4.4）：14 个模块按本产品的“模块顺序”渲染，没有内容的模块整块不输出
 import { Download, MessageCircle } from 'lucide-react'
+import { companionFor, companionLabel } from '@/lib/productCompanion'
 import { imageAlt } from '@/content/imageAlt'
 import { meaningful, productCopy } from '@/content/productSeo'
 import type { Metadata } from 'next'
@@ -100,7 +101,9 @@ export default async function ProductPage({ params }: Params) {
   const formIntro = own(product.formIntroHidden, product.formIntro, t.inquiryIntro)
   const brochure = mediaOf(product.brochure)
   const sections = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
-  const pair = slug === '3123' ? 'tornado-cutting-machine' : slug === 'tornado-cutting-machine' ? '3123' : null
+  const target = companionFor(slug)
+  const linkText = target ? companionLabel(product.nameStyle, target.label).trim() : ''
+  const pair = linkText && target?.slug
   const linked = sections.some(s => s.module === 'relatedProducts') && product.relatedProducts?.some(
     item => isVisibleDoc<Product>(item, draft) && item.slug === pair,
   )
@@ -144,8 +147,8 @@ export default async function ProductPage({ params }: Params) {
                 </p>
               ) : null}
               {copy && !meaningful(product.heroSummary) && <p>{copy.guidance}</p>}
-              {companion && productCopy(companion.slug, companion.name) && <Link className="lp-link" href={'/products/' + companion.slug + '/'}>
-                {slug === '3123' ? 'Explore the vegetable shredding step' : 'See the complete produce preparation line'}
+              {companion && productCopy(companion.slug, companion.name) && <Link className="lp-link" href={'/products/' + companion.slug + '/'} {...L(P, 'companionLabel')}>
+                {linkText}
               </Link>}
               <div className="lp-actions">
                 {t.heroButton ? (
