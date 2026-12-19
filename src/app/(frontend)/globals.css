@@ -519,7 +519,8 @@ a.lp-image-link:hover {
   overflow-wrap: anywhere;
 }
 .lp-article.garlic-process > h3 { margin: 0 0 14px; font-size: clamp(26px, 3vw, 40px); line-height: 1.15; }
-.garlic-process > .lp-rich { max-width: 86ch; line-height: 1.75; }
+.garlic-process > .lp-rich { max-width: none; line-height: 1.75; }
+.garlic-process > .lp-rich p { max-width: none; text-wrap: wrap; }
 .garlic-flow { margin-block: clamp(24px, 3vw, 40px); }
 .garlic-flow :is(ol, ul) {
   display: grid;
@@ -545,15 +546,35 @@ a.lp-image-link:hover {
   background: var(--lp-bg);
   color: var(--lp-ink);
 }
-.garlic-flow ol li { flex-direction: column; font-size: clamp(17px, 1.4vw, 22px); text-transform: capitalize; }
-.garlic-flow li span { color: var(--lp-muted); font-size: 14px; letter-spacing: .08em; }
+.garlic-flow ol li {
+  flex-direction: column;
+  font-size: clamp(17px, 1.4vw, 22px);
+  text-transform: capitalize;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--lp-brand) 8%, var(--lp-bg));
+  border-color: color-mix(in srgb, var(--lp-brand) 22%, var(--lp-bg));
+}
+.garlic-flow li span {
+  flex: none;
+  padding: 5px 12px;
+  border-radius: 8px;
+  background: var(--lp-ink);
+  color: var(--lp-bg);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .06em;
+}
 .garlic-flow li svg { position: absolute; right: -28px; top: calc(50% - 10px); color: var(--lp-accent); }
 .garlic-flow[data-long] ol { grid-auto-flow: row; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .garlic-flow[data-long] li svg { right: calc(50% - 10px); top: calc(100% + 3px); transform: rotate(90deg); }
 .garlic-outputs { margin: 28px auto 0; max-width: 900px; text-align: center; }
 .garlic-outputs strong { display: block; margin-bottom: 30px; font-size: 18px; }
 .garlic-outputs ul { gap: 16px; }
-.garlic-outputs li { background: var(--lp-soft); padding-block: 13px; }
+.garlic-outputs li {
+  background: color-mix(in srgb, var(--lp-accent) 9%, var(--lp-bg));
+  border-color: color-mix(in srgb, var(--lp-accent) 28%, var(--lp-bg));
+  padding-block: 13px;
+}
 .garlic-outputs li::before, .garlic-outputs li:not(:last-child)::after {
   content: ''; position: absolute; top: -16px; left: 50%; height: 16px; border-left: 1px solid var(--lp-accent);
 }
@@ -988,6 +1009,41 @@ a.lp-image-link:hover {
   display: block;
   padding: 12px;
   font-size: 0.86em;
+}
+.lp-produce-applications.lp-bg-blue:not(.lp-bg-custom) {
+  background: var(--lp-bg);
+  color: var(--lp-ink);
+}
+.lp-produce-applications.lp-bg-blue:not(.lp-bg-custom) .lp-title p {
+  color: var(--lp-muted);
+  opacity: 1;
+}
+.lp-produce-applications .lp-application {
+  color: var(--lp-ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.lp-produce-applications .lp-application strong {
+  padding: 16px;
+  font-size: 1em;
+  line-height: 1.4;
+}
+.lp-produce-applications .lp-applications:has(> :only-child) {
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  max-width: 440px;
+}
+@media (min-width: 768px) {
+  .lp-produce-applications:has(> .lp-title):has(.lp-application:only-child) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(40%, 440px);
+    align-items: center;
+    gap: clamp(28px, 5vw, 80px);
+  }
+  .lp-produce-applications:has(.lp-application:only-child) > .lp-title {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
 }
 .lp-proposal {
   margin: 25px 0;
