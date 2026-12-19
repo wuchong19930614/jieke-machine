@@ -114,7 +114,7 @@ export const HomePage = editableGlobal({
               ],
             },
             textStyleField('quoteButtonText', '按钮', { opacity: false }),
-            linkField({ label: '整张 Banner 跳转', location: '首页 › Banner 图片、文字和按钮共用此链接', defaultLabel: '沿用原按钮（默认询盘）', allowNone: true }),
+            linkField({ label: 'Banner 按钮跳转', location: '首页 › Banner › 仅点击按钮跳转', defaultLabel: '沿用原按钮（默认询盘）', allowNone: true }),
             {
               type: 'row',
               fields: [

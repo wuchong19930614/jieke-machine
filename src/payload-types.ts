@@ -7139,7 +7139,7 @@ export interface HomePage {
             | boolean
             | null;
           /**
-           * 前台位置：首页 › Banner 图片、文字和按钮共用此链接
+           * 前台位置：首页 › Banner › 仅点击按钮跳转
            */
           link?: {
             type?: ('default' | 'none' | 'product' | 'caseStudy' | 'page' | 'custom') | null;

@@ -125,14 +125,15 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
           loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
       </picture> : <DefaultPhoto photo={HERO_PHOTOS[position % HERO_PHOTOS.length]} wide first={first} />}
     </div>
-    {link ? <LinkTo link={link} className="lp-banner-link" label={button ? `${title} — ${button}` : title} /> : null}
     <div className="lp-banner-copy">
       {slide.kicker && !slide.kickerHidden ? <div className="lp-kicker" {...L(H, path + '.kicker')}>{slide.kicker}</div> : null}
       {first ? <h1 {...L(H, path + '.title')}>{title}</h1> : <h2 className="lp-h1" {...L(H, path + '.title')}>{title}</h2>}
       {subtitle ? <p {...L(H, path + '.subtitle')}>{subtitle}</p> : null}
       {description ? <p {...L(H, path + '.description')}>{description}</p> : null}
       {link && button ? <div className="lp-actions">
-        <span className="lp-action" {...L(H, path + '.quoteButtonText')}><ButtonLabel text={button} /></span>
+        <LinkTo link={link} className="lp-action" attrs={L(H, path + '.quoteButtonText')}>
+          <ButtonLabel text={button} />
+        </LinkTo>
       </div> : null}
     </div>
   </>

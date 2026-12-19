@@ -2188,21 +2188,11 @@ body.lp-locating [data-locate] {
   }
 }
 
-/* One link covers both grid rows. Keep carousel controls and editor targeting independent. */
-.lp-banner-link {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-}
 .lp-banner-copy {
   position: relative;
   z-index: 1;
-  pointer-events: none;
 }
-.lp-banner-link:focus-visible { outline: 3px solid white; outline-offset: -5px; }
-.lp-banner-copy:not(.lp-banner-link + .lp-banner-copy),
-body.lp-locating .lp-banner-copy [data-locate] { pointer-events: auto; }
-body.lp-locating .lp-banner-link { pointer-events: none; }
+.lp-banner-copy .lp-action:focus-visible { outline: 3px solid white; outline-offset: 3px; }
 
 /* ---------- 首页版式优化 ---------- */
 .lp-home {

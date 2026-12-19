@@ -68,6 +68,25 @@ vi.mock('@/lib/server/blogPublic', () => ({
 }))
 
 describe('homepage typography output', () => {
+  it('links only the visible banner button and leaves no link when hidden', async () => {
+    const original = fixtures.home.banners.slides[0]
+    const slide = { ...original, quoteButtonText: 'About us', link: { type: 'page', page: '/about/', newTab: true } }
+    const banner = async () => renderToStaticMarkup(await HomePageView()).match(/<section[^>]*aria-roledescription="carousel"[\s\S]*?<\/section>/)?.[0]
+    try {
+      fixtures.home.banners.slides[0] = slide
+      const html = await banner()
+      expect(html?.match(/<a /g)).toHaveLength(1)
+      expect(html).toMatch(/<div class="lp-actions"><a [^>]*href="\/about\/"[^>]*target="_blank"[^>]*>[^]*?About us[^]*?<\/a><\/div>/)
+      const hidden = { ...slide, quoteButtonTextHidden: true }
+      fixtures.home.banners.slides[0] = hidden
+      const noButton = await banner()
+      expect(noButton).toContain('Banner title')
+      expect(noButton).not.toContain('<a ')
+    } finally {
+      fixtures.home.banners.slides[0] = original
+    }
+  })
+
   it('keeps independent home cards through style resets and uses the selected media and original product link', async () => {
     const lineCards = { 'spicy-bar-production-line': { title: 'Custom line', button: 'Inspect line', imageId: 44 } }
     const titleStyle = writeStoredStyle({ size: 39, lineCards }, null, null)
