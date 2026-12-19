@@ -86,9 +86,12 @@ export const Products: CollectionConfig = {
   orderable: true,
   admin: {
     group: '产品管理',
-    components: { views: { edit: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } } } },
+    components: {
+      beforeListTable: ['@/admin/components/ProductCategoryTabs#ProductCategoryTabs'],
+      views: { edit: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } } },
+    },
     useAsTitle: 'name',
-    defaultColumns: ['name', 'nameZh', 'productCode', '_status', 'updatedAt'],
+    defaultColumns: ['name', 'nameZh', 'category', 'productCode', '_status', 'updatedAt'],
     listSearchableFields: ['name', 'nameZh', 'productCode', 'slug'],
     description: '列表里拖动可调整产品顺序，前台产品列表按这个顺序显示',
   },
