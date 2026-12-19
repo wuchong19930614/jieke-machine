@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { writeStoredStyle } from '@/lib/editorTypographyStorage'
 import HomePageView from '@/app/(frontend)/page'
@@ -8,8 +8,15 @@ import { UI_BANNER, UI_CASE_LIST, UI_COMMON } from '@/content/texts'
 import { textStyleId } from '@/lib/textStyle'
 
 const fixtures = vi.hoisted(() => ({
+  request: 0,
+  draft: false,
   style: { size: 47, sizeMobile: 31, color: '#214365', weight: 700 },
   home: {
+    companyStats: {
+      supplierLabel: 'Professional Food Machinery Manufacturer',
+      supplierLabelStyle: { size: 52 },
+      companyNameHidden: true,
+    },
     productLines: undefined as { titleStyle?: unknown; buttonTextHidden?: boolean } | undefined,
     sections: undefined as { module: string; visible?: boolean; columns?: string; mobileColumns?: string }[] | undefined,
     banners: { slides: [{ title: 'Banner title', description: 'Banner description' }] },
@@ -20,7 +27,7 @@ const fixtures = vi.hoisted(() => ({
   },
   catalog: [
     { id: 1, slug: 'spicy-bar-production-line', name: 'Latiao production line', category: 'production-lines' },
-    { id: 2, slug: 'tornado-cutting-machine', name: 'Tornado cutting machine', category: 'standalone-machine', homeCard: { title: 'Tornado cutter title', summary: 'Tornado cutter summary' }, listSummaryStyle: { size: 79 } },
+    { id: 2, slug: 'tornado-cutting-machine', name: 'Tornado cutting machine', category: 'standalone-machine', homeCard: { featuredMachine: null as boolean | null, title: 'Tornado cutter title', summary: 'Tornado cutter summary' }, listSummaryStyle: { size: 79 } },
   ],
 }))
 
@@ -30,11 +37,11 @@ vi.mock('react', async importOriginal => {
   const react = await importOriginal<typeof import('react')>()
   const cache: typeof react.cache = fn => {
     let result: unknown
-    let hasResult = false
+    let lastRequest: number | undefined
     return ((...args: unknown[]) => {
-      if (!hasResult) {
+      if (lastRequest !== fixtures.request) {
         result = Reflect.apply(fn, undefined, args)
-        hasResult = true
+        lastRequest = fixtures.request
       }
       return result
     }) as unknown as typeof fn
@@ -43,7 +50,7 @@ vi.mock('react', async importOriginal => {
 })
 
 vi.mock('@/lib/data', () => ({
-  isDraft: async () => false,
+  isDraft: async () => fixtures.draft,
   getHomePage: async () => ({
     ...fixtures.home,
     banners: { slides: [{ ...fixtures.home.banners.slides[0], descriptionStyle: fixtures.style }] },
@@ -60,6 +67,7 @@ vi.mock('@/lib/data', () => ({
 }))
 
 vi.mock('@/lib/payload', () => ({ getPayloadClient: async () => ({
+  config: { globals: [] }, collections: {},
   find: async () => ({ docs: [{ id: 44, mimeType: 'image/png', url: '/custom.png', alt: 'Custom machine', width: 800, height: 600 }] }),
 }) }))
 vi.mock('@/lib/server/blogPublic', () => ({
@@ -68,6 +76,64 @@ vi.mock('@/lib/server/blogPublic', () => ({
 }))
 
 describe('homepage typography output', () => {
+  beforeEach(() => { fixtures.request++ })
+
+  it.each([true, false])('applies the supplier label size on first render (draft=%s)', async draft => {
+    fixtures.draft = draft
+    try {
+      const html = renderToStaticMarkup(await HomePageView())
+      const id = textStyleId('global:home-page#companyStats.supplierLabel')
+      const selector = `[data-ts="${id}"]`.repeat(5)
+      expect(html).toMatch(new RegExp(`<span[^>]*data-ts="${id}"[^>]*>Professional Food Machinery Manufacturer</span>`))
+      expect(html).toContain(selector + '{font-size:max(8px, calc(52px')
+      expect(html).toContain('@media (max-width:767px){' + selector + '{font-size:max(8px, calc(44px')
+    } finally {
+      fixtures.draft = false
+    }
+  })
+
+  it('targets the correct homepage title and button after production lines change order', async () => {
+    fixtures.draft = true
+    fixtures.catalog.unshift({ id: 3, slug: '123', name: 'Garlic Processing Line', category: 'production-lines' })
+    fixtures.home.productLines = { titleStyle: { lineCards: {
+      '123': { title: 'Garlic custom', button: 'Inspect garlic' },
+      'spicy-bar-production-line': { title: 'Latiao custom', button: 'Inspect latiao' },
+    } } }
+    try {
+      const html = renderToStaticMarkup(await HomePageView())
+      const cards = html.match(/<article class="lp-catalog-card"[\s\S]*?<\/article>/g) ?? []
+      for (const [slug, name] of [['123', 'Garlic'], ['spicy-bar-production-line', 'Latiao']]) {
+        const card = cards.find(c => c.includes(name + ' custom</a>'))
+        expect(card).toContain('data-locate="global:home-page#productLines.lineCardEditor.' + slug + '.title"')
+        expect(card).toContain('data-locate="global:home-page#productLines.buttonText.' + slug + '"')
+        expect(card).toContain('Inspect ' + name.toLowerCase())
+      }
+    } finally {
+      fixtures.catalog.shift()
+      fixtures.home.productLines = undefined
+      fixtures.draft = false
+    }
+  })
+
+  it('links only the visible banner button and leaves no link when hidden', async () => {
+    const original = fixtures.home.banners.slides[0]
+    const slide = { ...original, quoteButtonText: 'About us', link: { type: 'page', page: '/about/', newTab: true } }
+    const banner = async () => renderToStaticMarkup(await HomePageView()).match(/<section[^>]*aria-roledescription="carousel"[\s\S]*?<\/section>/)?.[0]
+    try {
+      fixtures.home.banners.slides[0] = slide
+      const html = await banner()
+      expect(html?.match(/<a /g)).toHaveLength(1)
+      expect(html).toMatch(/<div class="lp-actions"><a [^>]*href="\/about\/"[^>]*target="_blank"[^>]*>[^]*?About us[^]*?<\/a><\/div>/)
+      const hidden = { ...slide, quoteButtonTextHidden: true }
+      fixtures.home.banners.slides[0] = hidden
+      const noButton = await banner()
+      expect(noButton).toContain('Banner title')
+      expect(noButton).not.toContain('<a ')
+    } finally {
+      fixtures.home.banners.slides[0] = original
+    }
+  })
+
   it('keeps independent home cards through style resets and uses the selected media and original product link', async () => {
     const lineCards = { 'spicy-bar-production-line': { title: 'Custom line', button: 'Inspect line', imageId: 44 } }
     const titleStyle = writeStoredStyle({ size: 39, lineCards }, null, null)
@@ -89,6 +155,47 @@ describe('homepage typography output', () => {
     } finally {
       fixtures.home.sections = undefined
       fixtures.home.productLines = undefined
+    }
+  })
+
+  it('uses each machine checkbox even without a summary or photo, and hides an empty section', async () => {
+    const cutter = fixtures.catalog[1].homeCard!
+    const extra = {
+      id: 3, slug: 'test-machine', category: 'standalone-machine', name: 'Test machine',
+      homeCard: { featuredMachine: false, title: '', summary: '' }, listSummaryStyle: { size: 16 },
+    }
+    fixtures.catalog.push(extra)
+    try {
+      const render = async () => renderToStaticMarkup(await HomePageView())
+      const original = await render()
+      expect(original).toContain('Tornado cutter title')
+      expect(original).not.toContain('/products/test-machine')
+      cutter.featuredMachine = false
+      expect(await render()).not.toContain('id="standalone-equipment"')
+      extra.homeCard.featuredMachine = true
+      const selected = await render()
+      expect(selected).toContain('/products/test-machine')
+      expect(selected).not.toContain('Tornado cutter title')
+      expect(selected).toContain('id="lines"')
+      cutter.featuredMachine = true
+      expect(await render()).toContain('Tornado cutter title')
+    } finally {
+      cutter.featuredMachine = null
+      fixtures.catalog.pop()
+    }
+  })
+
+  it('renders machine column choices and links directly to the machine category', async () => {
+    try {
+      for (const columns of ['1', '2', '3', '4']) {
+        fixtures.home.sections = [{ module: 'standalone', columns, mobileColumns: '2' }]
+        const html = renderToStaticMarkup(await HomePageView())
+        expect(html).toContain('--catalog-columns:' + columns + ';--catalog-mobile:2')
+        expect(html).toMatch(/href="\/products\/?#standalone-machine"[^>]*>VIEW MORE/)
+        expect(html).toContain('/products/tornado-cutting-machine')
+      }
+    } finally {
+      fixtures.home.sections = undefined
     }
   })
 

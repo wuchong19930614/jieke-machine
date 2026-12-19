@@ -2,21 +2,33 @@
 
 import { useField, useForm, useFormFields, useListDrawer } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
-import { coreLines, lineCards, type LineCard } from '@/lib/homeLineCards'
+import { fieldDomKey } from '@/lib/locate'
+import { coreLines, lineCardPath, lineCards, type LineCard } from '@/lib/homeLineCards'
 
 const imageFilter = { media: { mimeType: { like: 'image/' } } }
 
-function Columns({ path }: { path: string }) {
+export function MachineColumns() {
+  const modulePath = useFormFields(([fields]) => Object.keys(fields).find(key =>
+    /^sections\.\d+\.module$/.test(key) && fields[key]?.value === 'standalone'))
+  if (!modulePath) return null
+  return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }} key={modulePath}>
+    <Columns path={modulePath.replace(/module$/, 'columns')} machine />
+    <Columns path={modulePath.replace(/module$/, 'mobileColumns')} machine mobile />
+  </div>
+}
+
+function Columns({ path, machine, mobile }: { path: string; machine?: boolean; mobile?: boolean }) {
   const { value, setValue } = useField<string>({ path })
-  return <label>电脑上每行显示
-    <select style={{ marginLeft: 10, padding: 6 }} value={value || '3'} onChange={e => setValue(e.target.value)}>
-      {['1', '2', '3', '4'].map(n => <option key={n} value={n}>{n} 条生产线</option>)}
+  return <label>{mobile ? '手机' : '电脑'}上每行显示
+    <select style={{ marginLeft: 10, padding: 6 }} value={value || (mobile ? '1' : machine ? '4' : '3')} onChange={e => setValue(e.target.value)}>
+      {(mobile ? ['1', '2'] : ['1', '2', '3', '4']).map(n =>
+        <option key={n} value={n}>{n} {machine ? '台设备' : '条生产线'}</option>)}
     </select>
   </label>
 }
 
-function CardEditor({ name, card, change }: {
-  name: string; card: LineCard; change: (patch: Partial<LineCard>) => void
+function CardEditor({ slug, name, card, change }: {
+  slug: string; name: string; card: LineCard; change: (patch: Partial<LineCard>) => void
 }) {
   const [Drawer, , { openDrawer, closeDrawer }] = useListDrawer({
     collectionSlugs: ['media'], selectedCollection: 'media', uploads: true,
@@ -47,10 +59,10 @@ function CardEditor({ name, card, change }: {
         closeDrawer()
       }} />
       <label className="field-type text">卡片标题
-        <input type="text" value={card.title ?? ''} onChange={e => change({ title: e.target.value })} />
+        <input id={'field-' + fieldDomKey(lineCardPath(slug, 'title'))} type="text" value={card.title ?? ''} onChange={e => change({ title: e.target.value })} />
       </label>
       <label className="field-type text">按钮文字
-        <input type="text" value={card.button ?? ''} onChange={e => change({ button: e.target.value })} />
+        <input id={'field-' + fieldDomKey(lineCardPath(slug, 'button'))} type="text" value={card.button ?? ''} onChange={e => change({ button: e.target.value })} />
       </label>
     </div>
   </details>
@@ -67,7 +79,7 @@ export function HomeLineCards() {
   return <div>
     {modulePath && <Columns key={modulePath} path={modulePath.replace(/module$/, 'columns')} />}
     <p>以下设置只影响首页。图片和标题留空时沿用产品设置，按钮留空时沿用上方设置。图片替代文字取自媒体库。</p>
-    {coreLines.map(([slug, item]) => <CardEditor key={slug} name={item.title} card={cards[slug] ?? {}}
+    {coreLines.map(([slug, item]) => <CardEditor key={slug} slug={slug} name={item.title} card={cards[slug] ?? {}}
       change={patch => {
         const previous = getField(path)?.value as Record<string, unknown> | null
         const next = lineCards(previous)

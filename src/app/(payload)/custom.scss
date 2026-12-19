@@ -1108,3 +1108,22 @@ body,
     font-variant-numeric: tabular-nums;
   }
 }
+
+.jk-product-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 16px;
+
+  button {
+    border: 1px solid var(--theme-elevation-150);
+    background: var(--theme-elevation-0);
+    color: var(--theme-text);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font: inherit;
+    cursor: pointer;
+    &:hover { background: var(--theme-elevation-100); }
+    &[aria-pressed='true'] { background: #215fc9; border-color: #215fc9; color: white; }
+  }
+}

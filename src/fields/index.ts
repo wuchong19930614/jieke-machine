@@ -280,7 +280,7 @@ function imageModuleFields(location: string): Field[] {
           name: 'columns',
           type: 'select',
           label: '电脑上每行几张',
-          filterOptions: ({ siblingData, options }) => (siblingData as { module?: string })?.module === 'productLines' ? options : options.slice(1),
+          filterOptions: ({ siblingData, options }) => ['productLines', 'standalone'].includes((siblingData as { module?: string })?.module ?? '') ? options : options.slice(1),
           defaultValue: '3',
           options: ['1', '2', '3', '4'].map((v) => ({ label: `${v} 张`, value: v })),
           admin: { width: '50%' },
