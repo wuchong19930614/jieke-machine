@@ -1,5 +1,5 @@
 // 产品详情（技术方案 3.4、4.4）：14 个模块按本产品的“模块顺序”渲染，没有内容的模块整块不输出
-import { Download } from 'lucide-react'
+import { Download, MessageCircle } from 'lucide-react'
 import { imageAlt } from '@/content/imageAlt'
 import { meaningful, productCopy } from '@/content/productSeo'
 import type { Metadata } from 'next'
@@ -11,9 +11,10 @@ import { CaseCard } from '@/components/CaseCard'
 import { InquiryForm } from '@/components/client/InquiryForm'
 import { ZoomButton } from '@/components/client/Lightbox'
 import { ProcessSteps } from '@/components/client/ProcessSteps'
+import { ProductChatButton } from '@/components/client/ProductChatButton'
 import { ProductPreviewSections } from '@/components/client/ProductPreviewSections'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
-import { CurrentProduct } from '@/components/client/WhatsAppLink'
+import { CurrentProduct, WhatsAppLink } from '@/components/client/WhatsAppLink'
 import { Img, mediaOf, pickRatio } from '@/components/Img'
 import { hasRichText, RichText } from '@/components/RichText'
 import { backgroundProps, type BackgroundSpec, Breadcrumbs, crumbHome, crumbNav, orderedSections, Section, SectionTitle } from '@/components/Section'
@@ -145,13 +146,26 @@ export default async function ProductPage({ params }: Params) {
               {companion && productCopy(companion.slug, companion.name) && <Link className="lp-link" href={'/products/' + companion.slug + '/'}>
                 {slug === '3123' ? 'Explore the vegetable shredding step' : 'See the complete produce preparation line'}
               </Link>}
-              {t.heroButton || brochure?.url ? (
               <div className="lp-actions">
                 {t.heroButton ? (
                   <a href={inquiryHref} className="lp-action" {...titleAttrs('heroButton')}>
                     {t.heroButton}
                   </a>
                 ) : null}
+                {/\d/.test(settings.whatsapp) ? (
+                  <WhatsAppLink
+                    number={settings.whatsapp}
+                    message={fill(settings.whatsappTexts.productMessage, { productName: product.name }) || settings.whatsappTexts.message}
+                    productMessage={settings.whatsappTexts.productMessage}
+                    className="lp-outline lp-product-whatsapp"
+                    aria-label={ui.common.whatsappAria}
+                    data-track="click_whatsapp"
+                    data-track-location="product_hero"
+                  >
+                    <MessageCircle size={16} aria-hidden="true" /> {ui.mobileBar.whatsapp}
+                  </WhatsAppLink>
+                ) : null}
+                <ProductChatButton label={settings.redPanel.startChat} />
                 {brochure?.url ? (
                   <a
                     href={brochure.url}
@@ -169,7 +183,6 @@ export default async function ProductPage({ params }: Params) {
                   </a>
                 ) : null}
               </div>
-              ) : null}
             </div>
           </div>
         )

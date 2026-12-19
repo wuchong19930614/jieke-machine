@@ -2741,6 +2741,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
 .lp-machine-actions :is(.lp-machine-details, .lp-machine-inquiry) { letter-spacing: .035em; text-transform: uppercase; }
 .lp-machine-actions .lp-machine-details { background: #a44919; color: #fff; }
 .lp-machine-actions .lp-machine-inquiry { border-color: var(--lp-ink); color: var(--lp-ink); }
+.lp-actions .lp-product-whatsapp,
 .lp-machine-actions .lp-machine-whatsapp { background: #15763d; color: #fff; }
 .lp-machine-actions a:hover { text-decoration: underline; }
 .lp-machine-card a:focus-visible {
