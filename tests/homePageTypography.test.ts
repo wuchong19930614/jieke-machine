@@ -158,6 +158,20 @@ describe('homepage typography output', () => {
     }
   })
 
+  it('renders machine column choices and links directly to the machine category', async () => {
+    try {
+      for (const columns of ['1', '2', '3', '4']) {
+        fixtures.home.sections = [{ module: 'standalone', columns, mobileColumns: '2' }]
+        const html = renderToStaticMarkup(await HomePageView())
+        expect(html).toContain('--catalog-columns:' + columns + ';--catalog-mobile:2')
+        expect(html).toMatch(/href="\/products\/?#standalone-machine"[^>]*>VIEW MORE/)
+        expect(html).toContain('/products/tornado-cutting-machine')
+      }
+    } finally {
+      fixtures.home.sections = undefined
+    }
+  })
+
   it('renders the selected order, visibility and independent card counts', async () => {
     fixtures.home.sections = [
       { module: 'standalone', columns: '2', mobileColumns: '1' },

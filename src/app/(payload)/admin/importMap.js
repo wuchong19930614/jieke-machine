@@ -57,6 +57,7 @@ import { ImportSaveButton as ImportSaveButton_cdf7e044479f899a31f804427d568b36 }
 import { FontDefaultsDescription as FontDefaultsDescription_54b291b1e743e51c38fe93e073d9d564 } from '@/admin/components/TextStyleField'
 import { NeverPublishedNote as NeverPublishedNote_a5279c9234d68752128c338495a339b6 } from '@/admin/components/NeverPublishedNote'
 import { FontSizeField as FontSizeField_b23bf81e9ce53a2696af8f324b0f546f } from '@/admin/components/FontSizeField'
+import { MachineColumns as MachineColumns_092cda52dcf2deec50fa5accde1d9524 } from '@/admin/components/HomeLineCards'
 import { HomeLineCards as HomeLineCards_092cda52dcf2deec50fa5accde1d9524 } from '@/admin/components/HomeLineCards'
 import { ProductCompanion as ProductCompanion_a8ada33e02d32c42869aad0754311082 } from '@/admin/components/ProductCompanion'
 import { Nav as Nav_c19b5b672d3a7bb4ff0bbaab4aa0da99 } from '@/admin/components/Nav'
@@ -132,6 +133,7 @@ export const importMap = {
   "@/admin/components/TextStyleField#FontDefaultsDescription": FontDefaultsDescription_54b291b1e743e51c38fe93e073d9d564,
   "@/admin/components/NeverPublishedNote#NeverPublishedNote": NeverPublishedNote_a5279c9234d68752128c338495a339b6,
   "@/admin/components/FontSizeField#FontSizeField": FontSizeField_b23bf81e9ce53a2696af8f324b0f546f,
+  "@/admin/components/HomeLineCards#MachineColumns": MachineColumns_092cda52dcf2deec50fa5accde1d9524,
   "@/admin/components/HomeLineCards#HomeLineCards": HomeLineCards_092cda52dcf2deec50fa5accde1d9524,
   "@/admin/components/ProductCompanion#ProductCompanion": ProductCompanion_a8ada33e02d32c42869aad0754311082,
   "@/admin/components/Nav#Nav": Nav_c19b5b672d3a7bb4ff0bbaab4aa0da99,

@@ -7,11 +7,22 @@ import { coreLines, lineCardPath, lineCards, type LineCard } from '@/lib/homeLin
 
 const imageFilter = { media: { mimeType: { like: 'image/' } } }
 
-function Columns({ path }: { path: string }) {
+export function MachineColumns() {
+  const modulePath = useFormFields(([fields]) => Object.keys(fields).find(key =>
+    /^sections\.\d+\.module$/.test(key) && fields[key]?.value === 'standalone'))
+  if (!modulePath) return null
+  return <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16 }} key={modulePath}>
+    <Columns path={modulePath.replace(/module$/, 'columns')} machine />
+    <Columns path={modulePath.replace(/module$/, 'mobileColumns')} machine mobile />
+  </div>
+}
+
+function Columns({ path, machine, mobile }: { path: string; machine?: boolean; mobile?: boolean }) {
   const { value, setValue } = useField<string>({ path })
-  return <label>电脑上每行显示
-    <select style={{ marginLeft: 10, padding: 6 }} value={value || '3'} onChange={e => setValue(e.target.value)}>
-      {['1', '2', '3', '4'].map(n => <option key={n} value={n}>{n} 条生产线</option>)}
+  return <label>{mobile ? '手机' : '电脑'}上每行显示
+    <select style={{ marginLeft: 10, padding: 6 }} value={value || (mobile ? '1' : machine ? '4' : '3')} onChange={e => setValue(e.target.value)}>
+      {(mobile ? ['1', '2'] : ['1', '2', '3', '4']).map(n =>
+        <option key={n} value={n}>{n} {machine ? '台设备' : '条生产线'}</option>)}
     </select>
   </label>
 }

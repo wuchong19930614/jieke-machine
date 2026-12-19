@@ -239,8 +239,8 @@ export default async function HomePageView() {
     const label = line ? (lines.buttonText && copy(override?.button, lines.buttonText)) : 'Learn More'
     return <article className="lp-catalog-card" key={product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
-        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio={line ? '16/9' : '4/3'}
-          fit="contain" sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
+        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio="16/9"
+          fit={line ? 'contain' : 'cover'} sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>
       <div className="lp-catalog-body">
@@ -328,6 +328,9 @@ export default async function HomePageView() {
     standalone: machines.length ? <Section id="standalone-equipment" background={bg('standalone')} className="lp-catalog">
         <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
+        <Link className="lp-action lp-machines-more" href="/products/#standalone-machine">
+          <ButtonLabel text="VIEW MORE" />
+        </Link>
         <div className="lp-catalog-grid" style={machinesGrid.style}>{machines.map(cardView)}</div>
       </Section> : null,
     guides: (

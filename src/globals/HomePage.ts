@@ -343,6 +343,7 @@ export const HomePage = editableGlobal({
     { name: 'standalone', type: 'group', label: '关联设备', fields: [
       ...styledHomeText('title', '标题', HOME_MACHINES.title, `${H} › 代表性单机设备`),
       ...styledHomeText('subtitle', '说明', HOME_MACHINES.subtitle, `${H} › 代表性单机设备`, { multiline: true }),
+      { name: 'machineColumns', type: 'ui', admin: { components: { Field: '@/admin/components/HomeLineCards#MachineColumns' } } },
     ] },
     {
       name: 'guides', type: 'group', label: '文章中心',
