@@ -150,6 +150,15 @@ export default async function HomePageView() {
     (product.slug === 'tornado-cutting-machine' || (product.homeCard?.featuredMachine &&
       (product.homeCard.summary?.trim() || product.listSummary?.trim()) &&
       (versionedImage(product.listImage) || (product.homeCard.asset?.status === 'approved' && versionedImage(product.homeCard.asset.image))))))
+  // Register styles before constructing blocks: L() reads the registry immediately.
+  const styles = (
+    <>
+      {textStyleSheet(H, home)}
+      {[...featuredLines, ...machines].map((product) =>
+        textStyleSheet(collectionDoc('products', product.id), { homeCard: product.homeCard }))}
+      {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
+    </>
+  )
   const { supplierLabel } = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
   const overrides = lineCards(home.productLines?.titleStyle)
   const imageIds = featuredLines.flatMap(({ slug }) => overrides[slug]?.imageId ?? [])
@@ -358,10 +367,7 @@ export default async function HomePageView() {
   }
   return (
     <div className="lp-home lp-home-v2" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
-      {textStyleSheet(H, home)}
-      {[...featuredLines, ...machines].map((product) =>
-        textStyleSheet(collectionDoc('products', product.id), { homeCard: product.homeCard }))}
-      {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
+      {styles}
       {!blocks.banners || !sections.some(section => section.module === 'banners') ? <h1 className="sr-only">{HOME_HERO.title}</h1> : null}
       {sections.map(({ module, row, index, background }) =>
         module === 'imageBanner' || module === 'imageGrid'

@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { writeStoredStyle } from '@/lib/editorTypographyStorage'
 import HomePageView from '@/app/(frontend)/page'
@@ -8,9 +8,15 @@ import { UI_BANNER, UI_CASE_LIST, UI_COMMON } from '@/content/texts'
 import { textStyleId } from '@/lib/textStyle'
 
 const fixtures = vi.hoisted(() => ({
+  request: 0,
   draft: false,
   style: { size: 47, sizeMobile: 31, color: '#214365', weight: 700 },
   home: {
+    companyStats: {
+      supplierLabel: 'Professional Food Machinery Manufacturer',
+      supplierLabelStyle: { size: 52 },
+      companyNameHidden: true,
+    },
     productLines: undefined as { titleStyle?: unknown; buttonTextHidden?: boolean } | undefined,
     sections: undefined as { module: string; visible?: boolean; columns?: string; mobileColumns?: string }[] | undefined,
     banners: { slides: [{ title: 'Banner title', description: 'Banner description' }] },
@@ -31,11 +37,11 @@ vi.mock('react', async importOriginal => {
   const react = await importOriginal<typeof import('react')>()
   const cache: typeof react.cache = fn => {
     let result: unknown
-    let lastDraft: boolean | undefined
+    let lastRequest: number | undefined
     return ((...args: unknown[]) => {
-      if (lastDraft !== fixtures.draft) {
+      if (lastRequest !== fixtures.request) {
         result = Reflect.apply(fn, undefined, args)
-        lastDraft = fixtures.draft
+        lastRequest = fixtures.request
       }
       return result
     }) as unknown as typeof fn
@@ -70,6 +76,22 @@ vi.mock('@/lib/server/blogPublic', () => ({
 }))
 
 describe('homepage typography output', () => {
+  beforeEach(() => { fixtures.request++ })
+
+  it.each([true, false])('applies the supplier label size on first render (draft=%s)', async draft => {
+    fixtures.draft = draft
+    try {
+      const html = renderToStaticMarkup(await HomePageView())
+      const id = textStyleId('global:home-page#companyStats.supplierLabel')
+      const selector = `[data-ts="${id}"]`.repeat(5)
+      expect(html).toMatch(new RegExp(`<span[^>]*data-ts="${id}"[^>]*>Professional Food Machinery Manufacturer</span>`))
+      expect(html).toContain(selector + '{font-size:max(8px, calc(52px')
+      expect(html).toContain('@media (max-width:767px){' + selector + '{font-size:max(8px, calc(44px')
+    } finally {
+      fixtures.draft = false
+    }
+  })
+
   it('targets the correct homepage title and button after production lines change order', async () => {
     fixtures.draft = true
     fixtures.catalog.unshift({ id: 3, slug: '123', name: 'Garlic Processing Line', category: 'production-lines' })
