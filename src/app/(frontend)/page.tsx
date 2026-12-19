@@ -28,6 +28,7 @@ import { productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
+import { lineCards } from '@/lib/homeLineCards'
 import { imageAlt } from '@/content/imageAlt'
 import { resolveBannerFile } from '@/lib/server/resolveBannerFile'
 import { bannerImages, versionedImage } from '@/lib/bannerImages'
@@ -149,6 +150,15 @@ export default async function HomePageView() {
       (product.homeCard.summary?.trim() || product.listSummary?.trim()) &&
       (versionedImage(product.listImage) || (product.homeCard.asset?.status === 'approved' && versionedImage(product.homeCard.asset.image))))))
   const { supplierLabel } = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
+  const overrides = lineCards(home.productLines?.titleStyle)
+  const imageIds = featuredLines.flatMap(({ slug }) => overrides[slug]?.imageId ?? [])
+  const images = new Map<number, Media>()
+  if (imageIds.length) {
+    const { docs } = await (await getPayloadClient()).find({
+      collection: 'media', where: { id: { in: imageIds } }, depth: 0, limit: imageIds.length,
+    })
+    for (const file of docs) if (file.mimeType?.startsWith('image/')) images.set(file.id, file)
+  }
   const lines = withDefaults(T.HOME_LINES_TEXTS, home.productLines)
   const about = withDefaults(T.HOME_ABOUT_TEXTS, home.aboutIntro)
   const inquiry = withDefaults(T.HOME_INQUIRY_TEXTS, home.inquiry)
@@ -161,7 +171,7 @@ export default async function HomePageView() {
     const mobile = row?.mobileColumns || '1'
     return {
       style: { '--catalog-columns': columns, '--catalog-mobile': mobile } as CSSProperties,
-      sizes: `(max-width: 559px) ${90 / Number(mobile)}vw, (max-width: 999px) 45vw, ${Math.ceil(100 / Number(columns))}vw`,
+      sizes: `(max-width: 559px) ${90 / Number(mobile)}vw, (max-width: 999px) ${columns === '1' ? 90 : 45}vw, ${Math.ceil(100 / Number(columns))}vw`,
     }
   }
   const linesGrid = grid('productLines')
@@ -202,18 +212,20 @@ export default async function HomePageView() {
     const fallback = HOME_PRODUCT_COPY.get(product.slug)
     const doc = collectionDoc('products', product.id)
     const card = product.homeCard
-    const title = copy(card?.title, fallback?.title ?? product.name)
+    const line = featuredLines.includes(product)
+    const override = line ? overrides[product.slug] : undefined
+    const customImage = versionedImage(images.get(override?.imageId ?? 0))
+    const title = copy(override?.title, copy(card?.title, fallback?.title ?? product.name))
     const summary = copy(card?.summary, fallback?.summary ?? product.listSummary ?? '')
     const image = card?.asset?.status === 'approved' ? versionedImage(card.asset.image) : null
     const photo = fallback && HOME_DEFAULTS[fallback.image]
-    const media = image ?? (!photo ? versionedImage(product.listImage) : null)
+    const media = customImage ?? image ?? (!photo ? versionedImage(product.listImage) : null)
     const href = `/products/${product.slug}/`
     const attrs = L(doc, 'homeCard.asset.image')
-    const line = featuredLines.includes(product)
-    const label = line ? lines.buttonText : 'Learn More'
+    const label = line ? (lines.buttonText && copy(override?.button, lines.buttonText)) : 'Learn More'
     return <article className="lp-catalog-card" key={product.id}>
       <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
-        {media ? <Img media={media} alt={image ? card?.asset?.alt ?? undefined : undefined} ratio="4/3"
+        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio="4/3"
           fit="contain" sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>

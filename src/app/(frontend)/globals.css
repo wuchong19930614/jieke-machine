@@ -2305,7 +2305,7 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
 .lp-catalog-body p { margin: 0 0 6px; line-height: 1.55; }
 .lp-catalog-body .lp-action { margin-top: auto; min-height: 44px; gap: 8px; }
 @media (max-width: 999px) {
-  .lp-catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lp-catalog-grid { grid-template-columns: repeat(min(2, var(--catalog-columns, 2)), minmax(0, 1fr)); }
 }
 @media (max-width: 559px) {
   .lp-catalog-grid { grid-template-columns: repeat(var(--catalog-mobile, 1), minmax(0, 1fr)); }
