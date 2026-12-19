@@ -24,7 +24,7 @@ import { getHomeCases, getHomePage, getProducts, getSettings, getUiTexts, isDraf
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, locateGroup, type Locator, textStyleSheet } from '@/lib/locator'
 import { getPayloadClient } from '@/lib/payload'
-import { productCategory } from '@/lib/productCategories'
+import { machineOnHome, productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
@@ -147,9 +147,7 @@ export default async function HomePageView() {
   ])
   const featuredLines = catalog.filter((product) => product.showOnHome !== false && HOME_PRODUCT_COPY.has(product.slug) && productCategory(product.category).value === 'production-lines')
   const machines = catalog.filter((product) => productCategory(product.category).value === 'standalone-machine' &&
-    (product.slug === 'tornado-cutting-machine' || (product.homeCard?.featuredMachine &&
-      (product.homeCard.summary?.trim() || product.listSummary?.trim()) &&
-      (versionedImage(product.listImage) || (product.homeCard.asset?.status === 'approved' && versionedImage(product.homeCard.asset.image))))))
+    machineOnHome(product.slug, product.homeCard?.featuredMachine))
   // Register styles before constructing blocks: L() reads the registry immediately.
   const styles = (
     <>
@@ -229,7 +227,7 @@ export default async function HomePageView() {
     const summary = copy(card?.summary, fallback?.summary ?? product.listSummary ?? '')
     const image = card?.asset?.status === 'approved' ? versionedImage(card.asset.image) : null
     const photo = fallback && HOME_DEFAULTS[fallback.image]
-    const media = customImage ?? image ?? (!photo ? versionedImage(product.listImage) : null)
+    const media = customImage ?? image ?? (!photo ? versionedImage(product.listImage) ?? versionedImage(product.heroImage) : null)
     const href = `/products/${product.slug}/`
     const attrs = L(doc, 'homeCard.asset.image')
     const locateCard = (field: 'title' | 'button') => line && draft ? {
@@ -238,11 +236,11 @@ export default async function HomePageView() {
     } : {}
     const label = line ? (lines.buttonText && copy(override?.button, lines.buttonText)) : 'Learn More'
     return <article className="lp-catalog-card" key={product.id}>
-      <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
+      {(media || photo) && <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
         {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio="16/9"
           fit={line ? 'contain' : 'cover'} sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
-      </Link>
+      </Link>}
       <div className="lp-catalog-body">
         <h3 {...L(doc, 'homeCard.title')} {...locateCard('title')}><Link href={href}>{title}</Link></h3>
         {!line && <>

@@ -12,7 +12,7 @@ import { rejectChineseOnPublish } from '@/hooks/publishChecks'
 import { PATHS, revalidate } from '@/hooks/revalidate'
 import { rememberPublishedSlug, slugRedirectHook } from '@/hooks/slugRedirect'
 import { PRODUCT_SECTION_DEFAULT_BACKGROUND, PRODUCT_SECTIONS } from '@/lib/constants'
-import { PRODUCT_CATEGORIES, productCategory } from '@/lib/productCategories'
+import { machineOnHome, PRODUCT_CATEGORIES, productCategory } from '@/lib/productCategories'
 import { defaultSpecTable, normalizeSpecTable, validateSpecTable } from '@/lib/specTable'
 import { validateYoutubeUrl } from '@/lib/youtube'
 
@@ -179,6 +179,16 @@ export const Products: CollectionConfig = {
       fields: productListCardFields(),
     },
     { name: 'homeCard', type: 'group', label: '首页产品卡片', admin: { description: '首页按产品网址自动链接详情页。简介建议 1–2 句，写明用途及加工对象。配图留空用示意图。' }, fields: [
+      {
+        name: 'featuredMachine',
+        type: 'checkbox',
+        label: '展示到首页「关联设备」',
+        admin: {
+          condition: data => productCategory(data.category).value === 'standalone-machine',
+          description: '勾选后发布即可在首页展示。取消勾选并发布，只从首页移除。',
+        },
+        hooks: { afterRead: [({ data, value }) => machineOnHome(data?.slug, value)] },
+      },
       homeText('title', '英文标题'),
       textStyleField('title', '英文标题'),
       homeMedia('asset', '首页卡片配图', '1200×900，4:3，设备主体居中'),
@@ -188,7 +198,6 @@ export const Products: CollectionConfig = {
       textStyleField('process', '核心工艺或功能'),
       homeText('application', '加工对象与适用场景'),
       textStyleField('application', '加工对象与适用场景'),
-      { name: 'featuredMachine', type: 'checkbox', label: '将已核实的其他单机加入首页', admin: { condition: data => productCategory(data.category).value === 'standalone-machine' && data.slug !== 'tornado-cutting-machine', description: '须已发布并有对应图片和简介。规划中的产品请勿勾选。' } },
     ] },
     { name: 'productEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/ProductEditorOrder#ProductEditorOrder' } } },
     sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true }),

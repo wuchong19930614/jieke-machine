@@ -27,7 +27,7 @@ const fixtures = vi.hoisted(() => ({
   },
   catalog: [
     { id: 1, slug: 'spicy-bar-production-line', name: 'Latiao production line', category: 'production-lines' },
-    { id: 2, slug: 'tornado-cutting-machine', name: 'Tornado cutting machine', category: 'standalone-machine', homeCard: { title: 'Tornado cutter title', summary: 'Tornado cutter summary' }, listSummaryStyle: { size: 79 } },
+    { id: 2, slug: 'tornado-cutting-machine', name: 'Tornado cutting machine', category: 'standalone-machine', homeCard: { featuredMachine: null as boolean | null, title: 'Tornado cutter title', summary: 'Tornado cutter summary' }, listSummaryStyle: { size: 79 } },
   ],
 }))
 
@@ -155,6 +155,33 @@ describe('homepage typography output', () => {
     } finally {
       fixtures.home.sections = undefined
       fixtures.home.productLines = undefined
+    }
+  })
+
+  it('uses each machine checkbox even without a summary or photo, and hides an empty section', async () => {
+    const cutter = fixtures.catalog[1].homeCard!
+    const extra = {
+      id: 3, slug: 'test-machine', category: 'standalone-machine', name: 'Test machine',
+      homeCard: { featuredMachine: false, title: '', summary: '' }, listSummaryStyle: { size: 16 },
+    }
+    fixtures.catalog.push(extra)
+    try {
+      const render = async () => renderToStaticMarkup(await HomePageView())
+      const original = await render()
+      expect(original).toContain('Tornado cutter title')
+      expect(original).not.toContain('/products/test-machine')
+      cutter.featuredMachine = false
+      expect(await render()).not.toContain('id="standalone-equipment"')
+      extra.homeCard.featuredMachine = true
+      const selected = await render()
+      expect(selected).toContain('/products/test-machine')
+      expect(selected).not.toContain('Tornado cutter title')
+      expect(selected).toContain('id="lines"')
+      cutter.featuredMachine = true
+      expect(await render()).toContain('Tornado cutter title')
+    } finally {
+      cutter.featuredMachine = null
+      fixtures.catalog.pop()
     }
   })
 
