@@ -194,13 +194,17 @@ export default async function ProductPage({ params }: Params) {
       case 'applications': {
         const items = visible(product.applications).filter(({ item }) => item.name)
         if (!items.length) return null
+        const isProduce = slug === '3123'
+        const imageSizes = isProduce && items.length === 1
+          ? '(max-width: 767px) 90vw, (max-width: 1200px) 38vw, 440px'
+          : '(max-width: 767px) 50vw, 240px'
         return (
-          <Section key={module} background={background}>
+          <Section key={module} background={background} className={isProduce ? 'lp-produce-applications' : undefined}>
             <SectionTitle title={{ text: t.applicationsTitle, attrs: titleAttrs('applicationsTitle') }} subtitle={{ text: t.applicationsSubtitle, attrs: titleAttrs('applicationsSubtitle') }} />
             <ul className="lp-grid4 lp-applications" aria-label={t.applicationsAria}>
               {items.map(({ item, index }) => (
                 <li key={index} className="lp-application">
-                  <Img media={item.image} ratio={pickRatio(item, 'image')} fit={item.imageFit} defaultRatio={defaultRatio(theme, 'application')} defaultFit="cover" sizes="(max-width: 767px) 50vw, 240px" attrs={L(P, `applications.${index}.image`)} />
+                  <Img media={item.image} ratio={pickRatio(item, 'image')} fit={item.imageFit} defaultRatio={defaultRatio(theme, 'application')} defaultFit="cover" sizes={imageSizes} attrs={L(P, `applications.${index}.image`)} />
                   <strong {...L(P, `applications.${index}.name`)}>{item.name}</strong>
                 </li>
               ))}

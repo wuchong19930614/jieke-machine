@@ -24,11 +24,11 @@ import { getHomeCases, getHomePage, getProducts, getSettings, getUiTexts, isDraf
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, locateGroup, type Locator, textStyleSheet } from '@/lib/locator'
 import { getPayloadClient } from '@/lib/payload'
-import { productCategory } from '@/lib/productCategories'
+import { machineOnHome, productCategory } from '@/lib/productCategories'
 import { buildMetadata } from '@/lib/seo'
 import { blogPath, getPublicBlogPosts } from '@/lib/server/blogPublic'
 import { whatsappLink } from '@/lib/whatsapp'
-import { lineCards } from '@/lib/homeLineCards'
+import { lineCardPath, lineCards } from '@/lib/homeLineCards'
 import { imageAlt } from '@/content/imageAlt'
 import { resolveBannerFile } from '@/lib/server/resolveBannerFile'
 import { bannerImages, versionedImage } from '@/lib/bannerImages'
@@ -125,14 +125,15 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
           loading={first ? 'eager' : 'lazy'} fetchPriority={first ? 'high' : undefined} />
       </picture> : <DefaultPhoto photo={HERO_PHOTOS[position % HERO_PHOTOS.length]} wide first={first} />}
     </div>
-    {link ? <LinkTo link={link} className="lp-banner-link" label={button ? `${title} — ${button}` : title} /> : null}
     <div className="lp-banner-copy">
       {slide.kicker && !slide.kickerHidden ? <div className="lp-kicker" {...L(H, path + '.kicker')}>{slide.kicker}</div> : null}
       {first ? <h1 {...L(H, path + '.title')}>{title}</h1> : <h2 className="lp-h1" {...L(H, path + '.title')}>{title}</h2>}
       {subtitle ? <p {...L(H, path + '.subtitle')}>{subtitle}</p> : null}
       {description ? <p {...L(H, path + '.description')}>{description}</p> : null}
       {link && button ? <div className="lp-actions">
-        <span className="lp-action" {...L(H, path + '.quoteButtonText')}><ButtonLabel text={button} /></span>
+        <LinkTo link={link} className="lp-action" attrs={L(H, path + '.quoteButtonText')}>
+          <ButtonLabel text={button} />
+        </LinkTo>
       </div> : null}
     </div>
   </>
@@ -146,9 +147,16 @@ export default async function HomePageView() {
   ])
   const featuredLines = catalog.filter((product) => product.showOnHome !== false && HOME_PRODUCT_COPY.has(product.slug) && productCategory(product.category).value === 'production-lines')
   const machines = catalog.filter((product) => productCategory(product.category).value === 'standalone-machine' &&
-    (product.slug === 'tornado-cutting-machine' || (product.homeCard?.featuredMachine &&
-      (product.homeCard.summary?.trim() || product.listSummary?.trim()) &&
-      (versionedImage(product.listImage) || (product.homeCard.asset?.status === 'approved' && versionedImage(product.homeCard.asset.image))))))
+    machineOnHome(product.slug, product.homeCard?.featuredMachine))
+  // Register styles before constructing blocks: L() reads the registry immediately.
+  const styles = (
+    <>
+      {textStyleSheet(H, home)}
+      {[...featuredLines, ...machines].map((product) =>
+        textStyleSheet(collectionDoc('products', product.id), { homeCard: product.homeCard }))}
+      {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
+    </>
+  )
   const { supplierLabel } = withDefaults(T.HOME_STATS_TEXTS, home.companyStats)
   const overrides = lineCards(home.productLines?.titleStyle)
   const imageIds = featuredLines.flatMap(({ slug }) => overrides[slug]?.imageId ?? [])
@@ -219,25 +227,29 @@ export default async function HomePageView() {
     const summary = copy(card?.summary, fallback?.summary ?? product.listSummary ?? '')
     const image = card?.asset?.status === 'approved' ? versionedImage(card.asset.image) : null
     const photo = fallback && HOME_DEFAULTS[fallback.image]
-    const media = customImage ?? image ?? (!photo ? versionedImage(product.listImage) : null)
+    const media = customImage ?? image ?? (!photo ? versionedImage(product.listImage) ?? versionedImage(product.heroImage) : null)
     const href = `/products/${product.slug}/`
     const attrs = L(doc, 'homeCard.asset.image')
+    const locateCard = (field: 'title' | 'button') => line && draft ? {
+      'data-locate': `${H}#${lineCardPath(product.slug, field)}`,
+      'data-locate-label': `首页 › 核心生产线 › ${fallback?.title ?? product.name} › ${field === 'title' ? '卡片标题' : '按钮文字'}`,
+    } : {}
     const label = line ? (lines.buttonText && copy(override?.button, lines.buttonText)) : 'Learn More'
     return <article className="lp-catalog-card" key={product.id}>
-      <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
-        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio="4/3"
-          fit="contain" sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
+      {(media || photo) && <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
+        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio="16/9"
+          fit={line ? 'contain' : 'cover'} sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
-      </Link>
+      </Link>}
       <div className="lp-catalog-body">
-        <h3 {...L(doc, 'homeCard.title')}><Link href={href}>{title}</Link></h3>
+        <h3 {...L(doc, 'homeCard.title')} {...locateCard('title')}><Link href={href}>{title}</Link></h3>
         {!line && <>
           {summary ? <p {...L(doc, 'homeCard.summary')}>{summary}</p> : null}
           {card?.process?.trim() ? <p {...L(doc, 'homeCard.process')}>{card.process}</p> : null}
           {card?.application?.trim() ? <p {...L(doc, 'homeCard.application')}>{card.application}</p> : null}
         </>}
         {label ? <Link className="lp-action" href={href} aria-label={label + ' — ' + title}
-          {...(line ? L(H, 'productLines.buttonText') : {})}><ButtonLabel text={label} /></Link> : null}
+          {...(line ? L(H, 'productLines.buttonText') : {})} {...locateCard('button')}><ButtonLabel text={label} /></Link> : null}
       </div>
     </article>
   }
@@ -314,6 +326,9 @@ export default async function HomePageView() {
     standalone: machines.length ? <Section id="standalone-equipment" background={bg('standalone')} className="lp-catalog">
         <SectionTitle title={{ text: copy(home.standalone?.title, HOME_MACHINES.title), attrs: L(H, 'standalone.title') }}
           subtitle={{ text: copy(home.standalone?.subtitle, HOME_MACHINES.subtitle), attrs: L(H, 'standalone.subtitle') }} />
+        <Link className="lp-action lp-machines-more" href="/products/#standalone-machine">
+          <ButtonLabel text="VIEW MORE" />
+        </Link>
         <div className="lp-catalog-grid" style={machinesGrid.style}>{machines.map(cardView)}</div>
       </Section> : null,
     guides: (
@@ -353,10 +368,7 @@ export default async function HomePageView() {
   }
   return (
     <div className="lp-home lp-home-v2" data-home-topbar={home.showTopBar ? 'show' : 'hide'}>
-      {textStyleSheet(H, home)}
-      {[...featuredLines, ...machines].map((product) =>
-        textStyleSheet(collectionDoc('products', product.id), { homeCard: product.homeCard }))}
-      {homeCases.map((item) => textStyleSheet(collectionDoc('cases', item.id), item))}
+      {styles}
       {!blocks.banners || !sections.some(section => section.module === 'banners') ? <h1 className="sr-only">{HOME_HERO.title}</h1> : null}
       {sections.map(({ module, row, index, background }) =>
         module === 'imageBanner' || module === 'imageGrid'

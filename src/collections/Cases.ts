@@ -1,3 +1,4 @@
+import { APIError } from 'payload'
 import { reuseTypographyFields } from '@/lib/editorTypographyStorage'
 // 客户案例（技术方案 3.5）
 import { homeMedia } from '@/fields/homeMedia'
@@ -69,7 +70,18 @@ export const Cases: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
-    beforeChange: [rejectChineseOnPublish, rememberPublishedSlug],
+    beforeChange: [
+      ({ data, originalDoc, req }) => {
+        // A list tab can predate a new draft or another editor's toggle.
+        const expected = req.headers.get('x-jk-case-home')
+        if (expected && expected !== originalDoc?._status + ':' + Number(Boolean(originalDoc?.showOnHome))) {
+          throw new APIError('案例状态已变更，请刷新后重试。', 409, undefined, true)
+        }
+        return data
+      },
+      rejectChineseOnPublish,
+      rememberPublishedSlug,
+    ],
     afterChange: [slugRedirectHook('/case-studies'), refresh],
     afterDelete: [refreshAfterDelete],
   },
@@ -214,7 +226,10 @@ export const Cases: CollectionConfig = {
           type: 'checkbox',
           label: '展示到首页',
           defaultValue: false,
-          admin: { description: '发布后同步到首页「客户案例」。取消勾选并发布后，案例仍保留在案例列表。' },
+          admin: {
+            components: { Cell: '@/admin/components/CaseHomeCell#CaseHomeCell' },
+            description: '发布后同步到首页「客户案例」。取消勾选并发布后，案例仍保留在案例列表。',
+          },
         },
         homeMedia('homeAsset', '首页案例封面与视频', '16:9 封面及 1920×1080 视频', true, '案例原视频、封面或相册首图'),
       ],

@@ -7,6 +7,11 @@ export function productCategory(value: string | null | undefined) {
   return PRODUCT_CATEGORIES.find((category) => category.value === value) ?? PRODUCT_CATEGORIES[0]
 }
 
+// Only legacy records without an explicit choice inherit the original homepage selection.
+export function machineOnHome(slug?: string | null, selected?: boolean | null) {
+  return selected ?? (slug === 'tornado-cutting-machine')
+}
+
 export function groupProducts<T extends { category?: string | null }>(products: T[]) {
   return PRODUCT_CATEGORIES.map((category) => ({
     ...category,
