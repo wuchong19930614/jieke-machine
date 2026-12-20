@@ -237,7 +237,7 @@ export default async function HomePageView() {
     const label = line ? (lines.buttonText && copy(override?.button, lines.buttonText)) : 'Learn More'
     return <article className="lp-catalog-card" key={product.id}>
       {(media || photo) && <Link href={href} className="lp-catalog-media" tabIndex={-1} aria-hidden="true">
-        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} ratio="16/9"
+        {media ? <Img media={media} alt={!customImage && image ? card?.asset?.alt ?? undefined : undefined} naturalAspectWhenContained={line} ratio="16/9"
           fit={line ? 'contain' : 'cover'} sizes={line ? linesGrid.sizes : machinesGrid.sizes} attrs={attrs} />
           : photo ? <div {...attrs}><DefaultPhoto photo={photo} wide={false} /></div> : null}
       </Link>}

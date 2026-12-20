@@ -2430,6 +2430,26 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
   height: 100%;
   border-radius: 0;
 }
+/* Let each line photo set its own height, with titles aligned per grid row. */
+.lp-home-production .lp-catalog-media {
+  aspect-ratio: auto;
+  align-self: center;
+  background: transparent;
+}
+.lp-home-production .lp-catalog-media :is(div, figure.lp-home-sample, figure.lp-home-sample img) {
+  height: auto;
+  aspect-ratio: auto;
+  background: transparent;
+}
+@supports (grid-template-rows: subgrid) {
+  .lp-home-production .lp-catalog-card {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    row-gap: 0;
+  }
+  .lp-home-production .lp-catalog-body { grid-row: 2; }
+}
 .lp-catalog-body {
   display: flex;
   flex: 1;
