@@ -70,6 +70,7 @@ export async function Nav({ payload, permissions, i18n, user, visibleEntities }:
             <small>网站后台</small>
           </span>
         </a>
+        {userId && ['admin', 'developer'].includes((user as {role?:string}).role ?? '') && <a className="nav__link" href={adminRoute + '/production-lines'}>生产线管理</a>}
         {userId && <a className="nav__link" href={adminRoute + '/blog'}>文章管理</a>}
         <DefaultNavClient groups={groups} navPreferences={navPreferences as NavPreferences} />
         <NavActive />

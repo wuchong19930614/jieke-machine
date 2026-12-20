@@ -8,7 +8,7 @@ import { isProductSection, PRODUCT_PREVIEW_ORDER } from '@/lib/productPreviewOrd
 type Props = {
   id: string
   savedOrder: ProductSectionKey[]
-  sections: Partial<Record<ProductSectionKey, ReactNode>>
+  sections: Partial<Record<ProductSectionKey | 'materials' | 'equipment', ReactNode>>
 }
 
 export function ProductPreviewSections({ id, savedOrder, sections }: Props) {
@@ -30,7 +30,11 @@ export function ProductPreviewSections({ id, savedOrder, sections }: Props) {
     return () => window.removeEventListener('message', onOrder)
   }, [id])
 
-  return (pending?.id === id ? pending.order : savedOrder).map((module) => (
+  const order: (ProductSectionKey | 'materials' | 'equipment')[] = [...(pending?.id === id ? pending.order : savedOrder)]
+  for (const [key, after] of [['materials','introduction'],['equipment','process']] as const) {
+    if (sections[key]) order.splice(order.includes(after) ? order.indexOf(after) + 1 : order.length, 0, key)
+  }
+  return order.map((module) => (
     <Fragment key={module}>{sections[module]}</Fragment>
   ))
 }

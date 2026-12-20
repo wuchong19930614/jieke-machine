@@ -1,6 +1,7 @@
 // 网站地图（技术方案 8.1）：已发布的栏目页、产品、案例和辅助页面，带最后更新时间；不含感谢页、404 和后台
 import type { MetadataRoute } from 'next'
 
+import { optionalLines } from '@/lib/server/publicLines'
 import { casePageCount } from '@/components/CaseList'
 import { getPayloadClient } from '@/lib/payload'
 import { siteUrl } from '@/lib/previewPath'
@@ -47,5 +48,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push({ url: `${base}/${slug}/`, lastModified: pageDates[slug] })
   }
 
+  const catalog = await optionalLines()
+  if (catalog?.categories.length) {
+    entries.push({ url: base + '/production-lines/' })
+    for (const c of catalog.categories) entries.push({ url: base + '/production-lines/' + c.slug + '/' })
+  }
   return entries
 }

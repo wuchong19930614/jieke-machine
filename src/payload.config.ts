@@ -66,6 +66,7 @@ export default buildConfig({
       Nav: '@/admin/components/Nav#Nav',
       providers: ['@/admin/components/LocateProvider#LocateProvider'],
       views: {
+        lines: { Component: '@/admin/views/LinesView#LinesView', path: '/production-lines', meta: { title: '生产线管理' } },
         blog: { Component: '@/admin/views/BlogView#BlogView', path: '/blog', meta: { title: '文章管理' } },
         search: { Component: '@/admin/views/SearchView#SearchView', path: '/search' },
         contentTransfer: { Component: '@/admin/views/ContentTransferView#ContentTransferView', path: '/content-transfer' },

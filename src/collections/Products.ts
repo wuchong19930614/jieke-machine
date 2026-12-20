@@ -151,6 +151,9 @@ export const Products: CollectionConfig = {
           ],
         },
         {
+          name: 'lineSettingsLink', type: 'ui', admin: { condition: data => productCategory(data.category).value === 'production-lines', components: { Field: '@/admin/views/LinesEditor#LineSettingsLink' } },
+        },
+        {
           name: 'showOnHome',
           type: 'checkbox',
           label: '展示到首页',
@@ -441,7 +444,7 @@ export const Products: CollectionConfig = {
           relationTo: 'products',
           hasMany: true,
           label: '相关生产线',
-          filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+          filterOptions: ({ id, data }) => ({ ...(id ? { id: { not_equals: id } } : {}), ...(productCategory(data?.category).value === 'production-lines' ? { or: [{ category: { equals: 'production-lines' } }, { category: { exists: false } }] } : {}) }),
           admin: { description: at(`${D} › Related Production Lines`, '选中顺序即显示顺序') },
         },
       ],

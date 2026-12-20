@@ -1,0 +1,153 @@
+import { mkdtemp, rm } from 'node:fs/promises'
+import { randomUUID } from 'node:crypto'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { activeCategories, blankLine, catalogSchema, layoutFor } from '@/lib/productionLines'
+import seed from '@/lib/server/lineSeed.json'
+import { current, lineFiles, commitCatalog } from '@/lib/server/lineStore'
+import { GET, POST } from '@/app/api/production-lines/route'
+import { Workflow, LineVideos, Equipment } from '@/components/LineModules'
+import { LineDirectory } from '@/components/LineDirectory'
+
+const fixtures = vi.hoisted(() => [
+  { id: 11, category: 'production-lines', name: 'New name', slug: 'renamed' },
+  { id: 22, category: 'standalone-machine', name: 'Cutter', slug: 'cutter' },
+])
+vi.mock('@/lib/data', () => ({ getProducts: async () => fixtures }))
+vi.mock('@/lib/payload', () => ({
+  getPayloadClient: async () => ({
+    config: { serverURL: 'https://example.com' },
+    find: async () => ({ docs: fixtures }),
+    count: async () => ({ totalDocs: 0 }),
+  }),
+}))
+vi.mock('@/lib/staffAuth', () => ({
+  checkStaff: async (_: unknown, headers: Headers) =>
+    headers.has('test-user') ? { ok: true, user: { id: 1 } } : { ok: false, code: 'FORBIDDEN', status: 403 },
+}))
+vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+vi.mock('@/components/client/VideoEmbed', () => ({ VideoEmbed: ({ title }: { title: string }) => title }))
+vi.mock('@/lib/seo', () => ({ breadcrumbJsonLd: vi.fn(), JsonLd: () => null }))
+const catalog = () =>
+  catalogSchema.parse({ categories: seed, lines: { 11: { ...blankLine(), category: seed[0].id } } })
+const command = () => ({ revision: 0, key: randomUUID(), publish: true, catalog: catalog() })
+let dir: string
+beforeEach(async () => {
+  dir = await mkdtemp(join(tmpdir(), 'line-store-'))
+  vi.stubEnv('VERCEL', '')
+  vi.stubEnv('LINES_LOCAL_DIRECTORY', dir)
+})
+afterEach(async () => {
+  vi.unstubAllEnvs()
+  await rm(dir, { recursive: true })
+})
+
+it('seeds three groups and eight children, respects sibling order and disabled ancestors', () => {
+  const { categories } = catalog()
+  expect(activeCategories(categories)).toHaveLength(11)
+  expect(categories.filter((c) => !c.parent)).toHaveLength(3)
+  categories[0].enabled = false
+  expect(activeCategories(categories)).toHaveLength(8)
+  expect(activeCategories(categories.reverse())[0].name).toBe('Food Drying Production Lines')
+})
+it('rejects cycles, duplicate slugs, dangling products and invalid videos', () => {
+  for (const mutate of [
+    (c: ReturnType<typeof catalog>) => (c.categories[0].parent = c.categories[1].id),
+    (c: ReturnType<typeof catalog>) => (c.categories[1].slug = c.categories[0].slug),
+    (c: ReturnType<typeof catalog>) => (c.lines[11].category = 'missing'),
+    (c: ReturnType<typeof catalog>) =>
+      c.lines[11].videos.push({ name: 'Video', image: null, url: 'https://example.com', visible: true }),
+  ]) {
+    const c = catalog()
+    mutate(c)
+    expect(catalogSchema.safeParse(c).success).toBe(false)
+  }
+})
+it('preserves original order and visibility while adding optional sections', () => {
+  const rows = layoutFor([{ module: 'process' }, { module: 'hero', visible: false }])
+  expect(rows.slice(0, 3).map((r) => r.key)).toEqual(['process', 'equipment', 'hero'])
+  expect(rows[2].visible).toBe(false)
+  expect(rows.find((r) => r.key === 'applications')?.visible).toBe(false)
+})
+it('keeps immutable history, isolates drafts and accepts an identical retry once', async () => {
+  const files = lineFiles()!
+  const first = command()
+  const receipt = await commitCatalog(files, '1', first)
+  expect(await commitCatalog(files, '1', first)).toEqual(receipt)
+  expect(await commitCatalog(files, '1', { ...first, publish: false })).toBeNull()
+  const prior = await current(files)
+  const second = { ...command(), revision: 1, publish: false }
+  second.catalog.categories[0].name = 'Draft'
+  await commitCatalog(files, '1', second)
+  const { state } = await current(lineFiles()!)
+  expect(state.previous).toBe(prior.path)
+  expect(state.published).toEqual(first.catalog)
+  expect(state.draft).toEqual(second.catalog)
+  expect(state.receipts).toHaveLength(2)
+})
+it('prevents lost updates from concurrent editors', async () => {
+  const files = lineFiles()!
+  const results = await Promise.all(['1', '2'].map((actor) => commitCatalog(files, actor, command())))
+  expect(results.filter(Boolean)).toHaveLength(1)
+  expect((await current(files)).state.revision).toBe(1)
+})
+it('never falls back to disk in Vercel Preview', () => {
+  vi.stubEnv('VERCEL', '1')
+  vi.stubEnv('VERCEL_ENV', 'preview')
+  expect(lineFiles()).toBeNull()
+})
+const request = (body?: unknown, origin = 'https://example.com') =>
+  new Request('https://example.com/api/production-lines', {
+    method: body ? 'POST' : 'GET',
+    headers: { origin, 'test-user': '1' },
+    body: JSON.stringify(body),
+  })
+it('guards editor, origin, image and product types, exposes only published category links by product ID', async () => {
+  expect((await GET(new Request('https://example.com'))).status).toBe(403)
+  expect((await POST(request(command(), 'https://invalid.example'))).status).toBe(403)
+  const initial = await (await GET(request())).json()
+  expect(initial.draft.categories).toHaveLength(11)
+  expect((await current(lineFiles()!)).state.revision).toBe(0)
+  const input = command()
+  input.catalog.lines[22] = blankLine()
+  expect((await POST(request(input))).status).toBe(400)
+  delete input.catalog.lines[22]
+  input.catalog.categories[0].image = 999
+  expect((await POST(request(input))).status).toBe(400)
+  input.catalog.categories[0].image = null
+  expect((await POST(request(input))).status).toBe(200)
+  expect((await POST(request(command()))).status).toBe(409)
+  const html = renderToStaticMarkup(await LineDirectory({ slug: seed[0].slug }))
+  expect(html).toMatch(new RegExp('href="/products/renamed/?"'))
+  expect(html).toMatch(new RegExp('href="/production-lines/leafy-vegetable-processing-line/?"'))
+  expect(html).not.toMatch(new RegExp('href="/products/cutter/?"'))
+})
+it('renders branching steps, visible equipment and visible videos only', async () => {
+  const line = blankLine()
+  const image = () => undefined
+  const item = { name: 'Wash', image: null, description: 'Clean produce' }
+  line.steps = [{ ...item, branches: [{ ...item, name: 'Slices' }] }]
+  expect(renderToStaticMarkup(createElement(Workflow, { line, image }))).toMatch(/Wash.*Slices/)
+  line.equipment = [true, false].map((visible) => ({
+    ...item,
+    visible,
+    machine: 22,
+    model: visible ? 'Shown' : 'Hidden',
+  }))
+  const html = renderToStaticMarkup(await Equipment({ line, image }))
+  expect(html).toMatch(new RegExp('href="/products/cutter/?"'))
+  expect(html).not.toContain('Hidden')
+  line.videos = [true, false].map((visible) => ({
+    visible,
+    name: visible ? 'Shown' : 'Hidden',
+    image: null,
+    url: 'https://youtu.be/12345678901',
+  }))
+  const texts = { playAria: '', videoError: '', watchOnYouTube: '', contactUs: '', opensNewTab: '' }
+  const videos = renderToStaticMarkup(createElement(LineVideos, { line, image, texts }))
+  expect(videos).toContain('Shown')
+  expect(videos).not.toContain('Hidden')
+})
