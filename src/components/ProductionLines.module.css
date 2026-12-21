@@ -1,0 +1,77 @@
+.grid,
+.flow {
+  display: grid;
+  gap: 1.5rem;
+  padding: 0;
+  margin: 1.5rem 0 0;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+}
+.card,
+.flow > li {
+  min-width: 0;
+  list-style: none;
+  border: 1px solid #d6e0e9;
+  border-radius: 16px;
+  background: white;
+  color: #132b41;
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.card :is(h2, h3),
+.flow strong {
+  display: block;
+  font-size: 1.35rem;
+  line-height: 1.2;
+  margin: 0.7rem 0;
+}
+.card small,
+.link {
+  display: block;
+  color: #07635c;
+  margin-bottom: 0.5rem;
+}
+.link {
+  border-top: 1px solid #dae6e6;
+  padding-top: 0.65rem;
+}
+.flow {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  counter-reset: step;
+}
+.flow > li {
+  background: linear-gradient(#e8f6f3, white 8rem);
+  counter-increment: step;
+  position: relative;
+}
+.flow > li::before {
+  content: counter(step, decimal-leading-zero);
+  background: #12514e;
+  border-radius: 99px;
+  color: white;
+  display: inline-block;
+  padding: 0.25em 0.8em;
+  margin-bottom: 0.5rem;
+}
+.flow > li:not(:last-child)::after {
+  content: '→';
+  color: #ca4b19;
+  position: absolute;
+  right: 0.9rem;
+  top: 1.15rem;
+  font-size: 1.45rem;
+}
+.branch {
+  border-left: 3px solid #119985;
+  padding: 0.7rem;
+  background: #f0f6f6;
+  margin-top: 0.7rem;
+}
+@media (max-width: 700px) {
+  .flow,
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .flow > li:not(:last-child)::after {
+    content: '↓';
+  }
+}

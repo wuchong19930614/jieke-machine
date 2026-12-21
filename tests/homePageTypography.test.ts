@@ -148,6 +148,10 @@ describe('homepage typography output', () => {
         expect(html).toContain('Inspect line')
         expect(html).toContain('custom.png')
         expect(html).toContain('alt="Custom machine"')
+        const image = html.match(/<img [^>]*alt="Custom machine"[^>]*>/)?.[0]
+        expect(image).toContain('width="800"')
+        expect(image).toContain('height="600"')
+        expect(image).toContain('width:100%;height:auto')
         expect(html).toMatch(/href="\/products\/spicy-bar-production-line\/?"/)
       }
       fixtures.home.productLines.buttonTextHidden = true

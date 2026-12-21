@@ -1,0 +1,123 @@
+[
+  {
+    "id": "fruit-vegetable-processing-lines",
+    "parent": null,
+    "name": "Fruit & Vegetable Processing Lines",
+    "slug": "fruit-vegetable-processing-lines",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "leafy-vegetable-processing-line",
+    "parent": "fruit-vegetable-processing-lines",
+    "name": "Leafy Vegetable Processing Line",
+    "slug": "leafy-vegetable-processing-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "root-vegetable-processing-line",
+    "parent": "fruit-vegetable-processing-lines",
+    "name": "Root Vegetable Processing Line",
+    "slug": "root-vegetable-processing-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "garlic-processing-lines",
+    "parent": null,
+    "name": "Garlic Processing Lines",
+    "slug": "garlic-processing-lines",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "garlic-peeling-production-line",
+    "parent": "garlic-processing-lines",
+    "name": "Garlic Peeling Production Line",
+    "slug": "garlic-peeling-production-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "garlic-powder-production-line",
+    "parent": "garlic-processing-lines",
+    "name": "Garlic Powder Production Line",
+    "slug": "garlic-powder-production-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "garlic-paste-production-line",
+    "parent": "garlic-processing-lines",
+    "name": "Garlic Paste Production Line",
+    "slug": "garlic-paste-production-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "dehydrated-garlic-slices-production-line",
+    "parent": "garlic-processing-lines",
+    "name": "Dehydrated Garlic Slices Production Line",
+    "slug": "dehydrated-garlic-slices-production-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "food-drying-production-lines",
+    "parent": null,
+    "name": "Food Drying Production Lines",
+    "slug": "food-drying-production-lines",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "heat-pump-drying-room-production-line",
+    "parent": "food-drying-production-lines",
+    "name": "Heat Pump Drying Room Production Line",
+    "slug": "heat-pump-drying-room-production-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  },
+  {
+    "id": "conveyor-belt-drying-production-line",
+    "parent": "food-drying-production-lines",
+    "name": "Conveyor Belt Drying Production Line",
+    "slug": "conveyor-belt-drying-production-line",
+    "enabled": true,
+    "image": null,
+    "description": "",
+    "seoTitle": "",
+    "seoDescription": ""
+  }
+]

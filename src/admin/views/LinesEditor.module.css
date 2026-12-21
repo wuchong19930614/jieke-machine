@@ -1,0 +1,59 @@
+.editor {
+  max-width: 960px;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+.editor fieldset,
+.row {
+  min-width: 0;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 8px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+.editor legend,
+.editor summary {
+  font-weight: 600;
+}
+.editor summary,
+.editor button {
+  cursor: pointer;
+}
+.editor button {
+  border: 1px solid var(--theme-elevation-250);
+  color: inherit;
+  background: var(--theme-elevation-50);
+  border-radius: 5px;
+  padding: 0.5rem 0.85rem;
+  margin: 0.25rem;
+}
+.editor button:disabled {
+  opacity: 0.45;
+}
+.editor button[draggable] {
+  cursor: grab;
+}
+.editor label {
+  display: block;
+  margin: 0.8rem 0;
+}
+.editor :is(input:not([type='checkbox']), textarea, select) {
+  display: block;
+  padding: 0.6rem;
+  width: 100%;
+  background: var(--theme-input-bg);
+  color: inherit;
+  border: 1px solid var(--theme-elevation-200);
+  border-radius: 5px;
+}
+.bar {
+  position: sticky;
+  top: var(--app-header-height, 56px);
+  z-index: 2;
+  background: var(--theme-bg);
+  padding: 0.75rem 0;
+}
+.bar button:nth-child(2) {
+  background: var(--theme-text);
+  color: var(--theme-bg);
+}

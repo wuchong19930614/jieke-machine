@@ -1,5 +1,6 @@
 // 产品列表（技术方案 3.3、4.4）：按后台拖动的顺序显示全部已发布产品
 import type { Metadata } from 'next'
+import { optionalLines } from '@/lib/server/publicLines'
 import Link from 'next/link'
 
 import { ProductCategoryNav } from '@/components/client/ProductCategoryNav'
@@ -56,6 +57,7 @@ export default async function ProductsListPage() {
         ) : null}
       </PageBanner>
       <Section>
+        {!!(await optionalLines())?.categories.length && <p><Link href="/production-lines/" className="lp-action">Production Lines →</Link></p>}
         <ProductCategoryNav
           label={settings.nav.products}
           empty={

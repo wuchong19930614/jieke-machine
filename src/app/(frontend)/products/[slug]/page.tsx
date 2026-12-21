@@ -9,6 +9,10 @@ import React from 'react'
 
 import { notFoundMetadata } from '@/components/AuxPage'
 import { CaseCard } from '@/components/CaseCard'
+import { Equipment, Materials, Workflow, LineVideos } from '@/components/LineModules'
+import { imageIds, layoutFor } from '@/lib/productionLines'
+import { productCategory } from '@/lib/productCategories'
+import { lineImages, optionalLines } from '@/lib/server/publicLines'
 import { GarlicWorkflow } from '@/components/GarlicWorkflow'
 import { InquiryForm } from '@/components/client/InquiryForm'
 import { ZoomButton } from '@/components/client/Lightbox'
@@ -84,7 +88,13 @@ export default async function ProductPage({ params }: Params) {
   // Keep draft localization on the record editor, not the template.
   const titleAttrs = (key: keyof typeof ui.product, path = `sectionTexts.${key}`) =>
     ({ ...L(U, `product.${key}`), ...L(P, path) })
-  const relatedProducts = (product.relatedProducts ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft) && p.id !== product.id)
+  const isLine = productCategory(product.category).value === 'production-lines'
+  const legacyGarlic = isLine && /garlic/i.test(product.name)
+  const catalog = isLine ? await optionalLines() : null
+  const line = catalog?.lines[product.id]
+  const category = catalog?.categories.find(c => c.id === line?.category)
+  const imageFor = await lineImages(line ? imageIds(line) : [])
+  const relatedProducts = (product.relatedProducts ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft) && p.id !== product.id && (!isLine || productCategory(p.category).value === 'production-lines'))
   const relatedCases = (product.relatedCases ?? []).filter((c): c is Case => isVisibleDoc<Case>(c, draft))
   const relatedStyles = [
     ...relatedProducts.map((item) => textStyleSheet(collectionDoc('products', item.id), { nameStyle: item.nameStyle })),
@@ -100,7 +110,15 @@ export default async function ProductPage({ params }: Params) {
   const formTitle = own(product.formTitleHidden, product.formTitle, t.inquiryTitle)
   const formIntro = own(product.formIntroHidden, product.formIntro, t.inquiryIntro)
   const brochure = mediaOf(product.brochure)
-  const sections = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
+  type Module = ProductSectionKey | 'materials' | 'equipment'
+  const original = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
+  const layout = line?.layout ?? (line && (line.equipment.length || line.materials.length) ? layoutFor(product.sections) : null)
+  const sections: { module: Module; background: BackgroundSpec }[] = layout ? layout.filter(r => r.visible).map(r => {
+    const module = r.key as Module
+    const row = product.sections?.find(s => s.module === module)
+    const fallback = module === 'equipment' || module === 'materials' ? 'default' : PRODUCT_SECTION_DEFAULT_BACKGROUND[module]
+    return { module, background: { value: row?.background || fallback, color: row?.backgroundColor, image: row?.backgroundImage, overlay: row?.backgroundOverlay, device: row?.device } }
+  }) : original
   const target = companionFor(slug)
   const linkText = target ? companionLabel(product.nameStyle, target.label).trim() : ''
   const pair = linkText && target?.slug
@@ -127,7 +145,7 @@ export default async function ProductPage({ params }: Params) {
     )
   }
 
-  const render = (module: ProductSectionKey, background: BackgroundSpec): React.ReactNode => {
+  const render = (module: Module, background: BackgroundSpec): React.ReactNode => {
     switch (module) {
       case 'hero': {
         const bg = backgroundProps(background)
@@ -259,14 +277,18 @@ export default async function ProductPage({ params }: Params) {
             </div>
           </Section>
         )
+      case 'materials':
+        return line?.materials.length ? <Section key={module} background={background}><Materials line={line} image={imageFor} /></Section> : null
+      case 'equipment':
+        return line?.equipment.some(e => e.visible) ? <Section key={module} background={background}><Equipment line={line} image={imageFor} /></Section> : null
       case 'process':
-        if (!hasRichText(product.processText) && !mediaOf(product.flowImage)) return null
+        if (!line?.steps.length && !hasRichText(product.processText) && !mediaOf(product.flowImage)) return null
         return (
           <Section key={module} background={background}>
-            <div className={slug === '123' ? 'lp-article garlic-process' : 'lp-article'}>
+            <div className={line?.steps.length || legacyGarlic ? 'lp-article garlic-process' : 'lp-article'}>
               {t.processTitle ? <h3 {...titleAttrs('processTitle')}>{t.processTitle}</h3> : null}
               <RichText data={product.processText} attrs={L(P, 'processText')} />
-              {slug === '123' && <GarlicWorkflow data={product.processText} />}
+              {line?.steps.length ? <Workflow line={line} image={imageFor} /> : legacyGarlic && <GarlicWorkflow data={product.processText} />}
               {zoomable('flowImage', 'contain', 'original')}
             </div>
           </Section>
@@ -359,6 +381,7 @@ export default async function ProductPage({ params }: Params) {
         )
       }
       case 'video': {
+        if (line?.videos.length) return line.videos.some(v => v.visible) ? <Section key={module} background={background}><LineVideos line={line} image={imageFor} texts={videoTexts} /></Section> : null
         const id = youtubeId(product.videoUrl)
         if (!id) return null
         const title = own(product.videoTitleHidden, product.videoTitle, t.videoTitle)
@@ -539,7 +562,7 @@ export default async function ProductPage({ params }: Params) {
     }
   }
 
-  const previewSections = draft ? Object.fromEntries(PRODUCT_SECTIONS.map(({ value }) => {
+  const previewSections = draft && !line?.layout ? Object.fromEntries(PRODUCT_SECTIONS.map(({ value }) => {
     const background = sections.find(({ module }) => module === value)?.background
     return [value, render(value, background ?? { value: PRODUCT_SECTION_DEFAULT_BACKGROUND[value] })]
   })) : null
@@ -553,12 +576,12 @@ export default async function ProductPage({ params }: Params) {
       <div className="lp-detail-breadcrumb">
         <Breadcrumbs
           label={ui.common.breadcrumb}
-          items={[crumbHome(ui.common.home, L), crumbNav('/products/', settings.nav.products, 'products', L), { text: product.name, attrs: L(P, 'name') }]}
+          items={[crumbHome(ui.common.home, L), crumbNav('/products/', settings.nav.products, 'products', L), ...(category ? [{ text: category.name, href: '/production-lines/' + category.slug + '/' }] : []), { text: product.name, attrs: L(P, 'name') }]}
         />
       </div>
       {!draft && !sections.some(s => s.module === 'hero') && <h1 className="sr-only">{heading}</h1>}
       {previewSections ? (
-        <ProductPreviewSections key={product.id} id={String(product.id)} savedOrder={sections.map(({ module }) => module)} sections={previewSections} />
+        <ProductPreviewSections key={product.id} id={String(product.id)} savedOrder={original.map(({ module }) => module)} sections={{ ...previewSections, materials: render('materials', { value: 'default' }), equipment: render('equipment', { value: 'default' }) }} />
       ) : sections.map(({ module, background }) => render(module, background))}
       {/* 本页的 WhatsApp 链接预填带产品名的消息 */}
       <CurrentProduct name={product.name} />
@@ -567,6 +590,7 @@ export default async function ProductPage({ params }: Params) {
           breadcrumbJsonLd([
             { name: ui.common.home, path: '/' },
             { name: settings.nav.products, path: '/products/' },
+            ...(category ? [{ name: category.name, path: '/production-lines/' + category.slug + '/' }] : []),
             { name: product.name, path: `/products/${product.slug}/` },
           ]),
           {

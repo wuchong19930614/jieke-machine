@@ -1,0 +1,89 @@
+import { randomUUID } from 'node:crypto'
+import { join } from 'node:path'
+import { z } from 'zod'
+import { catalogSchema, type Catalog } from '../productionLines'
+import { digest, localBlogFiles, privateBlogFiles, type BlogFiles } from './blogFiles'
+
+export const prefix = 'production-lines/v1/'
+export function lineFiles() {
+  const env = process.env
+  if (env.VERCEL && env.VERCEL_ENV !== 'production') return null
+  if (!env.VERCEL && env.LINES_LOCAL_DIRECTORY) return localBlogFiles(join(env.LINES_LOCAL_DIRECTORY, prefix))
+  if (!env.VERCEL && !env.LINES_BLOB_STORE_ID) return null
+  if (env.VERCEL && env.LINES_LOCAL_DIRECTORY) throw Error('Local storage not allowed')
+  const dedicated = !!(env.LINES_BLOB_STORE_ID || env.LINES_BLOB_READ_WRITE_TOKEN)
+  const token = dedicated ? env.LINES_BLOB_READ_WRITE_TOKEN : env.BLOG_BLOB_READ_WRITE_TOKEN
+  const store = dedicated ? env.LINES_BLOB_STORE_ID : env.BLOG_BLOB_STORE_ID
+  const media = /^vercel_blob_rw_([a-z0-9]+)_/i.exec(env.BLOB_READ_WRITE_TOKEN ?? '')?.[1]
+  if (!token || !store || media?.toLowerCase() === store.toLowerCase()) return null
+  return privateBlogFiles(token, store, prefix)
+}
+
+export const command = z.object({
+  key: z.uuid(),
+  revision: z.number().int().nonnegative(),
+  publish: z.boolean(),
+  catalog: catalogSchema,
+})
+type Receipt = { actor: string; key: string; hash: string; time: string; published: boolean; revision: number }
+type State = {
+  revision: number
+  draft: Catalog
+  published: Catalog | null
+  receipts: Receipt[]
+  previous: string | null
+}
+export async function current(files: BlogFiles) {
+  const head = await files.read('current.json')
+  let state: State = {
+    revision: 0,
+    draft: { categories: [], lines: {} },
+    published: null,
+    receipts: [],
+    previous: null,
+  }
+  if (!head) return { state, etag: null, path: null }
+  const { path, hash } = JSON.parse(head.text)
+  if (!/^versions\/[a-f0-9-]+\.json$/.test(path)) throw Error('Invalid version')
+  const version = await files.read(path)
+  if (!version || digest(version.text) !== hash) throw Error('Invalid snapshot')
+  state = JSON.parse(version.text)
+  catalogSchema.parse(state.draft)
+  if (state.published) catalogSchema.parse(state.published)
+  return { state, etag: head.etag, path: path as string }
+}
+export async function commitCatalog(files: BlogFiles, actor: string, input: z.infer<typeof command>) {
+  const { state, etag, path } = await current(files)
+  const hash = digest(JSON.stringify(input))
+  const receipt = state.receipts.find((r) => r.actor === actor && r.key === input.key)
+  if (receipt) return receipt.hash === hash ? receipt : null
+  if (state.revision !== input.revision) return null
+  const revision = state.revision + 1
+  const result = {
+    actor,
+    key: input.key,
+    hash,
+    time: new Date().toISOString(),
+    published: input.publish,
+    revision,
+  }
+  const next: State = {
+    revision,
+    previous: path,
+    draft: input.catalog,
+    published: input.publish ? input.catalog : state.published,
+    receipts: [result, ...state.receipts.slice(0, 99)],
+  }
+  const text = JSON.stringify(next)
+  const target = 'versions/' + randomUUID() + '.json'
+  if (!(await files.write(target, text, null))) throw Error('Version conflict')
+  try {
+    if (await files.write('current.json', JSON.stringify({ path: target, hash: digest(text) }), etag))
+      return result
+  } catch (error) {
+    const latest = await current(files)
+    if (!latest.state.receipts.some((r) => r.actor === actor && r.hash === hash)) throw error
+    return result
+  }
+  return (await current(files)).state.receipts.find((r) => r.actor === actor && r.hash === hash) ?? null
+}
