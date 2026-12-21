@@ -10,7 +10,7 @@ import React from 'react'
 import { notFoundMetadata } from '@/components/AuxPage'
 import { CaseCard } from '@/components/CaseCard'
 import { Equipment, Materials, Workflow, LineVideos } from '@/components/LineModules'
-import { imageIds, layoutFor } from '@/lib/productionLines'
+import { imageIds, layoutFor, lineLayout } from '@/lib/productionLines'
 import { productCategory } from '@/lib/productCategories'
 import { lineImages, optionalLines } from '@/lib/server/publicLines'
 import { GarlicWorkflow } from '@/components/GarlicWorkflow'
@@ -18,7 +18,7 @@ import { InquiryForm } from '@/components/client/InquiryForm'
 import { ZoomButton } from '@/components/client/Lightbox'
 import { ProcessSteps } from '@/components/client/ProcessSteps'
 import { ProductChatButton } from '@/components/client/ProductChatButton'
-import { ProductPreviewSections } from '@/components/client/ProductPreviewSections'
+import { ProductPreviewSections, PreviewWorkflow } from '@/components/client/ProductPreviewSections'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
 import { CurrentProduct, WhatsAppLink } from '@/components/client/WhatsAppLink'
 import { Img, mediaOf, pickRatio } from '@/components/Img'
@@ -30,7 +30,7 @@ import { overrideTexts } from '@/content/overrideFields'
 import { FORM_TEXTS } from '@/content/texts'
 import { PRODUCT_SECTION_DEFAULT_BACKGROUND, PRODUCT_SECTIONS, type ProductSectionKey } from '@/lib/constants'
 import { getCountries } from '@/lib/countries'
-import { getProduct, getSettings, getTheme, getUiTexts, isDraft, isVisibleDoc, publishedSlugs } from '@/lib/data'
+import { getProducts, getProduct, getSettings, getTheme, getUiTexts, isDraft, isVisibleDoc, publishedSlugs } from '@/lib/data'
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, locateGroup, textStyleSheet } from '@/lib/locator'
 import { redirectOr404 } from '@/lib/redirectOr404'
@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: Params) {
   const brochure = mediaOf(product.brochure)
   type Module = ProductSectionKey | 'materials' | 'equipment'
   const original = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
-  const layout = line?.layout ?? (line && (line.equipment.length || line.materials.length) ? layoutFor(product.sections) : null)
+  const layout = isLine ? lineLayout(line?.layout ?? layoutFor(product.sections)) : null
   const sections: { module: Module; background: BackgroundSpec }[] = layout ? layout.filter(r => r.visible).map(r => {
     const module = r.key as Module
     const row = product.sections?.find(s => s.module === module)
@@ -210,6 +210,7 @@ export default async function ProductPage({ params }: Params) {
         )
       }
       case 'applications': {
+        if (isLine) return null
         const items = visible(product.applications).filter(({ item }) => item.name)
         if (!items.length) return null
         const isProduce = slug === '3123'
@@ -282,13 +283,13 @@ export default async function ProductPage({ params }: Params) {
       case 'equipment':
         return line?.equipment.some(e => e.visible) ? <Section key={module} background={background}><Equipment line={line} image={imageFor} /></Section> : null
       case 'process':
-        if (!line?.steps.length && !hasRichText(product.processText) && !mediaOf(product.flowImage)) return null
+        if (!(draft && isLine) && !line?.steps.length && !hasRichText(product.processText) && !mediaOf(product.flowImage)) return null
         return (
           <Section key={module} background={background}>
             <div className={line?.steps.length || legacyGarlic ? 'lp-article garlic-process' : 'lp-article'}>
               {t.processTitle ? <h3 {...titleAttrs('processTitle')}>{t.processTitle}</h3> : null}
               <RichText data={product.processText} attrs={L(P, 'processText')} />
-              {line?.steps.length ? <Workflow line={line} image={imageFor} /> : legacyGarlic && <GarlicWorkflow data={product.processText} />}
+              {draft && isLine ? <PreviewWorkflow>{legacyGarlic && <GarlicWorkflow data={product.processText} />}</PreviewWorkflow> : line?.steps.length ? <Workflow line={line} image={imageFor} /> : legacyGarlic && <GarlicWorkflow data={product.processText} />}
               {zoomable('flowImage', 'contain', 'original')}
             </div>
           </Section>
@@ -381,7 +382,7 @@ export default async function ProductPage({ params }: Params) {
         )
       }
       case 'video': {
-        if (line?.videos.length) return line.videos.some(v => v.visible) ? <Section key={module} background={background}><LineVideos line={line} image={imageFor} texts={videoTexts} /></Section> : null
+        if (!draft && line?.videos.length) return line.videos.some(v => v.visible) ? <Section key={module} background={background}><LineVideos line={line} image={imageFor} texts={videoTexts} /></Section> : null
         const id = youtubeId(product.videoUrl)
         if (!id) return null
         const title = own(product.videoTitleHidden, product.videoTitle, t.videoTitle)
@@ -562,7 +563,8 @@ export default async function ProductPage({ params }: Params) {
     }
   }
 
-  const previewSections = draft && !line?.layout ? Object.fromEntries(PRODUCT_SECTIONS.map(({ value }) => {
+  const machines = draft && isLine ? (await getProducts(false)).filter(p=>productCategory(p.category).value==='standalone-machine').map(({id,name,slug,listImage,heroImage})=>({id,name,slug,listImage,heroImage})) : []
+  const previewSections = draft ? Object.fromEntries(PRODUCT_SECTIONS.map(({ value }) => {
     const background = sections.find(({ module }) => module === value)?.background
     return [value, render(value, background ?? { value: PRODUCT_SECTION_DEFAULT_BACKGROUND[value] })]
   })) : null
@@ -581,7 +583,7 @@ export default async function ProductPage({ params }: Params) {
       </div>
       {!draft && !sections.some(s => s.module === 'hero') && <h1 className="sr-only">{heading}</h1>}
       {previewSections ? (
-        <ProductPreviewSections key={product.id} id={String(product.id)} savedOrder={original.map(({ module }) => module)} sections={{ ...previewSections, materials: render('materials', { value: 'default' }), equipment: render('equipment', { value: 'default' }) }} />
+        <ProductPreviewSections key={product.id} id={String(product.id)} savedOrder={sections.map(({ module }) => module)} sections={previewSections} hasProcessContent={!!(hasRichText(product.processText) || mediaOf(product.flowImage))} videoBackground={sections.find(s=>s.module==='video')?.background} initialLine={line} isLine={isLine} machines={machines} texts={videoTexts} />
       ) : sections.map(({ module, background }) => render(module, background))}
       {/* 本页的 WhatsApp 链接预填带产品名的消息 */}
       <CurrentProduct name={product.name} />

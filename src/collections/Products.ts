@@ -1,3 +1,4 @@
+import { stageLine, storeLine } from '@/hooks/lineSettings'
 import { reuseTypographyFields } from '@/lib/editorTypographyStorage'
 // 产品（生产线）：一条生产线一条记录，共用同一个详情模板（技术方案 3.4）
 import { homeMedia, homeText } from '@/fields/homeMedia'
@@ -87,7 +88,7 @@ export const Products: CollectionConfig = {
   admin: {
     group: '产品管理',
     components: {
-      beforeListTable: ['@/admin/components/ProductCategoryTabs#ProductCategoryTabs'],
+      beforeListTable: ['@/admin/views/LinesEditor#LineCategories', '@/admin/components/ProductCategoryTabs#ProductCategoryTabs'],
       views: { edit: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } } },
     },
     useAsTitle: 'name',
@@ -114,8 +115,9 @@ export const Products: CollectionConfig = {
       },
       rejectChineseOnPublish,
       rememberPublishedSlug,
+      stageLine,
     ],
-    afterChange: [slugRedirectHook('/products'), refresh],
+    afterChange: [slugRedirectHook('/products'), storeLine, refresh],
     afterDelete: [refreshAfterDelete],
   },
   fields: reuseTypographyFields('products', [
@@ -149,9 +151,6 @@ export const Products: CollectionConfig = {
               admin: { width: '50%', description: at('产品导航和产品列表', '首页按类别分别展示生产线和单机') },
             },
           ],
-        },
-        {
-          name: 'lineSettingsLink', type: 'ui', admin: { condition: data => productCategory(data.category).value === 'production-lines', components: { Field: '@/admin/views/LinesEditor#LineSettingsLink' } },
         },
         {
           name: 'showOnHome',
@@ -202,6 +201,7 @@ export const Products: CollectionConfig = {
       homeText('application', '加工对象与适用场景'),
       textStyleField('application', '加工对象与适用场景'),
     ] },
+    { name: 'lineSettings', type: 'ui', admin: { condition: data => productCategory(data.category).value === 'production-lines', components: { Field: '@/admin/views/LinesEditor#ProductLineSettings' } } },
     { name: 'productEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/ProductEditorOrder#ProductEditorOrder' } } },
     sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true }),
     {

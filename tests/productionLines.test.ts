@@ -5,7 +5,15 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { activeCategories, blankLine, catalogSchema, layoutFor } from '@/lib/productionLines'
+import { stageLine, storeLine } from '@/hooks/lineSettings'
+import {
+  catalogLinks,
+  lineLayout,
+  activeCategories,
+  blankLine,
+  catalogSchema,
+  layoutFor,
+} from '@/lib/productionLines'
 import seed from '@/lib/server/lineSeed.json'
 import { current, lineFiles, commitCatalog } from '@/lib/server/lineStore'
 import { GET, POST } from '@/app/api/production-lines/route'
@@ -150,4 +158,54 @@ it('renders branching steps, visible equipment and visible videos only', async (
   const videos = renderToStaticMarkup(createElement(LineVideos, { line, image, texts }))
   expect(videos).toContain('Shown')
   expect(videos).not.toContain('Hidden')
+})
+
+it('publishes categories and individual product settings without leaking sibling drafts', async () => {
+  const files = lineFiles()!
+  const initial = command()
+  initial.catalog.lines[12] = blankLine()
+  await commitCatalog(files, '1', { ...initial, scope: 'categories' })
+  expect((await current(files)).state.published?.lines).toEqual({})
+  initial.catalog.categories[0].name = 'Unpublished'
+  await commitCatalog(files, '1', { ...initial, key: randomUUID(), revision: 1, scope: '11' })
+  const { state } = await current(files)
+  expect(state.published?.lines[11]).toEqual(initial.catalog.lines[11])
+  expect(state.published?.categories[0].name).not.toBe('Unpublished')
+  expect(state.published?.lines[12]).toBeUndefined()
+  expect(state.draft.lines[12]).toBeDefined()
+})
+
+it('stores product edits in a separate draft, preserves the tree and publishes only after a current revision', async () => {
+  const files = lineFiles()!
+  await commitCatalog(files, '1', command())
+  const context = {}
+  const req = { user: { collection: 'users', role: 'admin', id: 1 } }
+  const line = {
+    ...blankLine(),
+    category: seed[1].id,
+    layout: layoutFor(),
+    steps: [{ name: 'Wash', description: '', image: null, branches: [] }],
+  }
+  const stage = async (revision: number, status: string) => {
+    const data = { category: 'production-lines', _status: status, lineSettings: { id: '11', line, revision } }
+    await stageLine({ data, originalDoc: { id: 11 }, context, req } as unknown as Parameters<typeof stageLine>[0])
+    expect(data).not.toHaveProperty('lineSettings')
+    await storeLine({ doc: { id: 11, _status: status }, context, req } as unknown as Parameters<
+      typeof storeLine
+    >[0])
+  }
+  await stage(1, 'draft')
+  const state = (await current(files)).state
+  expect(state.published?.lines[11].category).toBe(seed[0].id)
+  expect(state.draft.lines[11].layout).toEqual(lineLayout(layoutFor()))
+  await expect(stage(1, 'published')).rejects.toThrow('已更新')
+  await stage(2, 'published')
+  const live = (await current(files)).state.published!
+  expect(live.lines[11].steps[0].name).toBe('Wash')
+  expect(live.lines[11].category).toBe(seed[1].id)
+  expect(catalogLinks(activeCategories(live.categories))[1]).toEqual({
+    label: seed[1].name,
+    depth: 1,
+    href: '/production-lines/' + seed[1].slug + '/',
+  })
 })

@@ -1,3 +1,5 @@
+import { optionalLines } from '@/lib/server/publicLines'
+import { catalogLinks } from '@/lib/productionLines'
 // 全站公共组件：顶栏、页头、报价引导条、页脚、手机底部按钮条（技术方案 4.2）
 import { MessageCircle } from 'lucide-react'
 import Link from 'next/link'
@@ -68,7 +70,7 @@ export function TopBar({ settings, ui, L }: ChromeProps) {
   )
 }
 
-export function SiteHeader({ settings, ui, L, products }: ChromeProps & { products: Product[] }) {
+export async function SiteHeader({ settings, ui, L, products }: ChromeProps & { products: Product[] }) {
   const layout = settings.raw.headerLayout
   const logoZoom = boundedNumber(layout?.logoZoom, 100, 400, 100) / 100
   const logoImage = settings.logo?.url ? (
@@ -99,7 +101,8 @@ export function SiteHeader({ settings, ui, L, products }: ChromeProps & { produc
     { href: '/blog/', key: 'blog' as const },
     { href: '/contact/', key: 'contact' as const },
   ].map((item) => ({ href: item.href, label: settings.nav[item.key], locate: L(S, `navLabels.${item.key}`) }))
-  const productGroups = groupProducts(products).map(({ value, label, products: entries }) => ({
+  const categories = (await optionalLines())?.categories ?? []
+  const productGroups = groupProducts(products).map(({ value, label, products: entries }) => value === "production-lines" && categories.length ? { label, href: "/production-lines/", products: catalogLinks(categories) } : ({
     label,
     href: `/products/#${value}`,
     products: entries.map(({ slug, name }) => ({ href: `/products/${slug}/`, label: name })),

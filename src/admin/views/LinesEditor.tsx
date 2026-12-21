@@ -1,8 +1,16 @@
 'use client'
 
-import { useAuth, useDocumentInfo, useListDrawer } from '@payloadcms/ui'
+import {
+  RenderFields,
+  useConfig,
+  useFormFields,
+  useField,
+  useAuth,
+  useDocumentInfo,
+  useListDrawer,
+} from '@payloadcms/ui'
 import { useEffect, useState, type ReactNode } from 'react'
-import { blankLine, modules, type Catalog, type Line } from '@/lib/productionLines'
+import { blankLine, lineLayout, modules, type Catalog, type Line } from '@/lib/productionLines'
 import styles from './LinesEditor.module.css'
 
 type Option = { id: number; name: string; machine: boolean; layout: NonNullable<Line['layout']> }
@@ -10,16 +18,72 @@ type Data = { draft: Catalog; revision: number; products: Option[]; latest?: { t
 const endpoint = '/api/production-lines/'
 const card = () => ({ name: '', image: null, description: '' })
 
-export function LineSettingsLink() {
-  const { id } = useDocumentInfo()
+type Pending = { id: string; revision: number; line: Line }
+type Bind = (value: Pending, initial?: boolean) => void
+function InlineEditor({ id = '', bind }: { id?: string; bind?: Bind }) {
   const { user } = useAuth()
+  const [opened, setOpened] = useState(false)
   if (!['admin', 'developer'].includes(String(user?.role))) return null
+  return (
+    <details
+      className={styles.panel}
+      onToggle={(e) => {
+        if (e.currentTarget.open) setOpened(true)
+      }}
+    >
+      <summary>{id ? '生产线设置 · 分类、工艺、设备、视频与模块顺序' : '生产线分类管理'}</summary>
+      {(opened || id) && <LinesEditor key={id} id={id} bind={bind} />}
+    </details>
+  )
+}
+
+export function LineCategories() {
+  return <InlineEditor />
+}
+
+export function ProductLineSettings() {
+  const { id, lastUpdateTime } = useDocumentInfo()
+  const { setValue } = useField<Pending>({ path: 'lineSettings' })
   return id ? (
-    <a target="_blank" rel="noopener" href={'/admin/production-lines?product=' + id}>
-      编辑生产线分类、工艺、设备、视频和模块顺序 ↗
-    </a>
+    <InlineEditor key={String(id) + String(lastUpdateTime)} id={String(id)} bind={setValue} />
   ) : (
-    <p>保存产品后可设置生产线分类。</p>
+    <p>请先保存产品，再设置生产线分类和模块。</p>
+  )
+}
+
+// Keep Payload's existing device and background controls at their native form paths.
+function SectionAppearance({ moduleKey }: { moduleKey: string }) {
+  const [open, setOpen] = useState(false)
+  const { getEntityConfig } = useConfig()
+  const path = useFormFields(([fields]) =>
+    Object.keys(fields).find((k) => /^sections\.\d+\.module$/.test(k) && fields[k]?.value === moduleKey),
+  )
+  if (!path) return null
+  const config = getEntityConfig({ collectionSlug: 'products' }).fields.find(
+    (f) => f.type === 'array' && f.name === 'sections',
+  )
+  if (config?.type !== 'array') return null
+  const fields = config.fields.map((row) =>
+    row.type === 'row'
+      ? {
+          ...row,
+          fields: row.fields.filter((f) => !('name' in f) || (f.name !== 'module' && f.name !== 'visible')),
+        }
+      : row,
+  )
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>显示设备与背景</summary>
+      {open && (
+        <RenderFields
+          fields={fields}
+          parentPath={path.slice(0, -7)}
+          parentSchemaPath="products.sections"
+          parentIndexPath=""
+          permissions={true}
+        />
+      )}
+    </details>
   )
 }
 
@@ -51,9 +115,8 @@ function Picture({ id, set }: { id: number | null; set: (value: number | null) =
   )
 }
 
-export function LinesEditor() {
+function LinesEditor({ id, bind }: { id: string; bind?: Bind }) {
   const [data, update] = useState<Data>()
-  const [id, select] = useState('')
   const [message, notify] = useState('加载中…')
   const [busy, lock] = useState(false)
   const [dirty, mark] = useState(false)
@@ -65,8 +128,16 @@ export function LinesEditor() {
         const value = await r.json()
         if (!active) return
         if (!r.ok) return notify(value.error)
+        if (id && bind) {
+          const product = value.products.find((p: Option) => !p.machine && String(p.id) === id)
+          if (product) {
+            const line: Line = value.draft.lines[id] ?? blankLine()
+            line.layout = lineLayout(line.layout ?? product.layout)
+            value.draft.lines[id] = line
+            bind({ id, revision: value.revision, line }, true)
+          }
+        }
         update(value)
-        select(new URLSearchParams(location.search).get('product') || '')
         notify('')
       })
       .catch(() => notify('无法加载生产线配置'))
@@ -79,17 +150,18 @@ export function LinesEditor() {
       e.preventDefault()
       e.returnValue = true
     }
-    if (dirty) window.addEventListener('beforeunload', warn)
+    if (dirty && !id) window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
   if (!data) return <p role="status">{message}</p>
-  const { products, revision, latest } = data
+  const { products, revision } = data
   const draft = structuredClone(data.draft)
   const { categories, lines } = draft
   // Keep siblings together in the editor, preserving their order within each group.
   const parents = [null, ...new Set(categories.map((c) => c.parent).filter(Boolean))]
   categories.sort((a, b) => parents.indexOf(a.parent) - parents.indexOf(b.parent))
   const product = products.find((p) => !p.machine && String(p.id) === id)
+  if (id && !product) return <p>请先将产品保存为生产线，再刷新页面。</p>
   const line = lines[id] ?? blankLine()
   const change = () => {
     update({ ...data, draft })
@@ -98,11 +170,12 @@ export function LinesEditor() {
     notify('')
   }
   const edit = () => {
+    bind?.({ id, revision, line })
     lines[id] = line
     change()
   }
   async function save(publish: boolean) {
-    if (!data || (publish && !confirm('发布全部分类和全部生产线扩展草稿？'))) return
+    if (!data || (publish && !confirm('发布分类树？不会发布其他产品草稿。'))) return
     lock(true)
     const action = String(publish)
     const token = key.startsWith(action) ? key.slice(action.length) : crypto.randomUUID()
@@ -111,7 +184,7 @@ export function LinesEditor() {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ revision, key: token, publish, catalog: draft }),
+        body: JSON.stringify({ revision, key: token, publish, scope: 'categories', catalog: draft }),
       })
       const receipt = await res.json()
       if (!res.ok) return notify(receipt.error)
@@ -209,12 +282,14 @@ export function LinesEditor() {
                 ⠿ {i + 1}
               </button>
               <button
+                type="button"
                 disabled={!i || (title === '分类' && categories[i - 1]?.parent !== categories[i].parent)}
                 onClick={() => move(i, i - 1)}
               >
                 ↑
               </button>
               <button
+                type="button"
                 disabled={
                   i === rows.length - 1 || (title === '分类' && categories[i + 1]?.parent !== categories[i].parent)
                 }
@@ -224,6 +299,7 @@ export function LinesEditor() {
               </button>
               {add && (
                 <button
+                  type="button"
                   onClick={() => {
                     if (remove && !remove(row)) return
                     if (confirm('确认从草稿移除此项？')) {
@@ -241,6 +317,7 @@ export function LinesEditor() {
         ))}
         {add && (
           <button
+            type="button"
             onClick={() => {
               rows.push(add())
               done()
@@ -262,121 +339,119 @@ export function LinesEditor() {
         </option>
       ))
   return (
-    <div className={styles.editor}>
-      <h1>生产线管理</h1>
-      <div className={styles.bar}>
-        <button disabled={busy} onClick={() => save(false)}>
-          保存全部草稿
-        </button>
-        <button disabled={busy} onClick={() => save(true)}>
-          发布全部配置
-        </button>
-        版本 {revision} {latest && (latest.published ? '已发布' : '草稿')} {dirty && ' · 未保存'}{' '}
-        <span role="status">{message}</span>
-      </div>
+    <div
+      className={styles.editor}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
+      }}
+    >
+      <p>{id ? '随产品一起保存草稿或发布修改。' : '先发布分类，再到对应产品中选择所属分类。'}</p>
+      {!id && (
+        <div className={styles.bar}>
+          <button type="button" disabled={busy} onClick={() => save(false)}>
+            保存设置草稿
+          </button>
+          <button type="button" disabled={busy} onClick={() => save(true)}>
+            发布分类
+          </button>
+          版本 {revision} {dirty && ' · 未保存'} <span role="status">{message}</span>
+        </div>
+      )}
       <fieldset disabled={busy}>
-        <details open={!id}>
-          <summary>分类管理 · {categories.length} 项</summary>
-          <p>拖动编号调整同级顺序。停用父级会隐藏整个分支。首次发布前请核对分类、图片和产品关联。</p>
-          {list(
-            '分类',
-            categories,
-            (c) => (
-              <details>
-                <summary>
-                  {categories.find((x) => x.id === c.parent)?.name} {c.parent && ' / '}
-                  {c.name || '新分类'}
-                </summary>
-                {toggle(
-                  c.enabled,
-                  (v) => {
-                    c.enabled = v
-                    change()
-                  },
-                  '启用',
-                )}
-                <label>
-                  上级分类
-                  <select
-                    value={c.parent ?? ''}
-                    onChange={(e) => {
-                      c.parent = e.target.value || null
+        {!id && (
+          <>
+            <details open>
+              <summary>分类管理 · {categories.length} 项</summary>
+              <p>拖动编号调整同级顺序。停用父级会隐藏整个分支。首次发布前请核对分类、图片和产品关联。</p>
+              {list(
+                '分类',
+                categories,
+                (c) => (
+                  <details>
+                    <summary>
+                      {categories.find((x) => x.id === c.parent)?.name} {c.parent && ' / '}
+                      {c.name || '新分类'}
+                    </summary>
+                    {toggle(
+                      c.enabled,
+                      (v) => {
+                        c.enabled = v
+                        change()
+                      },
+                      '启用',
+                    )}
+                    <label>
+                      上级分类
+                      <select
+                        value={c.parent ?? ''}
+                        onChange={(e) => {
+                          c.parent = e.target.value || null
+                          change()
+                        }}
+                      >
+                        <option value="">顶级</option>
+                        {categoryOptions(c.id)}
+                      </select>
+                    </label>
+                    {fields(c, change)}
+                    {field('Slug', c.slug, (v) => {
+                      c.slug = v
                       change()
-                    }}
-                  >
-                    <option value="">顶级</option>
-                    {categoryOptions(c.id)}
-                  </select>
-                </label>
-                {fields(c, change)}
-                {field('Slug', c.slug, (v) => {
-                  c.slug = v
-                  change()
-                })}
-                {field('SEO Title', c.seoTitle, (v) => {
-                  c.seoTitle = v
-                  change()
-                })}
-                {field(
-                  'SEO Description',
-                  c.seoDescription,
-                  (v) => {
-                    c.seoDescription = v
-                    change()
-                  },
-                  true,
-                )}
-              </details>
-            ),
-            () => ({
-              ...card(),
-              id: crypto.randomUUID(),
-              enabled: true,
-              parent: null,
-              slug: '',
-              seoTitle: '',
-              seoDescription: '',
-            }),
-            change,
-            (c) => {
-              if (
-                !categories.some((x) => x.parent === c.id) &&
-                !Object.values(lines).some((l) => l.category === c.id)
-              )
-                return true
-              alert('请先移走子分类及关联产品')
-              return false
-            },
-          )}
-        </details>
-        <label>
-          生产线产品
-          <select value={id} onChange={(e) => select(e.target.value)}>
-            <option value="">选择产品</option>
-            {products
-              .filter((p) => !p.machine)
-              .map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} #{p.id}
-                </option>
+                    })}
+                    {field('SEO Title', c.seoTitle, (v) => {
+                      c.seoTitle = v
+                      change()
+                    })}
+                    {field(
+                      'SEO Description',
+                      c.seoDescription,
+                      (v) => {
+                        c.seoDescription = v
+                        change()
+                      },
+                      true,
+                    )}
+                  </details>
+                ),
+                () => ({
+                  ...card(),
+                  id: crypto.randomUUID(),
+                  enabled: true,
+                  parent: null,
+                  slug: '',
+                  seoTitle: '',
+                  seoDescription: '',
+                }),
+                change,
+                (c) => {
+                  if (
+                    !categories.some((x) => x.parent === c.id) &&
+                    !Object.values(lines).some((l) => l.category === c.id)
+                  )
+                    return true
+                  alert('请先移走子分类及关联产品')
+                  return false
+                },
+              )}
+            </details>
+            {Object.keys(lines)
+              .filter((k) => !products.some((p) => String(p.id) === k && !p.machine))
+              .map((k) => (
+                <button
+                  type="button"
+                  key={k}
+                  onClick={() => {
+                    if (confirm('清除失效产品的扩展草稿？')) {
+                      delete lines[k]
+                      change()
+                    }
+                  }}
+                >
+                  清除已失效关联 #{k}
+                </button>
               ))}
-          </select>
-        </label>
-        {Object.keys(lines)
-          .filter((k) => !products.some((p) => String(p.id) === k && !p.machine))
-          .map((k) => (
-            <button
-              key={k}
-              onClick={() => {
-                if (confirm('清除失效产品的扩展草稿？')) {
-                  delete lines[k]
-                  change()
-                }
-              }}
-            >
-              清除已失效关联 #{k}
-            </button>
-          ))}
+          </>
+        )}
         {product && (
           <div key={id}>
             <label>
@@ -392,25 +467,20 @@ export function LinesEditor() {
                 {categoryOptions()}
               </select>
             </label>
-            {toggle(
-              !!line.layout,
-              (v) => {
-                line.layout = v ? structuredClone(product.layout) : null
-                edit()
-              },
-              '自定义模块顺序与显示（覆盖产品中的模块顺序，取消后恢复）',
-            )}
             {line.layout &&
-              list('模块顺序', line.layout, (m) =>
-                toggle(
-                  m.visible,
-                  (v) => {
-                    m.visible = v
-                    edit()
-                  },
-                  modules.find((x) => x.key === m.key)?.title,
-                ),
-              )}
+              list('模块顺序', line.layout, (m) => (
+                <div key={m.key}>
+                  {toggle(
+                    m.visible,
+                    (v) => {
+                      m.visible = v
+                      edit()
+                    },
+                    modules.find((x) => x.key === m.key)?.title,
+                  )}
+                  <SectionAppearance moduleKey={m.key} />
+                </div>
+              ))}
             {list('适用物料', line.materials, (m) => fields(m), card)}
             {list(
               '工艺步骤',

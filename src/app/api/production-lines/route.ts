@@ -3,7 +3,7 @@ import { getPayloadClient } from '@/lib/payload'
 import { checkStaff } from '@/lib/staffAuth'
 import { productCategory } from '@/lib/productCategories'
 import { imageIds, layoutFor } from '@/lib/productionLines'
-import { command, commitCatalog, current, lineFiles } from '@/lib/server/lineStore'
+import { PublicationConflict, command, commitCatalog, current, lineFiles } from '@/lib/server/lineStore'
 import seed from '@/lib/server/lineSeed.json'
 
 export const dynamic = 'force-dynamic'
@@ -66,13 +66,14 @@ async function handle(request: Request) {
     const receipt = await commitCatalog(files, String(staff.user.id), parsed.data)
     if (!receipt) return json({ error: '版本冲突，请先保留本地修改，再刷新核对' }, 409)
     if (receipt.published) {
-      revalidatePath('/production-lines', 'layout')
+      revalidatePath('/', 'layout')
       revalidatePath('/products')
       revalidatePath('/products/[slug]', 'page')
       revalidatePath('/site-sitemap.xml')
     }
     return json(receipt)
   } catch (e) {
+    if (e instanceof PublicationConflict) return json({ error: e.message }, 409)
     if (e instanceof SyntaxError && write) return json({ error: '配置格式错误' }, 400)
     console.error('Production Lines storage request failed', e instanceof Error ? e.name : 'unknown')
     return json({ error: '读写结果未确认，请重试或核对版本' }, 503)

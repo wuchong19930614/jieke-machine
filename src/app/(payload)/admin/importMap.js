@@ -66,7 +66,8 @@ import { BeforeDashboard as BeforeDashboard_0caeb52961e5225418de7a16de968c6d } f
 import { LocateProvider as LocateProvider_f723b9312a09cd75ce7de3f082a87b44 } from '@/admin/components/LocateProvider'
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LinesView as LinesView_95f0a30841a6d42e65d1d29e4f9746c2 } from '@/admin/views/LinesView'
-import { LineSettingsLink as LineSettingsLink_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
+import { LineCategories as LineCategories_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
+import { ProductLineSettings as ProductLineSettings_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
 import { BlogView as BlogView_fd98cf4f16de06c4ea594fb57dc80d66 } from '@/admin/views/BlogView'
 import { SearchView as SearchView_45b6c0a0a8869c3b0035203e60b2c3f1 } from '@/admin/views/SearchView'
 import { ContentTransferView as ContentTransferView_05c91a6443fd758d574fa8902a35c739 } from '@/admin/views/ContentTransferView'
@@ -145,7 +146,8 @@ export const importMap = {
   "@/admin/components/LocateProvider#LocateProvider": LocateProvider_f723b9312a09cd75ce7de3f082a87b44,
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "@/admin/views/LinesView#LinesView": LinesView_95f0a30841a6d42e65d1d29e4f9746c2,
-  "@/admin/views/LinesEditor#LineSettingsLink": LineSettingsLink_beaa3627cf0d2c53ba5677d734099ebb,
+  "@/admin/views/LinesEditor#LineCategories": LineCategories_beaa3627cf0d2c53ba5677d734099ebb,
+  "@/admin/views/LinesEditor#ProductLineSettings": ProductLineSettings_beaa3627cf0d2c53ba5677d734099ebb,
   "@/admin/views/BlogView#BlogView": BlogView_fd98cf4f16de06c4ea594fb57dc80d66,
   "@/admin/views/SearchView#SearchView": SearchView_45b6c0a0a8869c3b0035203e60b2c3f1,
   "@/admin/views/ContentTransferView#ContentTransferView": ContentTransferView_05c91a6443fd758d574fa8902a35c739,

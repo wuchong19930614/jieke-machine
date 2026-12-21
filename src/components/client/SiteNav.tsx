@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import type { LocateAttrs } from '@/lib/locator'
 
 type Item = { href: string; label: string; locate?: LocateAttrs }
-type ProductGroup = Item & { products: Item[] }
+type ProductGroup = Item & { products: (Item & { depth?: number })[] }
 
 function positionDropdown(anchor: HTMLElement | null) {
   if (!anchor) return
@@ -133,7 +133,7 @@ export function SiteNav({
                       {group.products.length ? (
                         <ul>
                           {group.products.map((product) => (
-                            <li key={product.href}>
+                            <li key={product.href} style={product.depth == null ? undefined : { paddingInlineStart: `${Math.min(product.depth, 4)}rem`, fontWeight: product.depth ? 400 : 700 }}>
                               <Link href={product.href} onClick={() => { closeDropdown(); setOpen(false) }}>{product.label}</Link>
                             </li>
                           ))}
