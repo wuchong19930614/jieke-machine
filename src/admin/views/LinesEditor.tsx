@@ -14,7 +14,7 @@ import { blankLine, lineLayout, modules, type Catalog, type Line } from '@/lib/p
 import styles from './LinesEditor.module.css'
 
 type Option = { id: number; name: string; machine: boolean; layout: NonNullable<Line['layout']> }
-type Data = { draft: Catalog; revision: number; products: Option[]; latest?: { time: string; published: boolean } }
+type Data = { readOnly?: boolean; warning?: string; draft: Catalog; revision: number; products: Option[]; latest?: { time: string; published: boolean } }
 const endpoint = '/api/production-lines/'
 const card = () => ({ name: '', image: null, description: '' })
 
@@ -22,17 +22,11 @@ type Pending = { id: string; revision: number; line: Line }
 type Bind = (value: Pending, initial?: boolean) => void
 function InlineEditor({ id = '', bind }: { id?: string; bind?: Bind }) {
   const { user } = useAuth()
-  const [opened, setOpened] = useState(false)
-  if (!['admin', 'developer'].includes(String(user?.role))) return null
+  if (!['admin', 'developer', 'editor'].includes(String(user?.role))) return null
   return (
-    <details
-      className={styles.panel}
-      onToggle={(e) => {
-        if (e.currentTarget.open) setOpened(true)
-      }}
-    >
+    <details open id={id ? 'production-line-settings' : 'production-lines'} className={styles.panel}>
       <summary>{id ? '生产线设置 · 分类、工艺、设备、视频与模块顺序' : '生产线分类管理'}</summary>
-      {(opened || id) && <LinesEditor key={id} id={id} bind={bind} />}
+      <LinesEditor key={id} id={id} bind={bind} />
     </details>
   )
 }
@@ -115,6 +109,34 @@ function Picture({ id, set }: { id: number | null; set: (value: number | null) =
   )
 }
 
+function CategoryTree({ draft, products, readOnly }: Pick<Data, 'draft' | 'products' | 'readOnly'>) {
+  const links = (category: string | null) => products
+    .filter((p) => !p.machine && (draft.lines[p.id]?.category ?? null) === category)
+    .map((p) => <a key={p.id} href={'/admin/collections/products/' + p.id + '/#production-line-settings'}>{p.name}</a>)
+  const branch = (parent: string | null): ReactNode => {
+    const children = draft.categories.filter((c) => c.parent === parent)
+    if (!children.length) return null
+    return (
+      <ul>
+        {children.map((c) => (
+          <li key={c.id}>
+            <strong>{c.name || c.slug || '新分类'}</strong>{!c.enabled && '（停用）'}
+            {links(c.id)}
+            {branch(c.id)}
+          </li>
+        ))}
+      </ul>
+    )
+  }
+  const unassigned = links(null)
+  return (
+    <div className={styles.tree}>
+      {draft.categories.length ? branch(null) : <p>暂无分类</p>}
+      {!readOnly && !!unassigned.length && <div>未分类生产线{unassigned}</div>}
+    </div>
+  )
+}
+
 function LinesEditor({ id, bind }: { id: string; bind?: Bind }) {
   const [data, update] = useState<Data>()
   const [message, notify] = useState('加载中…')
@@ -127,8 +149,8 @@ function LinesEditor({ id, bind }: { id: string; bind?: Bind }) {
       .then(async (r) => {
         const value = await r.json()
         if (!active) return
-        if (!r.ok) return notify(value.error)
-        if (id && bind) {
+        if (!r.ok) return notify(r.status === 401 ? '请重新登录并完成验证' : r.status === 403 ? '当前账号没有生产线管理权限' : value.error || '无法加载生产线配置')
+        if (id && bind && !value.readOnly) {
           const product = value.products.find((p: Option) => !p.machine && String(p.id) === id)
           if (product) {
             const line: Line = value.draft.lines[id] ?? blankLine()
@@ -154,6 +176,12 @@ function LinesEditor({ id, bind }: { id: string; bind?: Bind }) {
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
   if (!data) return <p role="status">{message}</p>
+  if (data.readOnly) return (
+    <div className={styles.editor}>
+      <p role="status">只读 · {data.warning}</p>
+      {!id && <CategoryTree {...data} />}
+    </div>
+  )
   const { products, revision } = data
   const draft = structuredClone(data.draft)
   const { categories, lines } = draft
@@ -345,6 +373,7 @@ function LinesEditor({ id, bind }: { id: string; bind?: Bind }) {
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
       }}
     >
+      {!id && <CategoryTree {...data} />}
       <p>{id ? '随产品一起保存草稿或发布修改。' : '先发布分类，再到对应产品中选择所属分类。'}</p>
       {!id && (
         <div className={styles.bar}>
@@ -360,8 +389,8 @@ function LinesEditor({ id, bind }: { id: string; bind?: Bind }) {
       <fieldset disabled={busy}>
         {!id && (
           <>
-            <details open>
-              <summary>分类管理 · {categories.length} 项</summary>
+            <details>
+              <summary>编辑分类 · {categories.length} 项</summary>
               <p>拖动编号调整同级顺序。停用父级会隐藏整个分支。首次发布前请核对分类、图片和产品关联。</p>
               {list(
                 '分类',

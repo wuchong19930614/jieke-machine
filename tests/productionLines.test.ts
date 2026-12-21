@@ -33,8 +33,10 @@ vi.mock('@/lib/payload', () => ({
   }),
 }))
 vi.mock('@/lib/staffAuth', () => ({
-  checkStaff: async (_: unknown, headers: Headers) =>
-    headers.has('test-user') ? { ok: true, user: { id: 1 } } : { ok: false, code: 'FORBIDDEN', status: 403 },
+  checkStaff: async (_: unknown, headers: Headers, roles: string[]) => {
+    const role = headers.get('test-user') === '1' ? 'admin' : headers.get('test-user')
+    return role && roles.includes(role) ? { ok: true, user: { id: 1, role } } : { ok: false, code: 'FORBIDDEN', status: 403 }
+  },
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/components/client/VideoEmbed', () => ({ VideoEmbed: ({ title }: { title: string }) => title }))
@@ -113,6 +115,32 @@ const request = (body?: unknown, origin = 'https://example.com') =>
     headers: { origin, 'test-user': '1' },
     body: JSON.stringify(body),
   })
+it('keeps the initial tree visible without a storage binding but rejects all writes', async () => {
+  vi.stubEnv('VERCEL', '1')
+  vi.stubEnv('VERCEL_ENV', 'production')
+  for (const key of ['LINES_LOCAL_DIRECTORY', 'LINES_BLOB_STORE_ID', 'LINES_BLOB_READ_WRITE_TOKEN', 'BLOG_BLOB_STORE_ID', 'BLOG_BLOB_READ_WRITE_TOKEN']) vi.stubEnv(key, '')
+  expect((await GET(new Request('https://example.com'))).status).toBe(403)
+  const result = await (await GET(request())).json()
+  expect(result).toMatchObject({ readOnly: true, draft: { categories: seed, lines: {} }, products: [] })
+  expect((await POST(request(command()))).status).toBe(503)
+})
+
+it('shows editors only the published tree and refuses their writes', async () => {
+  const initial = command()
+  expect((await POST(request(initial))).status).toBe(200)
+  const draft = { ...command(), revision: 1, publish: false }
+  draft.catalog.categories[0].name = 'Private draft'
+  expect((await POST(request(draft))).status).toBe(200)
+  const read = request()
+  const write = request(command())
+  for (const req of [read, write]) req.headers.set('test-user', 'editor')
+  const result = await (await GET(read)).json()
+  expect(result.readOnly).toBe(true)
+  expect(result.draft).toEqual({ categories: initial.catalog.categories, lines: {} })
+  expect(result.products).toEqual([])
+  expect((await POST(write)).status).toBe(403)
+})
+
 it('guards editor, origin, image and product types, exposes only published category links by product ID', async () => {
   expect((await GET(new Request('https://example.com'))).status).toBe(403)
   expect((await POST(request(command(), 'https://invalid.example'))).status).toBe(403)

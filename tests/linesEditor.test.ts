@@ -18,6 +18,30 @@ vi.mock('@payloadcms/ui', () => ({
   useListDrawer: () => [() => null, null, {}],
 }))
 
+it('shows the hierarchy immediately and never binds a placeholder to the product form', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('fetch', async () => Response.json({
+    readOnly: true, warning: '仅展示初始分类', draft: { categories: seed, lines: {} },
+    products: [{ id: 15, name: 'Garlic line', machine: false, layout: layoutFor() }],
+  }))
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  bind.mockClear()
+  try {
+    await act(async () => root.render(createElement(LineCategories)))
+    expect(container.querySelector('details[open]#production-lines')).toBeTruthy()
+    expect(container.querySelectorAll('li')).toHaveLength(11)
+    expect(container.querySelectorAll('li li')).toHaveLength(8)
+    expect(container.querySelector('button')).toBeNull()
+    await act(async () => root.render(createElement(ProductLineSettings)))
+    expect(container.textContent).toContain('只读')
+    expect(bind).not.toHaveBeenCalled()
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
 it('edits an ID association, reorders categories, and saves a draft without publishing', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const initial = {
