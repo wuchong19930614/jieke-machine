@@ -19,10 +19,16 @@ export function lineFiles() {
   return privateBlogFiles(token, store, prefix)
 }
 
+export class PublicationConflict extends Error {}
+
 export const command = z.object({
   key: z.uuid(),
   revision: z.number().int().nonnegative(),
   publish: z.boolean(),
+  scope: z
+    .string()
+    .regex(/^(categories|[1-9]\d*)$/)
+    .optional(),
   catalog: catalogSchema,
 })
 type Receipt = { actor: string; key: string; hash: string; time: string; published: boolean; revision: number }
@@ -67,11 +73,29 @@ export async function commitCatalog(files: BlogFiles, actor: string, input: z.in
     published: input.publish,
     revision,
   }
+  let published = state.published
+  if (input.publish) {
+    if (!input.scope) published = input.catalog
+    else if (input.scope === 'categories') {
+      const lines = Object.fromEntries(
+        Object.entries(published?.lines ?? {}).filter(([id]) => input.catalog.lines[id]),
+      )
+      published = { categories: input.catalog.categories, lines }
+    } else {
+      const line = input.catalog.lines[input.scope]
+      if (!line) throw new PublicationConflict('请先设置当前生产线')
+      published = { categories: published?.categories ?? [], lines: { ...published?.lines, [input.scope]: line } }
+    }
+    if (!catalogSchema.safeParse(published).success)
+      throw new PublicationConflict(
+        input.scope === 'categories' ? '请先更改并发布仍在使用该分类的产品。' : '请先在产品管理列表发布所属分类。',
+      )
+  }
   const next: State = {
     revision,
     previous: path,
     draft: input.catalog,
-    published: input.publish ? input.catalog : state.published,
+    published,
     receipts: [result, ...state.receipts.slice(0, 99)],
   }
   const text = JSON.stringify(next)

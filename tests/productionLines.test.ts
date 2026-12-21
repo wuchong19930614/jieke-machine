@@ -151,3 +151,18 @@ it('renders branching steps, visible equipment and visible videos only', async (
   expect(videos).toContain('Shown')
   expect(videos).not.toContain('Hidden')
 })
+
+it('publishes categories and individual product settings without leaking sibling drafts', async () => {
+  const files = lineFiles()!
+  const initial = command()
+  initial.catalog.lines[12] = blankLine()
+  await commitCatalog(files, '1', { ...initial, scope: 'categories' })
+  expect((await current(files)).state.published?.lines).toEqual({})
+  initial.catalog.categories[0].name = 'Unpublished'
+  await commitCatalog(files, '1', { ...initial, key: randomUUID(), revision: 1, scope: '11' })
+  const { state } = await current(files)
+  expect(state.published?.lines[11]).toEqual(initial.catalog.lines[11])
+  expect(state.published?.categories[0].name).not.toBe('Unpublished')
+  expect(state.published?.lines[12]).toBeUndefined()
+  expect(state.draft.lines[12]).toBeDefined()
+})

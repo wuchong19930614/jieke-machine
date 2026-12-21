@@ -87,7 +87,7 @@ export const Products: CollectionConfig = {
   admin: {
     group: '产品管理',
     components: {
-      beforeListTable: ['@/admin/components/ProductCategoryTabs#ProductCategoryTabs'],
+      beforeListTable: ['@/admin/views/LinesEditor#LineCategories', '@/admin/components/ProductCategoryTabs#ProductCategoryTabs'],
       views: { edit: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } } },
     },
     useAsTitle: 'name',
@@ -151,7 +151,7 @@ export const Products: CollectionConfig = {
           ],
         },
         {
-          name: 'lineSettingsLink', type: 'ui', admin: { condition: data => productCategory(data.category).value === 'production-lines', components: { Field: '@/admin/views/LinesEditor#LineSettingsLink' } },
+          name: 'lineSettings', type: 'ui', admin: { condition: data => productCategory(data.category).value === 'production-lines', components: { Field: '@/admin/views/LinesEditor#ProductLineSettings' } },
         },
         {
           name: 'showOnHome',
