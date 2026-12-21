@@ -21,7 +21,7 @@ const category = content.extend({
   seoDescription: text,
 })
 const item = content.extend({ visible: z.boolean() })
-const extension = z.object({
+export const extension = z.object({
   category: key.nullable(),
   materials: z.array(content),
   steps: z.array(content.extend({ branches: z.array(content) })),
@@ -65,11 +65,16 @@ export const catalogSchema = z
     }
     for (const line of Object.values(lines)) {
       if (line.category && !byId.has(line.category)) fail('分类仍有关联产品')
-      if (
-        line.layout &&
-        (line.layout.length !== modules.length || !modules.every((m) => line.layout!.some((x) => x.key === m.key)))
-      )
-        fail('模块顺序无效')
+      if (line.layout) {
+        const keys = line.layout.map((row) => row.key)
+        const required = modules.filter((m) => m.key !== 'applications')
+        if (
+          new Set(keys).size !== keys.length ||
+          keys.some((k) => !modules.some((m) => m.key === k)) ||
+          required.some((m) => !keys.includes(m.key))
+        )
+          fail('模块顺序无效')
+      }
     }
   })
 export type Catalog = z.infer<typeof catalogSchema>
@@ -97,4 +102,17 @@ export function layoutFor(rows?: { module?: string | null; visible?: boolean | n
     result.splice(i < 0 ? result.length : i + 1, 0, { key: m.key, visible: !rows?.length || !!after })
   }
   return result
+}
+
+export function lineLayout(rows: NonNullable<Line['layout']>) {
+  return rows.filter((row) => row.key !== 'applications')
+}
+
+export function catalogLinks(categories: Category[]) {
+  const depths = new Map<string, number>()
+  return categories.map((c) => {
+    const depth = c.parent ? (depths.get(c.parent) ?? 0) + 1 : 0
+    depths.set(c.id, depth)
+    return { href: '/production-lines/' + c.slug + '/', label: c.name, depth }
+  })
 }

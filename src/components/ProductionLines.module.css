@@ -75,3 +75,16 @@
     content: '↓';
   }
 }
+
+.directory {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+  background: #eef6f4;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+}
+.directory a:first-child, .directory a[data-parent="true"] { flex-basis: 100%; font-weight: 700; }
+.directory a:hover { text-decoration: underline; }

@@ -1,8 +1,16 @@
 'use client'
 
-import { useAuth, useDocumentInfo, useListDrawer } from '@payloadcms/ui'
+import {
+  RenderFields,
+  useConfig,
+  useFormFields,
+  useField,
+  useAuth,
+  useDocumentInfo,
+  useListDrawer,
+} from '@payloadcms/ui'
 import { useEffect, useState, type ReactNode } from 'react'
-import { blankLine, modules, type Catalog, type Line } from '@/lib/productionLines'
+import { blankLine, lineLayout, modules, type Catalog, type Line } from '@/lib/productionLines'
 import styles from './LinesEditor.module.css'
 
 type Option = { id: number; name: string; machine: boolean; layout: NonNullable<Line['layout']> }
@@ -10,7 +18,9 @@ type Data = { draft: Catalog; revision: number; products: Option[]; latest?: { t
 const endpoint = '/api/production-lines/'
 const card = () => ({ name: '', image: null, description: '' })
 
-function InlineEditor({ id = '' }: { id?: string }) {
+type Pending = { id: string; revision: number; line: Line }
+type Bind = (value: Pending, initial?: boolean) => void
+function InlineEditor({ id = '', bind }: { id?: string; bind?: Bind }) {
   const { user } = useAuth()
   const [opened, setOpened] = useState(false)
   if (!['admin', 'developer'].includes(String(user?.role))) return null
@@ -22,7 +32,7 @@ function InlineEditor({ id = '' }: { id?: string }) {
       }}
     >
       <summary>{id ? '生产线设置 · 分类、工艺、设备、视频与模块顺序' : '生产线分类管理'}</summary>
-      {opened && <LinesEditor key={id} id={id} />}
+      {(opened || id) && <LinesEditor key={id} id={id} bind={bind} />}
     </details>
   )
 }
@@ -32,8 +42,49 @@ export function LineCategories() {
 }
 
 export function ProductLineSettings() {
-  const { id } = useDocumentInfo()
-  return id ? <InlineEditor key={String(id)} id={String(id)} /> : <p>请先保存产品，再设置生产线分类和模块。</p>
+  const { id, lastUpdateTime } = useDocumentInfo()
+  const { setValue } = useField<Pending>({ path: 'lineSettings' })
+  return id ? (
+    <InlineEditor key={String(id) + String(lastUpdateTime)} id={String(id)} bind={setValue} />
+  ) : (
+    <p>请先保存产品，再设置生产线分类和模块。</p>
+  )
+}
+
+// Keep Payload's existing device and background controls at their native form paths.
+function SectionAppearance({ moduleKey }: { moduleKey: string }) {
+  const [open, setOpen] = useState(false)
+  const { getEntityConfig } = useConfig()
+  const path = useFormFields(([fields]) =>
+    Object.keys(fields).find((k) => /^sections\.\d+\.module$/.test(k) && fields[k]?.value === moduleKey),
+  )
+  if (!path) return null
+  const config = getEntityConfig({ collectionSlug: 'products' }).fields.find(
+    (f) => f.type === 'array' && f.name === 'sections',
+  )
+  if (config?.type !== 'array') return null
+  const fields = config.fields.map((row) =>
+    row.type === 'row'
+      ? {
+          ...row,
+          fields: row.fields.filter((f) => !('name' in f) || (f.name !== 'module' && f.name !== 'visible')),
+        }
+      : row,
+  )
+  return (
+    <details onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>显示设备与背景</summary>
+      {open && (
+        <RenderFields
+          fields={fields}
+          parentPath={path.slice(0, -7)}
+          parentSchemaPath="products.sections"
+          parentIndexPath=""
+          permissions={true}
+        />
+      )}
+    </details>
+  )
 }
 
 function Picture({ id, set }: { id: number | null; set: (value: number | null) => void }) {
@@ -64,7 +115,7 @@ function Picture({ id, set }: { id: number | null; set: (value: number | null) =
   )
 }
 
-function LinesEditor({ id }: { id: string }) {
+function LinesEditor({ id, bind }: { id: string; bind?: Bind }) {
   const [data, update] = useState<Data>()
   const [message, notify] = useState('加载中…')
   const [busy, lock] = useState(false)
@@ -77,6 +128,15 @@ function LinesEditor({ id }: { id: string }) {
         const value = await r.json()
         if (!active) return
         if (!r.ok) return notify(value.error)
+        if (id && bind) {
+          const product = value.products.find((p: Option) => !p.machine && String(p.id) === id)
+          if (product) {
+            const line: Line = value.draft.lines[id] ?? blankLine()
+            line.layout = lineLayout(line.layout ?? product.layout)
+            value.draft.lines[id] = line
+            bind({ id, revision: value.revision, line }, true)
+          }
+        }
         update(value)
         notify('')
       })
@@ -90,7 +150,7 @@ function LinesEditor({ id }: { id: string }) {
       e.preventDefault()
       e.returnValue = true
     }
-    if (dirty) window.addEventListener('beforeunload', warn)
+    if (dirty && !id) window.addEventListener('beforeunload', warn)
     return () => window.removeEventListener('beforeunload', warn)
   }, [dirty])
   if (!data) return <p role="status">{message}</p>
@@ -110,12 +170,12 @@ function LinesEditor({ id }: { id: string }) {
     notify('')
   }
   const edit = () => {
+    bind?.({ id, revision, line })
     lines[id] = line
     change()
   }
   async function save(publish: boolean) {
-    if (!data || (publish && !confirm(id ? '仅发布当前产品的生产线设置？' : '发布分类树？不会发布其他产品草稿。')))
-      return
+    if (!data || (publish && !confirm('发布分类树？不会发布其他产品草稿。'))) return
     lock(true)
     const action = String(publish)
     const token = key.startsWith(action) ? key.slice(action.length) : crypto.randomUUID()
@@ -124,7 +184,7 @@ function LinesEditor({ id }: { id: string }) {
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ revision, key: token, publish, scope: id || 'categories', catalog: draft }),
+        body: JSON.stringify({ revision, key: token, publish, scope: 'categories', catalog: draft }),
       })
       const receipt = await res.json()
       if (!res.ok) return notify(receipt.error)
@@ -285,18 +345,18 @@ function LinesEditor({ id }: { id: string }) {
         if (event.key === 'Enter' && event.target instanceof HTMLInputElement) event.preventDefault()
       }}
     >
-      <p>
-        {id ? '这里仅保存当前生产线设置，与上方的产品保存按钮分开。' : '先发布分类，再到对应产品中选择所属分类。'}
-      </p>
-      <div className={styles.bar}>
-        <button type="button" disabled={busy} onClick={() => save(false)}>
-          保存设置草稿
-        </button>
-        <button type="button" disabled={busy} onClick={() => save(true)}>
-          {id ? '发布当前产线设置' : '发布分类'}
-        </button>
-        版本 {revision} {dirty && ' · 未保存'} <span role="status">{message}</span>
-      </div>
+      <p>{id ? '随产品一起保存草稿或发布修改。' : '先发布分类，再到对应产品中选择所属分类。'}</p>
+      {!id && (
+        <div className={styles.bar}>
+          <button type="button" disabled={busy} onClick={() => save(false)}>
+            保存设置草稿
+          </button>
+          <button type="button" disabled={busy} onClick={() => save(true)}>
+            发布分类
+          </button>
+          版本 {revision} {dirty && ' · 未保存'} <span role="status">{message}</span>
+        </div>
+      )}
       <fieldset disabled={busy}>
         {!id && (
           <>
@@ -407,25 +467,20 @@ function LinesEditor({ id }: { id: string }) {
                 {categoryOptions()}
               </select>
             </label>
-            {toggle(
-              !!line.layout,
-              (v) => {
-                line.layout = v ? structuredClone(product.layout) : null
-                edit()
-              },
-              '自定义模块顺序与显示（覆盖产品中的模块顺序，取消后恢复）',
-            )}
             {line.layout &&
-              list('模块顺序', line.layout, (m) =>
-                toggle(
-                  m.visible,
-                  (v) => {
-                    m.visible = v
-                    edit()
-                  },
-                  modules.find((x) => x.key === m.key)?.title,
-                ),
-              )}
+              list('模块顺序', line.layout, (m) => (
+                <div key={m.key}>
+                  {toggle(
+                    m.visible,
+                    (v) => {
+                      m.visible = v
+                      edit()
+                    },
+                    modules.find((x) => x.key === m.key)?.title,
+                  )}
+                  <SectionAppearance moduleKey={m.key} />
+                </div>
+              ))}
             {list('适用物料', line.materials, (m) => fields(m), card)}
             {list(
               '工艺步骤',

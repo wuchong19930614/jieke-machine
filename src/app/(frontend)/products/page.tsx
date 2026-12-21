@@ -1,3 +1,5 @@
+import { catalogLinks } from '@/lib/productionLines'
+import styles from '@/components/ProductionLines.module.css'
 // 产品列表（技术方案 3.3、4.4）：按后台拖动的顺序显示全部已发布产品
 import type { Metadata } from 'next'
 import { optionalLines } from '@/lib/server/publicLines'
@@ -41,6 +43,11 @@ export default async function ProductsListPage() {
     typeof card.product === 'object' ? card.product?.id : card.product,
     { card, cardIndex: index },
   ] as const))
+  const categories = (await optionalLines())?.categories ?? []
+  const directory = categories.length ? <nav className={styles.directory} aria-label="Production line categories">
+    <Link href="/production-lines/">Production Lines →</Link>
+    {catalogLinks(categories).map(c => <Link key={c.href} href={c.href} data-parent={!c.depth}>{c.label}</Link>)}
+  </nav> : null
   const lineImageRatio = pickRatio(page, 'listImage')
   return (
     <>
@@ -57,7 +64,6 @@ export default async function ProductsListPage() {
         ) : null}
       </PageBanner>
       <Section>
-        {!!(await optionalLines())?.categories.length && <p><Link href="/production-lines/" className="lp-action">Production Lines →</Link></p>}
         <ProductCategoryNav
           label={settings.nav.products}
           empty={
@@ -72,7 +78,7 @@ export default async function ProductsListPage() {
             value,
             label: value === 'production-lines' ? labels.productionLines : labels.standaloneMachines,
             attrs: L(G, value === 'production-lines' ? 'listTexts.productionLines' : 'listTexts.standaloneMachines'),
-            content: entries.length ? entries.map((product, index) => (
+            content: entries.length || (value === "production-lines" && directory) ? <>{value === "production-lines" && directory}{entries.map((product, index) => (
               <ProductListCard
                 key={product.id}
                 product={product}
@@ -89,7 +95,7 @@ export default async function ProductsListPage() {
                   reverse: page.listImagePosition === 'right' || (page.listImagePosition === 'alternate' && index % 2 === 1),
                 } : undefined}
               />
-            )) : null,
+            ))}</> : null,
           }))}
         />
       </Section>

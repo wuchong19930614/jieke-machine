@@ -3,10 +3,16 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
 import { LineCategories, ProductLineSettings } from '@/admin/views/LinesEditor'
-import { layoutFor } from '@/lib/productionLines'
+import { ProductPreviewSections, PreviewWorkflow } from '@/components/client/ProductPreviewSections'
+import { PRODUCT_PREVIEW_ORDER } from '@/lib/productPreviewOrder'
+import { blankLine, layoutFor } from '@/lib/productionLines'
 import seed from '@/lib/server/lineSeed.json'
 
+const bind = vi.hoisted(() => vi.fn())
 vi.mock('@payloadcms/ui', () => ({
+  useConfig: () => ({}),
+  useFormFields: () => undefined,
+  useField: () => ({ setValue: bind }),
   useAuth: () => ({ user: { role: 'admin' } }),
   useDocumentInfo: () => ({ id: 15 }),
   useListDrawer: () => [() => null, null, {}],
@@ -58,15 +64,71 @@ it('edits an ID association, reorders categories, and saves a draft without publ
     expect(container.textContent).not.toContain('生产线产品')
     expect(container.querySelector('button:not([type=button])')).toBeNull()
     await choose('所属分类', seed[3].id)
-    await act(async () => button('保存设置草稿').click())
-    const saved = JSON.parse(fetch.mock.calls[3][1].body)
-    expect(saved.publish).toBe(false)
-    expect(saved.scope).toBe('15')
-    expect(saved.catalog.lines[15].category).toBe(seed[3].id)
-    expect(container.textContent).toContain('草稿已保存')
+    expect(button('保存设置草稿')).toBeUndefined()
+    const saved = bind.mock.calls.at(-1)![0]
+    expect(saved.id).toBe('15')
+    expect(saved.line.category).toBe(seed[3].id)
+    expect(saved.line.layout.some((row: { key: string }) => row.key === 'applications')).toBe(false)
   } finally {
     await act(async () => root.unmount())
     container.remove()
+    vi.unstubAllGlobals()
+  }
+})
+
+it('renders only the matching parent draft, in selected order with branches and video fallback', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const frame = document.createElement('iframe')
+  document.body.append(frame)
+  const parent = frame.contentWindow!
+  parent.postMessage = vi.fn()
+  const rootNode = document.createElement('div')
+  const root = createRoot(rootNode)
+  const original = Object.getOwnPropertyDescriptor(window, 'parent')
+  Object.defineProperty(window, 'parent', { value: parent, configurable: true })
+  try {
+    await act(async () =>
+      root.render(
+        createElement(ProductPreviewSections, {
+          id: '15',
+          isLine: true,
+          savedOrder: ['hero', 'video'],
+          sections: { hero: 'Title', video: 'Single', process: createElement(PreviewWorkflow, null, 'Legacy') },
+        }),
+      ),
+    )
+    const item = { name: 'Wash', image: null, description: '' }
+    const line = {
+      ...blankLine(),
+      steps: [{ ...item, branches: [{ ...item, name: 'Peel' }] }],
+      equipment: [{ ...item, name: 'Cutter', model: 'A1', machine: null, visible: true }],
+      layout: [
+        { key: 'equipment', visible: true },
+        { key: 'process', visible: true },
+        { key: 'hero', visible: false },
+        { key: 'video', visible: true },
+      ],
+    }
+    const send = async (id: string) =>
+      act(async () => {
+        window.dispatchEvent(
+          new MessageEvent('message', {
+            source: parent,
+            origin: window.location.origin,
+            data: { type: PRODUCT_PREVIEW_ORDER, id, rows: [], line },
+          }),
+        )
+      })
+    await send('16')
+    expect(rootNode.textContent).toBe('TitleSingle')
+    await send('15')
+    expect(rootNode.textContent).toMatch(/Cutter.*Wash.*Peel.*Single/)
+    expect(rootNode.textContent).not.toMatch(/Title|Legacy/)
+  } finally {
+    await act(async () => root.unmount())
+    if (original) Object.defineProperty(window, 'parent', original)
+    else Reflect.deleteProperty(window, 'parent')
+    frame.remove()
     vi.unstubAllGlobals()
   }
 })

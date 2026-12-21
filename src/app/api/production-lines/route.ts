@@ -66,7 +66,7 @@ async function handle(request: Request) {
     const receipt = await commitCatalog(files, String(staff.user.id), parsed.data)
     if (!receipt) return json({ error: '版本冲突，请先保留本地修改，再刷新核对' }, 409)
     if (receipt.published) {
-      revalidatePath('/production-lines', 'layout')
+      revalidatePath('/', 'layout')
       revalidatePath('/products')
       revalidatePath('/products/[slug]', 'page')
       revalidatePath('/site-sitemap.xml')
