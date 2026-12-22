@@ -3,9 +3,9 @@ import { caseOrder } from '@/lib/caseOrder'
 import { readStoredStyle, writeStoredStyle } from '@/lib/editorTypographyStorage'
 
 it('keeps legacy case order and repairs incomplete, duplicate or unknown panel IDs', () => {
-  expect(caseOrder(null)).toEqual(['heading', 'overview', 'photos', 'video', 'equipment', 'actions', 'home'])
-  expect(caseOrder({ caseOrder: ['home', 'photos', 'photos', 'unknown'] })).toEqual([
-    'home', 'photos', 'heading', 'overview', 'video', 'equipment', 'actions',
+  expect(caseOrder(null)).toEqual(['heading', 'overview', 'photos', 'video', 'actions', 'home'])
+  expect(caseOrder({ caseOrder: ['home', 'equipment', 'photos', 'photos', 'unknown'] })).toEqual([
+    'home', 'photos', 'heading', 'overview', 'video', 'actions',
   ])
 })
 

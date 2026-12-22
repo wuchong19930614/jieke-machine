@@ -5,7 +5,7 @@ import { at, hideField, textStyleField } from '@/fields'
 import { isButtonTextKey } from '@/lib/textStyle'
 
 // hideable：标题、按钮这类带默认文案的字段，旁边加“隐藏”勾选（技术方案 5.2）
-export type TextDef = readonly [label: string, defaultValue: string, options?: { textarea?: boolean; hint?: string; hideable?: boolean }]
+export type TextDef = readonly [label: string, defaultValue: string, options?: { textarea?: boolean; hint?: string; hideable?: boolean; retired?: boolean }]
 export type TextDefs = Record<string, TextDef>
 export type TextsOf<T extends TextDefs> = { [K in keyof T]: string }
 
@@ -32,7 +32,9 @@ export function textFields(defs: TextDefs, location: string, { styled = false }:
     } as Field
     // 可隐藏的字段与“隐藏”勾选放在同一行；行不占数据路径，字段仍是 name 和 nameHidden
     const main = options?.hideable ? ({ type: 'row', fields: [field, hideField(name, label)] } as Field) : field
-    return styled ? [main, textStyleField(name, label, { opacity: !isButtonTextKey(name) })] : [main]
+    const fields = styled ? [main, textStyleField(name, label, { opacity: !isButtonTextKey(name) })] : [main]
+    if (!options?.retired) return fields
+    return fields.map(f => ({ ...f, admin: { ...f.admin, hidden: true } } as Field))
   })
 }
 

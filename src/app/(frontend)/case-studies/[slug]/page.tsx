@@ -16,14 +16,13 @@ import { Breadcrumbs, crumbHome, crumbNav, PageBanner, Section } from '@/compone
 import { fill } from '@/content/defineTexts'
 import { overrideTexts } from '@/content/overrideFields'
 import { countryName } from '@/lib/countries'
-import { getCase, getSettings, getTheme, getUiTexts, isDraft, isVisibleDoc, publishedSlugs } from '@/lib/data'
+import { getCase, getSettings, getTheme, getUiTexts, isDraft, publishedSlugs } from '@/lib/data'
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, textStyleSheet } from '@/lib/locator'
 import { redirectOr404 } from '@/lib/redirectOr404'
 import { breadcrumbJsonLd, buildMetadata, JsonLd } from '@/lib/seo'
 import { defaultRatio } from '@/lib/theme'
 import { youtubeId } from '@/lib/youtube'
-import type { Product } from '@/payload-types'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -73,8 +72,6 @@ export default async function CaseDetailPage({ params }: Params) {
   const t = { ...ui.caseDetail, ...overrideTexts(item.sectionTexts) }
   const U = globalDoc('ui-texts')
   const titleAttrs = (key: keyof typeof ui.caseDetail) => ({ ...L(U, `caseDetail.${key}`), ...L(C, `sectionTexts.${key}`) })
-  const lines = (item.products ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft))
-  const equipmentStyles = lines.map((p) => textStyleSheet(collectionDoc('products', p.id), { nameStyle: p.nameStyle }))
   const { columns, description } = caseGallery(item.sectionTexts?.photosStyle)
   const gallery = galleryPhotos(item.photos)
   const video = youtubeId(item.videoUrl)
@@ -201,30 +198,6 @@ export default async function CaseDetailPage({ params }: Params) {
         </div>
       </>
     ) : null,
-    equipment: lines.length ? (
-      <>
-        {t.linesUsed ? <h3 {...titleAttrs('linesUsed')}>{t.linesUsed}</h3> : null}
-        <ul {...L(C, 'products')}>
-          {lines.map((p) => (
-            <li key={p.id}>
-              {/* 链接文字被隐藏时，改为点生产线名称进入详情 */}
-              {t.linesButton ? (
-                <>
-                  <span {...L(collectionDoc('products', p.id), 'name')}>{p.name}</span> —{' '}
-                  <Link href={`/products/${p.slug}/`} className="lp-link" {...titleAttrs('linesButton')}>
-                    {t.linesButton}
-                  </Link>
-                </>
-              ) : (
-                <Link href={`/products/${p.slug}/`} className="lp-link" {...L(collectionDoc('products', p.id), 'name')}>
-                  {p.name}
-                </Link>
-              )}
-            </li>
-          ))}
-        </ul>
-      </>
-    ) : null,
     actions:
       t.primaryButton || t.secondaryButton ? (
         <div className="lp-actions">
@@ -258,7 +231,6 @@ export default async function CaseDetailPage({ params }: Params) {
   return (
     <>
       {textStyles}
-      {equipmentStyles}
       {split > 0 && article(order.slice(0, split))}
       <PageBanner
         breadcrumb={

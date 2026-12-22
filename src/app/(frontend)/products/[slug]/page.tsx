@@ -521,7 +521,6 @@ export default async function ProductPage({ params }: Params) {
                   buttonAttrs={titleAttrs('casesButton')}
                   ratio={defaultRatio(theme, 'case')}
                   variant="related"
-                  draft={draft}
                 />
               ))}
             </div>

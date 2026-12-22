@@ -227,16 +227,15 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '使用的生产线',
-      admin: { className: 'jk-case-equipment', initCollapsed: true, },
+      // Keep historical relationships intact without offering the retired panel.
+      admin: { hidden: true },
       fields: [
-        caseTitles('equipment'),
         {
           name: 'products',
           type: 'relationship',
           relationTo: 'products',
           hasMany: true,
           label: '使用的生产线',
-          admin: { description: at('案例卡片的 Equipment、案例详情的 Production Lines Used') },
         },
       ],
     },
