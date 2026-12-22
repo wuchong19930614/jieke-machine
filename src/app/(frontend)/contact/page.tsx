@@ -4,18 +4,19 @@ import { Suspense } from 'react'
 
 import { ContactForm } from '@/components/client/ContactForm'
 import { InquiryForm } from '@/components/client/InquiryForm'
-import { Img, pickRatio } from '@/components/Img'
+import { Img } from '@/components/Img'
 import { Breadcrumbs, crumbHome, crumbNav, PageBanner, Section } from '@/components/Section'
 import { withDefaults } from '@/content/defineTexts'
 import { meaningful } from '@/content/productSeo'
 import { CONTACT_PAGE_TEXTS, FORM_TEXTS } from '@/content/texts'
 import { getCountries } from '@/lib/countries'
-import { getContactPage, getProducts, getSettings, getTheme, getUiTexts, isDraft } from '@/lib/data'
+import { getContactPage, getProducts, getSettings, getUiTexts, isDraft } from '@/lib/data'
 import { globalDoc } from '@/lib/locate'
 import { getLocator, locateGroup, textStyleSheet } from '@/lib/locator'
 import { breadcrumbJsonLd, buildMetadata, JsonLd } from '@/lib/seo'
-import { defaultRatio } from '@/lib/theme'
 import { whatsappLink } from '@/lib/whatsapp'
+
+import './contact.css'
 
 const G = globalDoc('contact-page')
 const S = globalDoc('site-settings')
@@ -29,11 +30,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function ContactPageView() {
   const draft = await isDraft()
-  const [page, settings, ui, theme, products, L] = await Promise.all([
+  const [page, settings, ui, products, L] = await Promise.all([
     getContactPage(draft),
     getSettings(draft),
     getUiTexts(draft),
-    getTheme(draft),
     getProducts(draft),
     getLocator(),
   ])
@@ -57,8 +57,8 @@ export default async function ContactPageView() {
         title={{ text: t.title, attrs: L(G, 'title') }}
       />
       <Section>
-        <div className="lp-split lp-detail-main">
-          <div>
+        <div className="contact-layout">
+          <div className="contact-intro">
             {t.kicker ? (
               <div className="lp-kicker" {...L(G, 'kicker')}>
                 {t.kicker}
@@ -70,6 +70,8 @@ export default async function ContactPageView() {
                 {t.intro}
               </p>
             ) : null}
+          </div>
+          <div className="contact-details">
             {/* 需求书第五部分：联系页显示公司名称，取全站设置 */}
             {settings.companyName ? (
               <p className="lp-contact-company" {...L(S, 'companyName')}>
@@ -151,9 +153,9 @@ export default async function ContactPageView() {
                 </div>
               ) : null}
             </dl>
-            <Img media={page.image} ratio={pickRatio(page, 'image')} fit={page.imageFit} defaultRatio={defaultRatio(theme, 'factory')} defaultFit="cover" sizes="(max-width: 767px) 100vw, 560px" attrs={L(G, 'image')} />
+            <Img media={page.image} ratio="16/9" fit="cover" className="contact-factory" sizes="(max-width: 767px) 100vw, 560px" attrs={L(G, 'image')} />
           </div>
-          <div id="inquiry">
+          <div id="inquiry" className="contact-inquiry">
             {t.formTitle ? <h3 {...L(G, 'formTitle')}>{t.formTitle}</h3> : null}
             <Suspense fallback={<InquiryForm source="contact_page" {...formProps} />}>
               <ContactForm {...formProps} productNames={Object.fromEntries(products.map((p) => [p.slug, p.name]))} />
