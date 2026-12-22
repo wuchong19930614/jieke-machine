@@ -319,7 +319,7 @@ export default async function HomePageView() {
           const hasVideo = Boolean(youtubeId(item.homeAsset?.videoUrl))
           return <CaseCard key={item.id} item={item} L={L} buttonText={caseText.cardButton} buttonAttrs={L(H, 'featuredCases.cardButton')}
             ratio="16/9" variant="featured" videoTexts={videoTexts} mediaOverride={asset(item.homeAsset, 'project', item.title, doc, 'homeAsset', hasVideo)}
-            labels={{ country: ui.caseList.countryLabel, equipment: ui.caseList.equipmentLabel }} draft={draft} />
+            labels={{ country: ui.caseList.countryLabel, equipment: ui.caseList.equipmentLabel }} />
         })}</div> : null}
       </Section>
     ),

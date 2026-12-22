@@ -109,13 +109,13 @@ describe('CMS order and typography contract', () => {
     expect(clear).toMatchObject({ coverImage: null, heroImage: null })
   })
 
-  it('keeps only seven case content panels and SEO settings without dropping legacy content fields', () => {
+  it('keeps only five case content panels and SEO settings without dropping legacy content fields', () => {
     const panels = Cases.fields.filter(field => field.type === 'collapsible')
     expect(panels.filter(panel => !panel.admin?.hidden).map(panel => panel.label)).toEqual([
-      '页头与主图', '项目概况', '现场图片', '案例视频', '使用的生产线', '底部按钮', '仅首页展示设置', '搜索引擎与分享设置（不在页面上显示）',
+      '页头与主图', '项目概况', '现场图片', '案例视频', '仅首页展示设置', '搜索引擎与分享设置（不在页面上显示）',
     ])
     const stored = panels.filter(panel => panel.admin?.hidden).flatMap(panel => panel.fields.map(fieldName))
-    expect(stored).toEqual(expect.arrayContaining(['customerRequirements', 'solution', 'deliveryOperation']))
+    expect(stored).toEqual(expect.arrayContaining(['customerRequirements', 'solution', 'deliveryOperation', 'products']))
   })
 
   it('keeps public page titles first, with style settings', () => {

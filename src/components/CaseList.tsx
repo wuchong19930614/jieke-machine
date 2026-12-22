@@ -61,7 +61,6 @@ export async function CaseList({ pageNumber }: { pageNumber: number }) {
                     countryAttrs: L(U, 'caseList.countryLabel'),
                     equipmentAttrs: L(U, 'caseList.equipmentLabel'),
                   }}
-                  draft={draft}
                 />
               ))}
             </div>

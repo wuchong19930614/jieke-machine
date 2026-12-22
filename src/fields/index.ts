@@ -72,7 +72,7 @@ export function photoGalleryField(location: string, { captionsRequired = false }
     labels: { singular: '照片', plural: '照片' },
     maxRows: 16,
     admin: {
-      description: at(location, captionsRequired ? '最多 16 张，拖动排序。每张图下方显示独立图注，长篇介绍请填上方现场说明。平板最多两列，手机单列。' : '第一张为首图，拖动可排序。建议使用清晰横图 1600×1000 px；设备细节图可上传竖图 1000×1400 px。前台按数量自动排列，手机端收成单列。'),
+      description: at(location, captionsRequired ? '最多 16 张，拖动排序。每张图下方显示独立图注，长篇介绍请填上方现场说明。宽度达到 768px 时按上方设置排列，手机单列。' : '第一张为首图，拖动可排序。建议使用清晰横图 1600×1000 px；设备细节图可上传竖图 1000×1400 px。前台按数量自动排列，手机端收成单列。'),
       initCollapsed: true,
       components: { RowLabel: titleRowLabel('caption') },
     },

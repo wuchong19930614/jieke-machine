@@ -7,7 +7,7 @@ import { countryName } from '@/lib/countries'
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import type { LocateAttrs, Locator } from '@/lib/locator'
 import { youtubeId } from '@/lib/youtube'
-import type { Case, Product } from '@/payload-types'
+import type { Case } from '@/payload-types'
 
 import { VideoEmbed } from './client/VideoEmbed'
 import { Img, mediaOf, pickRatio } from './Img'
@@ -28,16 +28,15 @@ type Props = {
   videoTexts?: { playAria: string; videoError: string; watchOnYouTube: string; contactUs: string; opensNewTab: string }
   mediaFallback?: ReactNode
   mediaOverride?: ReactNode
-  draft: boolean
 }
 
-export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(max-width: 767px) 100vw, 400px', variant, labels, photosLabel, zoomLabel, videoTexts, mediaFallback, mediaOverride, draft }: Props) {
+export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(max-width: 767px) 100vw, 400px', variant, labels, photosLabel, zoomLabel, videoTexts, mediaFallback, mediaOverride }: Props) {
   const doc = collectionDoc('cases', item.id)
   const U = globalDoc('ui-texts')
   const href = `/case-studies/${item.slug}/`
   const video = variant === 'featured' ? youtubeId(item.videoUrl) : null
   const videoCover = mediaOf(item.videoCover)
-  const photos = variant === 'featured' ? galleryPhotos(item.photos, item.gallery ?? [], pickRatio(item, 'gallery'), item.galleryFit, item.summary || item.title) : []
+  const photos = variant === 'featured' ? galleryPhotos(item.photos, item.summary || item.title) : []
   const configuredCover = mediaOf(item.coverImage)
   const image = configuredCover ?? photos[0]?.media
   const displayedImage = video && videoTexts ? videoCover : image
@@ -47,11 +46,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
   const summary = item.summary?.trim()
   const caption = item.coverCaption?.trim() || photoCover?.caption?.trim() || captionImage?.caption?.trim()
   const captionField = item.coverCaption?.trim() ? 'coverCaption' : photoCover?.caption && photoCover.path ? `${photoCover.path}.caption` : 'coverCaption'
-  const equipment = (item.products ?? [])
-    .filter((p): p is Product => typeof p === 'object' && Boolean(p) && (draft || p._status === 'published'))
-    .map((p) => p.name)
-    .join(', ')
-  const equipmentText = item.equipmentConfiguration || equipment
+  const equipmentText = item.equipmentConfiguration
   return (
     <article className={variant === 'featured' ? 'lp-case-card' : 'lp-product lp-case-card'}>
       {mediaOverride ?? (video && videoTexts ? (
@@ -102,7 +97,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
             ) : null}
             {equipmentText ? (
               <span>
-                <span {...labels.equipmentAttrs}>{labels.equipment}</span> <b {...L(doc, item.equipmentConfiguration ? 'equipmentConfiguration' : 'products')}>{equipmentText}</b>
+                <span {...labels.equipmentAttrs}>{labels.equipment}</span> <b {...L(doc, 'equipmentConfiguration')}>{equipmentText}</b>
               </span>
             ) : null}
           </div>

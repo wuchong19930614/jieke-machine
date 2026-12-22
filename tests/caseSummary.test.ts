@@ -7,7 +7,7 @@ import type { Case } from '@/payload-types'
 function render(variant: 'featured' | 'list' | 'related', coverCaption?: string) {
   const item = { id: 1, title: 'Case', slug: 'case', summary: 'Project overview', coverCaption } as Case
   return renderToStaticMarkup(
-    createElement(CaseCard, { item, draft: false, L: (_, path) => ({ 'data-locate': path }), variant, buttonText: '', ratio: '3/2' }),
+    createElement(CaseCard, { item, L: (_, path) => ({ 'data-locate': path }), variant, buttonText: '', ratio: '3/2' }),
   )
 }
 

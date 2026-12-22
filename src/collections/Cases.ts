@@ -196,8 +196,10 @@ export const Cases: CollectionConfig = {
       fields: [
         caseTitles('photos'),
         photoGalleryField(`${D} › 现场图片 / 首页精选案例`, { captionsRequired: true }),
+        // Preserve stored relationships and layout fields without exposing a second gallery editor.
         {
           type: 'row',
+          admin: { hidden: true },
           fields: [
             {
               name: 'gallery',
@@ -206,7 +208,6 @@ export const Cases: CollectionConfig = {
               hasMany: true,
               label: '原有现场图片',
               filterOptions: { mimeType: { contains: 'image' } },
-              admin: { width: '50%', description: at(`${D} › Project Photos`, '旧图继续显示在「图片与说明」之后。两处选了同一张图时，使用「图片与说明」里的设置。建议 1200×900 px，旧图说明取媒体库。') },
             },
             ...ratioFitFields('gallery', `${D} › Project Photos`),
           ],
@@ -226,24 +227,17 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '使用的生产线',
-      admin: { className: 'jk-case-equipment', initCollapsed: true, },
+      // Keep historical relationships intact without offering the retired panel.
+      admin: { hidden: true },
       fields: [
-        caseTitles('equipment'),
         {
           name: 'products',
           type: 'relationship',
           relationTo: 'products',
           hasMany: true,
           label: '使用的生产线',
-          admin: { description: at('案例卡片的 Equipment、案例详情的 Production Lines Used') },
         },
       ],
-    },
-    {
-      type: 'collapsible',
-      label: '底部按钮',
-      admin: { className: 'jk-case-actions', },
-      fields: [caseTitles('actions')],
     },
     {
       type: 'collapsible',

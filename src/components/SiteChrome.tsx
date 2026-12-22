@@ -1,11 +1,12 @@
 import { optionalLines } from '@/lib/server/publicLines'
 import { catalogLinks } from '@/lib/productionLines'
 // 全站公共组件：顶栏、页头、报价引导条、页脚、手机底部按钮条（技术方案 4.2）
-import { MessageCircle } from 'lucide-react'
+import { ChevronRight, Cog, Factory, Layers, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import Link from 'next/link'
 import { imageAlt } from '@/content/imageAlt'
 import type { CSSProperties } from 'react'
 
+import { UI_FOOTER } from '@/content/texts'
 import { fill } from '@/content/defineTexts'
 import type { Settings, UiTexts } from '@/lib/data'
 import { globalDoc } from '@/lib/locate'
@@ -152,25 +153,40 @@ const SOCIAL = [
 export function SiteFooter({ settings, ui, L }: ChromeProps) {
   const f = ui.footer
   const year = new Date().getFullYear()
+  const copyright = f.copyright === UI_FOOTER.copyright[1]
+    ? ''
+    : fill(f.copyright, { year, companyName: settings.companyName })
+  const zoom = boundedNumber(settings.raw.headerLayout?.logoZoom, 100, 400, 100) / 100
   const socials = SOCIAL.filter((s) => settings.social[s.key])
   const lines = [
-    { key: 'email', text: fill(f.email, { businessEmail: settings.email }), href: `mailto:${settings.email}`, track: 'click_email' },
-    { key: 'phone', text: fill(f.phone, { phone: settings.phone }), href: `tel:${settings.phone.replace(/[^\d+]/g, '')}`, track: 'click_phone' },
-    { key: 'whatsapp', text: fill(f.whatsapp, { whatsapp: settings.whatsapp }), whatsapp: true },
-    { key: 'address', text: fill(f.address, { address: settings.address }) },
+    { key: 'email', icon: Mail, text: fill(f.email, { businessEmail: settings.email }), href: `mailto:${settings.email}`, track: 'click_email' },
+    { key: 'phone', icon: Phone, text: fill(f.phone, { phone: settings.phone }), href: `tel:${settings.phone.replace(/[^\d+]/g, '')}`, track: 'click_phone' },
+    { key: 'whatsapp', icon: MessageCircle, text: fill(f.whatsapp, { whatsapp: settings.whatsapp }), whatsapp: true },
+    { key: 'address', icon: MapPin, text: fill(f.address, { address: settings.address }) },
   ].filter((line) => line.text)
   return (
     <footer className="lp-footer">
       <div className="lp-footer-grid">
         <div>
-          {settings.companyName ? <h3 {...L(S, 'companyName')}>{settings.companyName}</h3> : null}
+          {settings.logo?.url ? (
+            <Link href="/" className="lp-footer-logo" {...L(S, 'logo')}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={settings.logo.url} alt={imageAlt(settings.logo) || settings.companyName || 'JETCO'}
+                style={{ height: 50 * zoom }} width={settings.logo.width ?? undefined} height={settings.logo.height ?? undefined} />
+            </Link>
+          ) : settings.companyName ? <h3 {...L(S, 'companyName')}>{settings.companyName}</h3> : null}
           {settings.footerIntro ? (
             <p className="lp-footer-intro" {...L(S, 'footerIntro')}>
               {settings.footerIntro}
             </p>
           ) : null}
+          <ul className="lp-capabilities">
+            <li><Factory aria-hidden="true" />Factory</li>
+            <li><Cog aria-hidden="true" />Engineering</li>
+            <li><Layers aria-hidden="true" />Turnkey Solutions</li>
+          </ul>
         </div>
-        <div>
+        <div className="lp-footer-links">
           <h3 {...L(U, 'footer.quickLinks')}>{f.quickLinks}</h3>
           <ul>
             {(
@@ -184,7 +200,7 @@ export function SiteFooter({ settings, ui, L }: ChromeProps) {
             ).map(([href, key]) => (
               <li key={href}>
                 <Link href={href} {...L(S, `navLabels.${key}`)}>
-                  {settings.nav[key]}
+                  <ChevronRight size={14} aria-hidden="true" />{settings.nav[key]}
                 </Link>
               </li>
             ))}
@@ -192,9 +208,10 @@ export function SiteFooter({ settings, ui, L }: ChromeProps) {
         </div>
         <div>
           <h3 {...L(U, 'footer.contact')}>{f.contact}</h3>
-          <ul>
+          <ul className="lp-footer-contacts">
             {lines.map((line) => (
               <li key={line.key} {...L(S, line.key)}>
+                <line.icon size={18} aria-hidden="true" />
                 {line.whatsapp ? (
                   <WhatsAppLink
                     number={settings.whatsapp}
@@ -234,7 +251,7 @@ export function SiteFooter({ settings, ui, L }: ChromeProps) {
         ) : null}
       </div>
       <div className="lp-copyright">
-        <span {...L(U, 'footer.copyright')}>{fill(f.copyright, { year, companyName: settings.companyName }) || `© ${year}`}</span>
+        <span {...L(U, 'footer.copyright')}>{copyright || `© ${year} JETCO. All Rights Reserved.`}</span>
         <span className="lp-legal">
           <Link href="/privacy-policy/" {...L(U, 'footer.privacyPolicy')}>
             {f.privacyPolicy}
@@ -247,6 +264,11 @@ export function SiteFooter({ settings, ui, L }: ChromeProps) {
           </OpenOverlayButton>
         </span>
       </div>
+      <svg className="lp-footer-wave" viewBox="0 0 1440 52" preserveAspectRatio="none" aria-hidden="true">
+        <path opacity=".1" d="M0 8 Q270 68 710 28 T1440 20 V52 H0Z" />
+        <path opacity=".16" d="M0 32 Q310 2 710 38 T1440 10 V52 H0Z" />
+        <path opacity=".65" d="M0 46 Q300 25 720 46 T1440 29 V52 H0Z" />
+      </svg>
     </footer>
   )
 }

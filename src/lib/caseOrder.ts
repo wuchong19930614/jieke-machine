@@ -3,8 +3,6 @@ export const casePanels = {
   overview: '项目概况',
   photos: '现场图片',
   video: '案例视频',
-  equipment: '使用的生产线',
-  actions: '底部按钮',
   home: '仅首页展示设置',
 } as const
 

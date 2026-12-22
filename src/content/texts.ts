@@ -320,10 +320,10 @@ export const UI_CASE_DETAIL = {
   delivery: ['正文小节 3', 'Delivery & Operation', { hideable: true }],
   photos: ['现场图片标题', 'Project Photos', { hideable: true }],
   video: ['视频标题', 'Project Video', { hideable: true }],
-  linesUsed: ['所用生产线标题', 'Production Lines Used', { hideable: true }],
-  linesButton: ['所用生产线链接', 'View Details →', { hideable: true }],
-  primaryButton: ['主按钮', 'Discuss a Similar Project →', { hideable: true }],
-  secondaryButton: ['次按钮', 'Explore Products', { hideable: true }],
+  linesUsed: ['所用生产线标题', 'Production Lines Used', { hideable: true, retired: true }],
+  linesButton: ['所用生产线链接', 'View Details →', { hideable: true, retired: true }],
+  primaryButton: ['主按钮', 'Discuss a Similar Project →', { hideable: true, retired: true }],
+  secondaryButton: ['次按钮', 'Explore Products', { hideable: true, retired: true }],
 } as const satisfies TextDefs
 
 export const UI_COOKIE = {
