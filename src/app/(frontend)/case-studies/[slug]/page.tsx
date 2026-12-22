@@ -70,10 +70,11 @@ export default async function CaseDetailPage({ params }: Params) {
   const cover = mediaOf(item.videoCover) ?? mediaOf(item.coverImage)
   const hero = mediaOf(item.coverImage)
   const heroPhoto = gallery.find(({ media }) => media.id === hero?.id)
-  const heroCaption = item.coverCaption?.trim() || heroPhoto?.caption || item.summary || hero?.caption
+  const summary = item.summary?.trim()
+  const heroCaption = item.coverCaption?.trim() || heroPhoto?.caption?.trim() || hero?.caption?.trim()
   const heroCaptionPath = item.coverCaption?.trim()
     ? 'coverCaption'
-    : heroPhoto?.caption && heroPhoto.path ? `${heroPhoto.path}.caption` : 'summary'
+    : heroPhoto?.caption && heroPhoto.path ? `${heroPhoto.path}.caption` : 'coverCaption'
   const galleryPhotosAfterHero = gallery.filter(({ media }) => media.id !== hero?.id)
 
   const overview = [
@@ -122,8 +123,9 @@ export default async function CaseDetailPage({ params }: Params) {
               priority
               attrs={L(C, 'coverImage')}
             />
-            {heroCaption ? <figcaption className="lp-muted lp-case-description" {...L(C, heroCaptionPath)}>{heroCaption}</figcaption> : null}
+            {heroCaption && heroCaption !== summary ? <figcaption className="lp-muted lp-case-description" {...L(C, heroCaptionPath)}>{heroCaption}</figcaption> : null}
           </figure> : null}
+          {summary ? <p className="lp-case-description" {...L(C, 'summary')}>{summary}</p> : null}
           {overview.length ? (
             <>
               {t.overviewTitle ? <h2 {...titleAttrs('overviewTitle')}>{t.overviewTitle}</h2> : null}

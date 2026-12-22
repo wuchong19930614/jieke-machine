@@ -44,8 +44,9 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
   const captionImage = displayedImage ?? configuredCover
   const photoCover = photos.find(({ media }) => media.id === captionImage?.id)
   const extraPhotos = photos.filter(({ media }) => media.id !== displayedImage?.id)
-  const caption = item.coverCaption?.trim() || photoCover?.caption || item.summary || captionImage?.caption
-  const captionField = item.coverCaption?.trim() ? 'coverCaption' : photoCover?.caption && photoCover.path ? `${photoCover.path}.caption` : 'summary'
+  const summary = item.summary?.trim()
+  const caption = item.coverCaption?.trim() || photoCover?.caption?.trim() || captionImage?.caption?.trim()
+  const captionField = item.coverCaption?.trim() ? 'coverCaption' : photoCover?.caption && photoCover.path ? `${photoCover.path}.caption` : 'coverCaption'
   const equipment = (item.products ?? [])
     .filter((p): p is Product => typeof p === 'object' && Boolean(p) && (draft || p._status === 'published'))
     .map((p) => p.name)
@@ -86,11 +87,12 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
         <h3 {...L(doc, 'title')}>
           <Link href={href}>{item.title}</Link>
         </h3>
-        {caption ? (
+        {caption && caption !== summary ? (
           <p className="lp-muted lp-case-description" {...L(doc, captionField)}>
             {caption}
           </p>
         ) : null}
+        {summary ? <p className="lp-muted lp-case-description" {...L(doc, 'summary')}>{summary}</p> : null}
         {labels && (item.country || equipmentText) ? (
           <div className="lp-params">
             {item.country ? (
