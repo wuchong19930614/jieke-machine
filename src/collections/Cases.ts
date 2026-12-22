@@ -134,7 +134,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '客户需求',
-      admin: { initCollapsed: true },
+      admin: { hidden: true },
       fields: [
         caseTitles('requirements'),
         { name: 'customerRequirements', type: 'richText', label: '客户需求', admin: { description: at(`${D} › Customer Requirements`) } },
@@ -144,7 +144,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '设备方案',
-      admin: { initCollapsed: true },
+      admin: { hidden: true },
       fields: [
         caseTitles('solution'),
         { name: 'solution', type: 'richText', label: '设备方案', admin: { description: at(`${D} › Equipment Solution`) } },
@@ -154,7 +154,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '交付与运行',
-      admin: { initCollapsed: true },
+      admin: { hidden: true },
       fields: [
         caseTitles('delivery'),
         { name: 'deliveryOperation', type: 'richText', label: '交付与运行', admin: { description: at(`${D} › Delivery & Operation`) } },
