@@ -112,14 +112,20 @@ export const Cases: CollectionConfig = {
   },
   fields: reuseTypographyFields('cases', [
     {
+      type: 'ui',
+      name: 'caseModuleOrder',
+      admin: { components: { Field: '@/admin/components/CaseOrder#CaseOrder' } },
+    },
+    {
       type: 'collapsible',
       label: '页头与主图',
+      admin: { className: 'jk-case-heading', },
       fields: [
         { name: 'title', type: 'text', label: '案例标题', required: true, admin: { description: at(`${D}主标题、案例列表、首页精选案例`) } },
         textStyleField('title', '案例标题'),
         caseTitles('heading'),
         { ...imageField({ name: 'heroImage', label: '旧版详情页主图', location: D }), admin: { hidden: true } },
-        imageField({ name: 'coverImage', label: '案例主图与封面', location: '案例详情页顶部、案例列表卡片、首页精选案例' }),
+        imageField({ name: 'coverImage', label: '案例主图与封面', location: '案例详情页主图、案例列表卡片、首页精选案例' }),
         { name: 'coverCaption', type: 'textarea', label: '主图说明', admin: { description: '显示在案例详情页主图下方及案例卡片中。留空时依次使用同图现场说明或媒体库图片说明。' } },
         textStyleField('coverCaption', '主图说明'),
         { name: 'summary', type: 'textarea', label: '项目简介', admin: { description: at('案例详情页主图说明下方、案例列表、首页及产品详情页案例卡片', '建议 160 个字符以内') } },
@@ -129,7 +135,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '项目概况',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-case-overview', initCollapsed: true, },
       fields: [
         overviewLabel('overviewTitle', '项目概况标题'),
         overviewRow('customer', {
@@ -186,7 +192,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '现场图片',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-case-photos', initCollapsed: true, },
       fields: [
         caseTitles('photos'),
         photoGalleryField(`${D} › 现场图片 / 首页精选案例`, { captionsRequired: true }),
@@ -210,7 +216,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '案例视频',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-case-video', initCollapsed: true, },
       fields: [
         caseTitles('video'),
         { name: 'videoUrl', type: 'text', label: '案例视频链接（YouTube）', validate: validateYoutubeUrl, admin: { description: '填入可嵌入的 YouTube 链接后，首页客户案例可以点击原位播放，案例详情也会显示视频。未填链接时，首页显示案例封面。', components: { afterInput: ['@/admin/components/YouTubePreview#YouTubePreview'] } } },
@@ -220,7 +226,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '使用的生产线',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-case-equipment', initCollapsed: true, },
       fields: [
         caseTitles('equipment'),
         {
@@ -236,12 +242,13 @@ export const Cases: CollectionConfig = {
     {
       type: 'collapsible',
       label: '底部按钮',
+      admin: { className: 'jk-case-actions', },
       fields: [caseTitles('actions')],
     },
     {
       type: 'collapsible',
       label: '仅首页展示设置',
-      admin: { initCollapsed: true },
+      admin: { className: 'jk-case-home', initCollapsed: true, },
       fields: [
         {
           name: 'showOnHome',

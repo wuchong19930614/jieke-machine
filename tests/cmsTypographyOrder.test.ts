@@ -120,7 +120,7 @@ describe('CMS order and typography contract', () => {
 
   it('keeps public page titles first, with style settings', () => {
     for (const fields of [ProductsPage.fields, CasesPage.fields, ContactPage.fields, Cases.fields]) {
-      expect(fieldName(shown(fields)[0])).toBe('title')
+      expect(fieldName(shown(fields).find(field => field.type !== 'ui'))).toBe('title')
       expectStyle(fields, 'title')
     }
   })

@@ -1153,3 +1153,35 @@ body,
     > .row__fields { grid-template-columns: minmax(0, 1fr); }
   }
 }
+
+.jk-case-fields {
+  display: flex;
+  flex-direction: column;
+  > :is(.jk-case-order, :has(.jk-case-order)) { order: -10; }
+  @each $panel in heading, overview, photos, video, equipment, actions, home {
+    > .jk-case-#{$panel} { order: var(--case-#{$panel}); }
+  }
+}
+.jk-case-order {
+  margin-bottom: 20px;
+  p { color: var(--theme-elevation-650); margin: 6px 0 12px; }
+  &__row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+    background: var(--theme-input-bg, var(--theme-elevation-0));
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: 7px;
+    button {
+      background: transparent;
+      color: inherit;
+      border: 0;
+      cursor: pointer;
+      min-width: 38px;
+      min-height: 38px;
+      &:disabled { opacity: .3; cursor: default; }
+      &:first-child { flex: 1; text-align: left; cursor: grab; touch-action: none; }
+    }
+  }
+}
