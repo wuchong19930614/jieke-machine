@@ -1,4 +1,5 @@
 import type { Field } from 'payload'
+import type { CaseGallery } from './caseGallery'
 import type { TextStyle } from './textStyle'
 
 export type TypographyScope = 'home-page' | 'products' | 'cases'
@@ -24,6 +25,7 @@ export const storedTypographyPaths = fields
 
 export function typographyStorage(scope: string | undefined, path: string) {
   if (scope === 'products' && path === 'companionLabelStyle') return { path: 'nameStyle', key: 'companionLabel', relative: false }
+  if (scope === 'cases' && path === 'photoDescriptionStyle') return { path: 'sectionTexts.photosStyle', key: 'photoDescription', relative: false }
   if (!path.endsWith('Style')) return null
   const key = path.replace(/Style$/, '')
   const normalized = key.replace(/\.\d+(?=\.)/g, '')
@@ -35,12 +37,12 @@ export function typographyStorage(scope: string | undefined, path: string) {
 }
 
 type StyleMap = Record<string, TextStyle | null>
-type StoredStyle = TextStyle & { companionLabel?: string; extraStyles?: StyleMap; lineCards?: Record<string, unknown>; rowStyles?: StyleMap }
+type StoredStyle = TextStyle & { caseOrder?: string[]; gallery?: CaseGallery; companionLabel?: string; extraStyles?: StyleMap; lineCards?: Record<string, unknown>; rowStyles?: StyleMap }
 
 export function readStoredStyle(value: unknown, storage: ReturnType<typeof typographyStorage>): TextStyle | null {
   const record = (value ?? {}) as StoredStyle
   if (storage) return (storage.relative ? record.rowStyles : record.extraStyles)?.[storage.key] ?? null
-  const { extraStyles: _extra, rowStyles: _row, lineCards: _cards, companionLabel: _label, ...style } = record
+  const { caseOrder: _order, gallery: _gallery, extraStyles: _extra, rowStyles: _row, lineCards: _cards, companionLabel: _label, ...style } = record
   return Object.keys(style).length ? style : null
 }
 
@@ -54,7 +56,7 @@ export function writeStoredStyle(value: unknown, style: TextStyle | null, storag
     if (!Object.keys(next[map]!).length) delete next[map]
     return Object.keys(next).length ? next : null
   }
-  const next = { ...style, ...(typeof record.companionLabel === 'string' && { companionLabel: record.companionLabel }), ...(record.lineCards && { lineCards: record.lineCards }), ...(record.extraStyles && { extraStyles: record.extraStyles }), ...(record.rowStyles && { rowStyles: record.rowStyles }) }
+  const next = { ...style, ...(record.caseOrder && { caseOrder: record.caseOrder }), ...(record.gallery && { gallery: record.gallery }), ...(typeof record.companionLabel === 'string' && { companionLabel: record.companionLabel }), ...(record.lineCards && { lineCards: record.lineCards }), ...(record.extraStyles && { extraStyles: record.extraStyles }), ...(record.rowStyles && { rowStyles: record.rowStyles }) }
   return Object.keys(next).length ? next : null
 }
 

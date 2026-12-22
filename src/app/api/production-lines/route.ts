@@ -15,11 +15,27 @@ async function handle(request: Request) {
   const write = request.method === 'POST'
   if (write && request.headers.get('origin') !== new URL(payload.config.serverURL).origin)
     return json({ error: '来源不匹配' }, 403)
-  const staff = await checkStaff(payload, request.headers, ['admin', 'developer'])
+  const staff = await checkStaff(payload, request.headers, write ? ['admin', 'developer'] : ['admin', 'developer', 'editor'])
   if (!staff.ok) return json({ error: staff.code }, staff.status)
   try {
     const files = lineFiles()
-    if (!files) return json({ error: '未配置独立存储，或当前为受保护预览环境' }, 503)
+    const initial = { categories: seed, lines: {} }
+    if (!files) {
+      const reason = process.env.VERCEL && process.env.VERCEL_ENV !== 'production'
+        ? '当前为受保护的预览环境'
+        : '未连接生产线私有存储，请管理员核对 LINES_BLOB_STORE_ID 和 LINES_BLOB_READ_WRITE_TOKEN，或复用完整的文章私有存储配置'
+      if (write) return json({ error: reason }, 503)
+      return json({ readOnly: true, warning: reason + '。仅展示初始分类，未读取实际配置。', draft: initial, products: [] })
+    }
+    if (staff.user.role === 'editor') {
+      const { state } = await current(files)
+      return json({
+        readOnly: true,
+        warning: state.published ? '已发布分类，仅管理员和开发协作可修改。' : '尚未发布，仅展示初始分类。',
+        draft: { categories: state.published?.categories ?? seed, lines: {} },
+        products: [],
+      })
+    }
     const products = await payload.find({
       collection: 'products',
       pagination: false,
@@ -36,7 +52,7 @@ async function handle(request: Request) {
     if (!write) {
       const { state } = await current(files)
       return json({
-        draft: state.revision ? state.draft : { categories: seed, lines: {} },
+        draft: state.revision ? state.draft : initial,
         revision: state.revision,
         latest: state.receipts[0],
         products: options,

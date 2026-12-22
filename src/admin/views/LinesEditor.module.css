@@ -1,4 +1,5 @@
 .panel {
+  scroll-margin-top: 6rem;
   margin: 1rem 0;
   border: 1px solid var(--theme-elevation-150);
   border-radius: 6px;
@@ -68,4 +69,36 @@
 .bar button:nth-child(2) {
   background: var(--theme-text);
   color: var(--theme-bg);
+}
+
+.tree {
+  overflow-wrap: anywhere;
+}
+.tree ul {
+  margin: .4rem 0;
+  padding-left: 1.25rem;
+}
+.tree > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+}
+.tree > ul > li {
+  padding: .8rem;
+  border-radius: 6px;
+  background: var(--theme-elevation-50);
+}
+.tree li li {
+  margin-top: .35rem;
+}
+.tree li li strong {
+  font-weight: 400;
+}
+.tree a {
+  display: inline-block;
+  margin-inline-start: .6rem;
+  color: var(--theme-success-700);
+  text-decoration: underline;
 }

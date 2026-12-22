@@ -28,6 +28,7 @@ import { SeoPreview as SeoPreview_609610b5c852fb7d919e0ee8e138fbe0 } from '@/adm
 import { TitleRowLabel as TitleRowLabel_282cf19e49988f43a779580002416b7b } from '@/admin/components/RowLabel'
 import { HomeImageField as HomeImageField_dbe25d09cce5fe70681c57c373f81e68 } from '@/admin/components/HomeImageField'
 import { ProductCategoryTabs as ProductCategoryTabs_2491e34519b165dea314360de46c901f } from '@/admin/components/ProductCategoryTabs'
+import { CaseOrder as CaseOrder_e8d126d4701281167f897f0352c46da4 } from '@/admin/components/CaseOrder'
 import { CaseHomeCell as CaseHomeCell_607441916ab81e3aba0958a29fcb4369 } from '@/admin/components/CaseHomeCell'
 import { ProductEditorOrder as ProductEditorOrder_9053ab0b535855eecc8eafdca1820375 } from '@/admin/components/ProductEditorOrder'
 import { ColorField as ColorField_c694b58ecee621392e18234068458600 } from '@/admin/components/ColorField'
@@ -108,6 +109,7 @@ export const importMap = {
   "@/admin/components/RowLabel#TitleRowLabel": TitleRowLabel_282cf19e49988f43a779580002416b7b,
   "@/admin/components/HomeImageField#HomeImageField": HomeImageField_dbe25d09cce5fe70681c57c373f81e68,
   "@/admin/components/ProductCategoryTabs#ProductCategoryTabs": ProductCategoryTabs_2491e34519b165dea314360de46c901f,
+  "@/admin/components/CaseOrder#CaseOrder": CaseOrder_e8d126d4701281167f897f0352c46da4,
   "@/admin/components/CaseHomeCell#CaseHomeCell": CaseHomeCell_607441916ab81e3aba0958a29fcb4369,
   "@/admin/components/ProductEditorOrder#ProductEditorOrder": ProductEditorOrder_9053ab0b535855eecc8eafdca1820375,
   "@/admin/components/ColorField#ColorField": ColorField_c694b58ecee621392e18234068458600,

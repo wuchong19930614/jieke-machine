@@ -71,6 +71,9 @@ export async function Nav({ payload, permissions, i18n, user, visibleEntities }:
           </span>
         </a>
         {userId && <a className="nav__link" href={adminRoute + '/blog'}>文章管理</a>}
+        {userId && visibleEntities.collections.includes('products') && user?.role !== 'sales' && (
+          <a className="nav__link" href={adminRoute + '/collections/products/#production-lines'}>生产线分类管理</a>
+        )}
         <DefaultNavClient groups={groups} navPreferences={navPreferences as NavPreferences} />
         <NavActive />
         <div className="nav__controls">

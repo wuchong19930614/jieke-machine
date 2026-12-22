@@ -88,7 +88,8 @@ export const Products: CollectionConfig = {
   admin: {
     group: '产品管理',
     components: {
-      beforeListTable: ['@/admin/views/LinesEditor#LineCategories', '@/admin/components/ProductCategoryTabs#ProductCategoryTabs'],
+      beforeList: ['@/admin/views/LinesEditor#LineCategories'],
+      beforeListTable: ['@/admin/components/ProductCategoryTabs#ProductCategoryTabs'],
       views: { edit: { livePreview: { Component: '@/admin/components/FittedLivePreview#FittedLivePreview' } } },
     },
     useAsTitle: 'name',
@@ -201,7 +202,7 @@ export const Products: CollectionConfig = {
       homeText('application', '加工对象与适用场景'),
       textStyleField('application', '加工对象与适用场景'),
     ] },
-    { name: 'lineSettings', type: 'ui', admin: { condition: data => productCategory(data.category).value === 'production-lines', components: { Field: '@/admin/views/LinesEditor#ProductLineSettings' } } },
+    { name: 'lineSettings', type: 'ui', admin: { condition: data => data?.category !== 'standalone-machine', components: { Field: '@/admin/views/LinesEditor#ProductLineSettings' } } },
     { name: 'productEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/ProductEditorOrder#ProductEditorOrder' } } },
     sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true }),
     {

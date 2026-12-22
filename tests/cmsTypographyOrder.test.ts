@@ -79,9 +79,48 @@ describe('CMS order and typography contract', () => {
     path => expect(fieldName(shown(children(AboutPage.fields, path))[0])).toBe('title'),
   )
 
+  it('pairs every project overview label with its original value and style in display order', () => {
+    const panel = Cases.fields.find(field => field.type === 'collapsible' && field.label === '项目概况')
+    if (panel?.type !== 'collapsible') throw Error('Missing overview')
+    expect(fieldName(panel.fields[0])).toBe('overview_overviewTitleTitles')
+    expect(panel.fields.filter(field => field.type === 'row').map(row => row.fields.map(fieldName))).toEqual([
+      ['overview_customerTitles', 'customerName', 'customerNameStyle'],
+      ['overview_countryTitles', 'country', 'countryStyle'],
+      ['overview_configurationTitles', 'equipmentConfiguration', 'equipmentConfigurationStyle'],
+      ['overview_capacityTitles', 'capacity', 'capacityStyle'],
+      ['overview_deliveryDateTitles', 'deliveryDate', 'deliveryDateStyle'],
+    ])
+  })
+
+  it('uses one editable case image and retains old hero-only records', async () => {
+    const names = shown(Cases.fields).map(fieldName)
+    expect(names).not.toContain('heroImage')
+    expect(names.indexOf('coverImage')).toBeGreaterThan(-1)
+    expect(names.indexOf('coverCaption')).toBeGreaterThan(names.indexOf('coverImage'))
+    const read = Cases.hooks!.afterRead![0]
+    const legacy = { heroImage: 7, heroImageFit: 'contain', heroImageRatio: '4/3' }
+    expect(await read({ doc: legacy } as Parameters<typeof read>[0])).toMatchObject({
+      coverImage: 7, coverImageFit: 'contain', coverImageRatio: '4/3',
+    })
+    const doc = { ...legacy, coverImage: 8, coverCaption: 'Factory' }
+    expect(await read({ doc } as Parameters<typeof read>[0])).toEqual(doc)
+    const change = Cases.hooks!.beforeChange![0]
+    const clear = await change({ data: { coverImage: null }, originalDoc: doc, req: { headers: new Headers() } } as unknown as Parameters<typeof change>[0])
+    expect(clear).toMatchObject({ coverImage: null, heroImage: null })
+  })
+
+  it('keeps only seven case content panels and SEO settings without dropping legacy content fields', () => {
+    const panels = Cases.fields.filter(field => field.type === 'collapsible')
+    expect(panels.filter(panel => !panel.admin?.hidden).map(panel => panel.label)).toEqual([
+      '页头与主图', '项目概况', '现场图片', '案例视频', '使用的生产线', '底部按钮', '仅首页展示设置', '搜索引擎与分享设置（不在页面上显示）',
+    ])
+    const stored = panels.filter(panel => panel.admin?.hidden).flatMap(panel => panel.fields.map(fieldName))
+    expect(stored).toEqual(expect.arrayContaining(['customerRequirements', 'solution', 'deliveryOperation']))
+  })
+
   it('keeps public page titles first, with style settings', () => {
     for (const fields of [ProductsPage.fields, CasesPage.fields, ContactPage.fields, Cases.fields]) {
-      expect(fieldName(shown(fields)[0])).toBe('title')
+      expect(fieldName(shown(fields).find(field => field.type !== 'ui'))).toBe('title')
       expectStyle(fields, 'title')
     }
   })

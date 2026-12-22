@@ -33,6 +33,7 @@ export function moduleTitleFields<T extends TextDefs>(
   defs: T,
   keys: readonly (keyof T & string)[],
   styledKeys: readonly string[],
+  inlineLabel?: string,
 ): Field {
   return {
     name: `${module}Titles`,
@@ -43,6 +44,7 @@ export function moduleTitleFields<T extends TextDefs>(
           path: '@/admin/components/ModuleTitles#ModuleTitles',
           clientProps: {
             group: source,
+            inlineLabel,
             items: keys.map((key) => ({ key, label: defs[key][0].replace(/^.*：/, ''), placeholder: defs[key][1], styled: styledKeys.includes(key) })),
           },
         },

@@ -1,10 +1,11 @@
 'use client'
 // 产品和案例详情各模块顶部的文案和文字样式。
 // 数据仍存在 sectionTexts（模块文案覆盖）里，这里只是把输入框放到对应模块旁边；输入框 id 与原字段一致，前台点选定位照常可用
-import { TextInput, useConfig, useField } from '@payloadcms/ui'
+import { TextInput, useConfig, useField, useForm } from '@payloadcms/ui'
 import type { UIFieldClientComponent } from 'payload'
 import { useEffect, useState } from 'react'
 
+import { caseGallery, type CaseGallery } from '@/lib/caseGallery'
 import { isButtonTextKey } from '@/lib/textStyle'
 
 import { TextStyleEditor } from './TextStyleField'
@@ -55,8 +56,36 @@ function TitleInput({ item, texts }: { item: Item; texts: TemplateTexts | null }
   )
 }
 
+function CaseGallerySettings() {
+  const path = 'sectionTexts.photosStyle'
+  const { value, setValue } = useField<Record<string, unknown>>({ path })
+  const { getField } = useForm()
+  const settings = caseGallery(value)
+  function update(change: CaseGallery) {
+    const current = getField(path)?.value as Record<string, unknown> | undefined
+    setValue({ ...current, gallery: { ...caseGallery(current), ...change } })
+  }
+  return (
+    <div style={{ marginTop: 16 }}>
+      <label>电脑每行显示
+        <select style={{ marginLeft: 10, padding: 6 }} value={settings.columns ?? ''}
+          onChange={e => update({ columns: Number(e.target.value) || undefined })}>
+          <option value="">自动（最多 3 张）</option>
+          {[1, 2, 3, 4].map(n => <option key={n} value={n}>{n} 张</option>)}
+        </select>
+      </label>
+      <label style={{ display: 'block', marginTop: 16 }}>现场说明（选填）
+        <textarea id="field-photoDescription" rows={6} style={{ display: 'block', width: '100%', resize: 'vertical', marginTop: 6, padding: 10 }}
+          placeholder="显示在整组照片上方，可分段填写现场情况、安装过程和运行效果。"
+          value={settings.description} onChange={e => update({ description: e.target.value })} />
+      </label>
+      <TextStyleEditor path="photoDescriptionStyle" target="现场说明" />
+    </div>
+  )
+}
+
 export const ModuleTitles: UIFieldClientComponent = (props) => {
-  const { items: configured, group = 'product' } = props as unknown as { items?: Item[]; group?: TemplateGroup }
+  const { items: configured, inlineLabel, group = 'product' } = props as unknown as { items?: Item[]; inlineLabel?: string; group?: TemplateGroup }
   const items = (configured ?? []).filter((item) => item.key)
   const { config } = useConfig()
   const [texts, setTexts] = useState<TemplateTexts | null>(null)
@@ -70,6 +99,9 @@ export const ModuleTitles: UIFieldClientComponent = (props) => {
     }
   }, [config.serverURL, config.routes.api, group])
   if (!items.length) return null
+  if (inlineLabel && items.length === 1) {
+    return <div className="jk-case-overview-heading"><TitleInput item={{ ...items[0], label: inlineLabel }} texts={texts} /></div>
+  }
   return (
     <div className="jk-module-titles">
       <p className="jk-module-titles__head">本模块标题和按钮文字</p>
@@ -78,6 +110,7 @@ export const ModuleTitles: UIFieldClientComponent = (props) => {
           <TitleInput key={item.key} item={item} texts={texts} />
         ))}
       </div>
+      {group === 'caseDetail' && items[0].key === 'photos' && <CaseGallerySettings />}
       <p className="jk-module-titles__hint">灰色字是现在全站统一显示的文字（在“界面文案 › {group === 'product' ? '产品详情模板' : '案例详情'}”里改）；在这里填写只改本条记录，清空就恢复全站文字。</p>
     </div>
   )
