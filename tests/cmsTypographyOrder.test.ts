@@ -79,6 +79,19 @@ describe('CMS order and typography contract', () => {
     path => expect(fieldName(shown(children(AboutPage.fields, path))[0])).toBe('title'),
   )
 
+  it('pairs every project overview label with its original value and style in display order', () => {
+    const panel = Cases.fields.find(field => field.type === 'collapsible' && field.label === '项目概况')
+    if (panel?.type !== 'collapsible') throw Error('Missing overview')
+    expect(fieldName(panel.fields[0])).toBe('overview_overviewTitleTitles')
+    expect(panel.fields.filter(field => field.type === 'row').map(row => row.fields.map(fieldName))).toEqual([
+      ['overview_customerTitles', 'customerName', 'customerNameStyle'],
+      ['overview_countryTitles', 'country', 'countryStyle'],
+      ['overview_configurationTitles', 'equipmentConfiguration', 'equipmentConfigurationStyle'],
+      ['overview_capacityTitles', 'capacity', 'capacityStyle'],
+      ['overview_deliveryDateTitles', 'deliveryDate', 'deliveryDateStyle'],
+    ])
+  })
+
   it('uses one editable case image and retains old hero-only records', async () => {
     const names = shown(Cases.fields).map(fieldName)
     expect(names).not.toContain('heroImage')

@@ -1127,3 +1127,29 @@ body,
     &[aria-pressed='true'] { background: #215fc9; border-color: #215fc9; color: white; }
   }
 }
+
+.jk-case-overview-heading .jk-ts,
+.jk-case-overview-pair .jk-ts {
+  margin-top: .4rem;
+}
+
+/* Each case overview label sits beside its value, even in the split preview. */
+.jk-case-overview-pair {
+  container-type: inline-size;
+  border-top: 1px solid var(--theme-elevation-150);
+  padding-top: 1rem;
+
+  > .row__fields {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: .4rem 1rem;
+    margin: 0;
+
+    > * { min-width: 0; margin: 0; }
+    > :first-child { grid-row: span 2; }
+  }
+
+  @container (max-width: 480px) {
+    > .row__fields { grid-template-columns: minmax(0, 1fr); }
+  }
+}

@@ -30,6 +30,18 @@ const CASE_STYLED_KEYS = Object.keys(UI_CASE_DETAIL)
 const caseTitles = (module: keyof typeof CASE_MODULE_KEYS) =>
   moduleTitleFields(module, 'caseDetail', UI_CASE_DETAIL, CASE_MODULE_KEYS[module], CASE_STYLED_KEYS)
 
+type OverviewKey = typeof CASE_MODULE_KEYS.overview[number]
+const overviewLabel = (key: OverviewKey, label: string) =>
+  moduleTitleFields(`overview_${key}`, 'caseDetail', UI_CASE_DETAIL, [key], CASE_STYLED_KEYS, label)
+
+function overviewRow(key: Exclude<OverviewKey, 'overviewTitle'>, value: Field & { name: string }, label: string): Field {
+  return {
+    type: 'row',
+    admin: { className: 'jk-case-overview-pair' },
+    fields: [overviewLabel(key, label + '标题'), value, textStyleField(value.name, label)],
+  }
+}
+
 const sectionTexts = overrideGroup('sectionTexts', '本案例的标签和按钮', UI_CASE_DETAIL, '', `本案例的${D}页`, CASE_STYLED_KEYS)
 const placedTitles = new Set<string>(Object.values(CASE_MODULE_KEYS).flat())
 const isPlaced = (field: Field) => 'name' in field && placedTitles.has(field.name.replace(/Style$/, ''))
@@ -119,29 +131,26 @@ export const Cases: CollectionConfig = {
       label: '项目概况',
       admin: { initCollapsed: true },
       fields: [
-        caseTitles('overview'),
-        { name: 'customerName', type: 'text', label: '客户名称', admin: { description: at(`${D} › 项目概况 › Customer`) } },
-        textStyleField('customerName', '客户名称'),
+        overviewLabel('overviewTitle', '项目概况标题'),
+        overviewRow('customer', {
+          name: 'customerName', type: 'text', label: '客户名称', admin: { description: at(`${D} › 项目概况 › Customer`) },
+        }, '客户名称'),
         { name: 'showCustomerName', type: 'checkbox', label: '在前台显示客户名称', defaultValue: false, admin: { description: '按客户允许公开的范围勾选' } },
-        {
-          name: 'country',
-          type: 'select',
-          label: '国家 / 地区',
+        overviewRow('country', {
+          name: 'country', type: 'select', label: '国家 / 地区',
           options: getCountries().map((c) => ({ label: c.name, value: c.code })),
           admin: { description: at('案例卡片和项目概况') },
-        },
-        textStyleField('country', '国家 / 地区名称'),
-        { name: 'equipmentConfiguration', type: 'textarea', label: '设备配置', admin: { description: at(`${D} › 项目概况 › Equipment Configuration`) } },
-        textStyleField('equipmentConfiguration', '设备配置'),
-        { name: 'capacity', type: 'text', label: '产能（kg/h）', admin: { description: at(`${D} › 项目概况 › Capacity`, '只填数字或范围，如 300 或 300–500') } },
-        textStyleField('capacity', '产能'),
-        {
-          name: 'deliveryDate',
-          type: 'date',
-          label: '交付日期',
+        }, '国家 / 地区'),
+        overviewRow('configuration', {
+          name: 'equipmentConfiguration', type: 'textarea', label: '设备配置', admin: { description: at(`${D} › 项目概况 › Equipment Configuration`) },
+        }, '设备配置'),
+        overviewRow('capacity', {
+          name: 'capacity', type: 'text', label: '产能（kg/h）', admin: { description: at(`${D} › 项目概况 › Capacity`, '只填数字或范围，如 300 或 300–500') },
+        }, '产能'),
+        overviewRow('deliveryDate', {
+          name: 'deliveryDate', type: 'date', label: '交付日期',
           admin: { date: { pickerAppearance: 'monthOnly', displayFormat: 'yyyy-MM' }, description: at(`${D} › 项目概况 › Delivery Date`, '前台显示为 “March 2025”') },
-        },
-        textStyleField('deliveryDate', '交付日期'),
+        }, '交付日期'),
       ],
     },
     {

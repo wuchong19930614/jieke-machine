@@ -56,7 +56,7 @@ function TitleInput({ item, texts }: { item: Item; texts: TemplateTexts | null }
 }
 
 export const ModuleTitles: UIFieldClientComponent = (props) => {
-  const { items: configured, group = 'product' } = props as unknown as { items?: Item[]; group?: TemplateGroup }
+  const { items: configured, inlineLabel, group = 'product' } = props as unknown as { items?: Item[]; inlineLabel?: string; group?: TemplateGroup }
   const items = (configured ?? []).filter((item) => item.key)
   const { config } = useConfig()
   const [texts, setTexts] = useState<TemplateTexts | null>(null)
@@ -70,6 +70,9 @@ export const ModuleTitles: UIFieldClientComponent = (props) => {
     }
   }, [config.serverURL, config.routes.api, group])
   if (!items.length) return null
+  if (inlineLabel && items.length === 1) {
+    return <div className="jk-case-overview-heading"><TitleInput item={{ ...items[0], label: inlineLabel }} texts={texts} /></div>
+  }
   return (
     <div className="jk-module-titles">
       <p className="jk-module-titles__head">本模块标题和按钮文字</p>
