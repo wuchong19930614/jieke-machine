@@ -2622,9 +2622,6 @@ main:has(> .lp-home) + .lp-contact-band { display: none; }
 }
 .case-photo-cards .lp-frame { background: white; border-radius: 0; }
 .case-photo-cards figcaption { margin: 0; padding: 16px 20px; line-height: 1.6; white-space: pre-wrap; }
-@media (min-width: 768px) and (max-width: 1024px) {
-  .case-photo-cards:not([data-photos='1']) { --photo-cols: 2; }
-}
 @media (max-width: 767px) {
   .case-photo-cards { grid-template-columns: minmax(0, 1fr); }
 }

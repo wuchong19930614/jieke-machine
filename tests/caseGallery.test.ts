@@ -21,9 +21,10 @@ it('uses automatic columns on legacy and invalid data', () => {
   }
 })
 
-it('keeps sorted captions and adds only distinct legacy media', () => {
+it('uses only the ordered photo rows even if old media still exists', () => {
   const images = [1, 2, 3].map(id => ({ id, url: '/' + id + '.jpg' }))
-  const result = galleryPhotos([{ image: images[1], caption: 'Second' }, { image: images[0], caption: 'First' }], images)
-  expect(result.map(r => r.media.id)).toEqual([2, 1, 3])
+  const item = { photos: [{ image: images[1], caption: 'Second' }, { image: images[0], caption: 'First' }], gallery: images }
+  const result = galleryPhotos(item.photos)
+  expect(result.map(r => r.media.id)).toEqual([2, 1])
   expect(result[0].caption).toBe('Second')
 })

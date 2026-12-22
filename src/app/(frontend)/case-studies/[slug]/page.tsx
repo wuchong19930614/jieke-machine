@@ -76,7 +76,7 @@ export default async function CaseDetailPage({ params }: Params) {
   const lines = (item.products ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft))
   const equipmentStyles = lines.map((p) => textStyleSheet(collectionDoc('products', p.id), { nameStyle: p.nameStyle }))
   const { columns, description } = caseGallery(item.sectionTexts?.photosStyle)
-  const gallery = galleryPhotos(item.photos, item.gallery ?? [], pickRatio(item, 'gallery'), item.galleryFit)
+  const gallery = galleryPhotos(item.photos)
   const video = youtubeId(item.videoUrl)
   const cover = mediaOf(item.videoCover) ?? mediaOf(item.coverImage)
   const hero = mediaOf(item.coverImage)

@@ -37,7 +37,7 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
   const href = `/case-studies/${item.slug}/`
   const video = variant === 'featured' ? youtubeId(item.videoUrl) : null
   const videoCover = mediaOf(item.videoCover)
-  const photos = variant === 'featured' ? galleryPhotos(item.photos, item.gallery ?? [], pickRatio(item, 'gallery'), item.galleryFit, item.summary || item.title) : []
+  const photos = variant === 'featured' ? galleryPhotos(item.photos, item.summary || item.title) : []
   const configuredCover = mediaOf(item.coverImage)
   const image = configuredCover ?? photos[0]?.media
   const displayedImage = video && videoTexts ? videoCover : image
