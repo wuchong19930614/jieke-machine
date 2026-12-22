@@ -198,21 +198,6 @@ export default async function CaseDetailPage({ params }: Params) {
         </div>
       </>
     ) : null,
-    actions:
-      t.primaryButton || t.secondaryButton ? (
-        <div className="lp-actions">
-          {t.primaryButton ? (
-            <Link href="/contact/" className="lp-action" {...titleAttrs('primaryButton')}>
-              {t.primaryButton}
-            </Link>
-          ) : null}
-          {t.secondaryButton ? (
-            <Link href="/products/" className="lp-outline" {...titleAttrs('secondaryButton')}>
-              {t.secondaryButton}
-            </Link>
-          ) : null}
-        </div>
-      ) : null,
   }
   const order = caseOrder(item.titleStyle)
     .filter((key) => key !== 'home')

@@ -241,12 +241,6 @@ export const Cases: CollectionConfig = {
     },
     {
       type: 'collapsible',
-      label: '底部按钮',
-      admin: { className: 'jk-case-actions', },
-      fields: [caseTitles('actions')],
-    },
-    {
-      type: 'collapsible',
       label: '仅首页展示设置',
       admin: { className: 'jk-case-home', initCollapsed: true, },
       fields: [
