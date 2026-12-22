@@ -70,8 +70,21 @@ export const Cases: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
+    // Present older hero-only cases through the same cover control, without a migration.
+    afterRead: [({ doc }) => {
+      if (doc.coverImage != null || doc.heroImage == null) return doc
+      return {
+        ...doc,
+        coverImage: doc.heroImage,
+        coverImageRatio: doc.heroImageRatio,
+        coverImageRatioCustom: doc.heroImageRatioCustom,
+        coverImageFit: doc.heroImageFit,
+      }
+    }],
     beforeChange: [
       ({ data, originalDoc, req }) => {
+        // Explicit removal must not bring back a hidden legacy image on the next read.
+        if (data.coverImage === null && originalDoc?.heroImage != null) data.heroImage = null
         // A list tab can predate a new draft or another editor's toggle.
         const expected = req.headers.get('x-jk-case-home')
         if (expected && expected !== originalDoc?._status + ':' + Number(Boolean(originalDoc?.showOnHome))) {
@@ -93,10 +106,10 @@ export const Cases: CollectionConfig = {
         { name: 'title', type: 'text', label: '案例标题', required: true, admin: { description: at(`${D}主标题、案例列表、首页精选案例`) } },
         textStyleField('title', '案例标题'),
         caseTitles('heading'),
-        imageField({ name: 'heroImage', label: '详情页主图', location: `${D}顶部`, hint: '不填时用封面图' }),
-        imageField({ name: 'coverImage', label: '封面图', location: '详情页主图备用图、案例列表卡片、首页精选案例' }),
-        { name: 'coverCaption', type: 'textarea', label: '封面图片说明', admin: { description: '显示在封面图片下方。留空时使用案例简介或媒体库图片说明。' } },
-        textStyleField('coverCaption', '封面图片说明'),
+        { ...imageField({ name: 'heroImage', label: '旧版详情页主图', location: D }), admin: { hidden: true } },
+        imageField({ name: 'coverImage', label: '案例主图与封面', location: '案例详情页顶部、案例列表卡片、首页精选案例' }),
+        { name: 'coverCaption', type: 'textarea', label: '主图说明', admin: { description: '显示在案例详情页主图下方及案例卡片中。留空时依次使用同图现场说明、项目简介或媒体库图片说明。' } },
+        textStyleField('coverCaption', '主图说明'),
         { name: 'summary', type: 'textarea', label: '项目简介', admin: { description: at('详情页封面说明备用文案、首页案例卡片、产品详情的客户案例块', '建议 160 个字符以内') } },
         textStyleField('summary', '项目简介'),
       ],

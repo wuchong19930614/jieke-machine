@@ -68,15 +68,12 @@ export default async function CaseDetailPage({ params }: Params) {
   const gallery = galleryPhotos(item.photos, item.gallery ?? [], pickRatio(item, 'gallery'), item.galleryFit, item.summary || item.title)
   const video = youtubeId(item.videoUrl)
   const cover = mediaOf(item.videoCover) ?? mediaOf(item.coverImage)
-  const heroField = mediaOf(item.heroImage) ? 'heroImage' : 'coverImage'
-  const hero = mediaOf(item[heroField])
+  const hero = mediaOf(item.coverImage)
   const heroPhoto = gallery.find(({ media }) => media.id === hero?.id)
-  const heroCaption = heroField === 'coverImage'
-    ? item.coverCaption || heroPhoto?.caption || item.summary || hero?.caption
-    : heroPhoto?.caption || hero?.caption || item.summary || item.title
-  const heroCaptionPath = heroField === 'coverImage' && item.coverCaption
+  const heroCaption = item.coverCaption?.trim() || heroPhoto?.caption || item.summary || hero?.caption
+  const heroCaptionPath = item.coverCaption?.trim()
     ? 'coverCaption'
-    : heroPhoto?.path ? `${heroPhoto.path}.caption` : 'summary'
+    : heroPhoto?.caption && heroPhoto.path ? `${heroPhoto.path}.caption` : 'summary'
   const galleryPhotosAfterHero = gallery.filter(({ media }) => media.id !== hero?.id)
 
   const overview = [
@@ -116,14 +113,14 @@ export default async function CaseDetailPage({ params }: Params) {
         <div className="lp-article">
           {hero ? <figure className="lp-wide-image">
             <Img
-              media={item[heroField]}
-              ratio={pickRatio(item, heroField)}
-              fit={item[`${heroField}Fit`]}
+              media={item.coverImage}
+              ratio={pickRatio(item, 'coverImage')}
+              fit={item.coverImageFit}
               defaultRatio={defaultRatio(theme, 'case')}
               defaultFit="cover"
               sizes="(max-width: 1311px) 90vw, 1180px"
               priority
-              attrs={L(C, heroField)}
+              attrs={L(C, 'coverImage')}
             />
             {heroCaption ? <figcaption className="lp-muted lp-case-description" {...L(C, heroCaptionPath)}>{heroCaption}</figcaption> : null}
           </figure> : null}

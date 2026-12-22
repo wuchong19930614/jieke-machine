@@ -79,6 +79,23 @@ describe('CMS order and typography contract', () => {
     path => expect(fieldName(shown(children(AboutPage.fields, path))[0])).toBe('title'),
   )
 
+  it('uses one editable case image and retains old hero-only records', async () => {
+    const names = shown(Cases.fields).map(fieldName)
+    expect(names).not.toContain('heroImage')
+    expect(names.indexOf('coverImage')).toBeGreaterThan(-1)
+    expect(names.indexOf('coverCaption')).toBeGreaterThan(names.indexOf('coverImage'))
+    const read = Cases.hooks!.afterRead![0]
+    const legacy = { heroImage: 7, heroImageFit: 'contain', heroImageRatio: '4/3' }
+    expect(await read({ doc: legacy } as Parameters<typeof read>[0])).toMatchObject({
+      coverImage: 7, coverImageFit: 'contain', coverImageRatio: '4/3',
+    })
+    const doc = { ...legacy, coverImage: 8, coverCaption: 'Factory' }
+    expect(await read({ doc } as Parameters<typeof read>[0])).toEqual(doc)
+    const change = Cases.hooks!.beforeChange![0]
+    const clear = await change({ data: { coverImage: null }, originalDoc: doc, req: { headers: new Headers() } } as unknown as Parameters<typeof change>[0])
+    expect(clear).toMatchObject({ coverImage: null, heroImage: null })
+  })
+
   it('keeps only seven case content panels and SEO settings without dropping legacy content fields', () => {
     const panels = Cases.fields.filter(field => field.type === 'collapsible')
     expect(panels.filter(panel => !panel.admin?.hidden).map(panel => panel.label)).toEqual([

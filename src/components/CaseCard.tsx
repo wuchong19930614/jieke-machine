@@ -44,8 +44,8 @@ export function CaseCard({ item, L, buttonText, buttonAttrs, ratio, sizes = '(ma
   const captionImage = displayedImage ?? configuredCover
   const photoCover = photos.find(({ media }) => media.id === captionImage?.id)
   const extraPhotos = photos.filter(({ media }) => media.id !== displayedImage?.id)
-  const caption = item.coverCaption || photoCover?.caption || item.summary || captionImage?.caption
-  const captionField = item.coverCaption ? 'coverCaption' : photoCover?.path ? `${photoCover.path}.caption` : 'summary'
+  const caption = item.coverCaption?.trim() || photoCover?.caption || item.summary || captionImage?.caption
+  const captionField = item.coverCaption?.trim() ? 'coverCaption' : photoCover?.caption && photoCover.path ? `${photoCover.path}.caption` : 'summary'
   const equipment = (item.products ?? [])
     .filter((p): p is Product => typeof p === 'object' && Boolean(p) && (draft || p._status === 'published'))
     .map((p) => p.name)
