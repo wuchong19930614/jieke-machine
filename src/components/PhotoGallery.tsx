@@ -26,17 +26,17 @@ export function galleryPhotos(rows: PhotoRow[] | null | undefined, legacy: unkno
   return [...listed, ...remaining]
 }
 
-export function PhotoGallery({ photos, doc, basePath = '', L, zoomLabel, compact = false }: { photos: GalleryPhoto[]; doc: DocKey; basePath?: string; L: Locator; zoomLabel: string; compact?: boolean }) {
+export function PhotoGallery({ photos, doc, basePath = '', L, zoomLabel, compact = false, cards = false, columns }: { cards?: boolean; columns?: number; photos: GalleryPhoto[]; doc: DocKey; basePath?: string; L: Locator; zoomLabel: string; compact?: boolean }) {
   if (!photos.length) return null
   const entries = photos.map(({ media, caption }) => ({ src: media.url!, alt: imageAlt(media), caption, width: media.width, height: media.height }))
   return (
-    <div className={`lp-photo-gallery${compact ? ' lp-photo-gallery--compact' : ''}`} data-photos={Math.min(photos.length, 3)}>
+    <div className={`lp-photo-gallery${compact ? ' lp-photo-gallery--compact' : ''}${cards ? ' case-photo-cards' : ''}`} data-photos={columns ?? Math.min(photos.length, 3)}>
       {photos.map(({ key, media, caption, ratio, fit, path }, index) => {
         const field = path ? [basePath, path].filter(Boolean).join('.') : null
         return (
           <figure key={key}>
             <ZoomButton index={index} items={entries} label={zoomLabel}>
-              <Img media={media} ratio={ratio} fit={fit} defaultRatio={photos.length === 1 ? 'original' : '8/5'} sizes="(max-width: 767px) 90vw, 460px" attrs={field ? L(doc, `${field}.image`) : undefined} />
+              <Img media={media} ratio={ratio} fit={fit} defaultRatio={cards ? '4/3' : photos.length === 1 ? 'original' : '8/5'} sizes={cards ? "(max-width: 767px) 90vw, (max-width: 1024px) 95vw, 1080px" : "(max-width: 767px) 90vw, 460px"} attrs={field ? L(doc, `${field}.image`) : undefined} />
             </ZoomButton>
             {caption ? <figcaption {...(field ? L(doc, `${field}.caption`) : {})}>{caption}</figcaption> : null}
           </figure>

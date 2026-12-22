@@ -5,6 +5,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 
 import { notFoundMetadata } from '@/components/AuxPage'
+import { caseGallery } from '@/lib/caseGallery'
 import { galleryPhotos, PhotoGallery } from '@/components/PhotoGallery'
 import { VideoEmbed } from '@/components/client/VideoEmbed'
 import { Img, mediaOf, pickRatio } from '@/components/Img'
@@ -65,7 +66,8 @@ export default async function CaseDetailPage({ params }: Params) {
     ({ ...L(U, `caseDetail.${key}`), ...L(C, `sectionTexts.${key}`) })
   const lines = (item.products ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft))
   const equipmentStyles = lines.map((p) => textStyleSheet(collectionDoc('products', p.id), { nameStyle: p.nameStyle }))
-  const gallery = galleryPhotos(item.photos, item.gallery ?? [], pickRatio(item, 'gallery'), item.galleryFit, item.summary || item.title)
+  const { columns, description } = caseGallery(item.sectionTexts?.photosStyle)
+  const gallery = galleryPhotos(item.photos, item.gallery ?? [], pickRatio(item, 'gallery'), item.galleryFit)
   const video = youtubeId(item.videoUrl)
   const cover = mediaOf(item.videoCover) ?? mediaOf(item.coverImage)
   const hero = mediaOf(item.coverImage)
@@ -156,7 +158,8 @@ export default async function CaseDetailPage({ params }: Params) {
           {galleryPhotosAfterHero.length ? (
             <>
               {t.photos ? <h3 {...titleAttrs('photos')}>{t.photos}</h3> : null}
-              <PhotoGallery photos={galleryPhotosAfterHero} doc={C} L={L} zoomLabel={ui.common.clickToEnlarge} />
+              {description?.trim() && <p className="case-photo-description" {...L(C, 'photoDescription')}>{description.trim()}</p>}
+              <PhotoGallery cards columns={columns} photos={galleryPhotosAfterHero} doc={C} L={L} zoomLabel={ui.common.clickToEnlarge} />
             </>
           ) : null}
           {video ? (
