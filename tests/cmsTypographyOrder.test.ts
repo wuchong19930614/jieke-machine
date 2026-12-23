@@ -156,3 +156,10 @@ describe('CMS order and typography contract', () => {
     expectOrder(video.fields, ['videoTitle', 'videoTitleStyle', 'videoUrl'])
   })
 })
+
+it('keeps the native product editor and list-level category management', () => {
+  const names = Products.fields.map(fieldName)
+  expect(names).toEqual(expect.arrayContaining(['productEditorOrder', 'sections']))
+  expect(names).not.toContain('lineSettings')
+  expect(Products.admin?.components?.beforeList).toContain('@/admin/views/LinesEditor#LineCategories')
+})

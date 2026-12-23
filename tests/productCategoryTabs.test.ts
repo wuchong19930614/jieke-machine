@@ -5,6 +5,13 @@ import { expect, it, vi } from 'vitest'
 import { ProductCategoryTabs } from '@/admin/components/ProductCategoryTabs'
 import { productFilters } from '@/admin/components/productFilters'
 
+it('switches line group filters without retaining stale product IDs', () => {
+  const where = productFilters().select('production-lines', [11, 42])
+  expect(productFilters(where).ids).toEqual([11, 42])
+  expect(productFilters(where).select('all')).toEqual({})
+  expect(productFilters(productFilters(where).select('standalone-machine')).ids).toBeUndefined()
+})
+
 const query = vi.hoisted(() => ({ where: {} as Where }))
 vi.mock('@payloadcms/ui', () => ({ useListQuery: () => ({ query }) }))
 

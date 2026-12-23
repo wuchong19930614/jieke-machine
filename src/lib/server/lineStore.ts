@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { catalogSchema, type Catalog } from '../productionLines'
+import { blankLine, catalogSchema, type Catalog } from '../productionLines'
 import { digest, localBlogFiles, privateBlogFiles, type BlogFiles } from './blogFiles'
 
 export const prefix = 'production-lines/v1/'
@@ -62,7 +62,7 @@ export async function current(files: BlogFiles) {
   if (state.published) catalogSchema.parse(state.published)
   return { state, etag: head.etag, path: path as string }
 }
-export async function commitCatalog(files: BlogFiles, actor: string, input: z.infer<typeof command>) {
+export async function commitCatalog(files: BlogFiles, actor: string, input: z.infer<typeof command>, options?: { assignmentOnly: true }) {
   const { state, etag, path } = await current(files)
   const hash = digest(JSON.stringify(input))
   const receipt = state.receipts.find((r) => r.actor === actor && r.key === input.key)
@@ -88,7 +88,10 @@ export async function commitCatalog(files: BlogFiles, actor: string, input: z.in
     } else {
       const line = input.catalog.lines[input.scope]
       if (!line) throw new PublicationConflict('请先设置当前生产线')
-      published = { categories: published?.categories ?? [], lines: { ...published?.lines, [input.scope]: line } }
+      const nextLine = options?.assignmentOnly
+        ? { ...(published?.lines[input.scope] ?? blankLine()), category: line.category }
+        : line
+      published = { categories: published?.categories ?? [], lines: { ...published?.lines, [input.scope]: nextLine } }
     }
     if (!catalogSchema.safeParse(published).success)
       throw new PublicationConflict(

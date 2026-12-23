@@ -35,9 +35,8 @@ export async function LineDirectory({ slug }: { slug?: string }) {
   const children = activeCategories(categories, current?.id)
   const [products, image] = await Promise.all([getProducts(false), lineImages(children.map((c) => c.image))])
   const associated = (c: Category) =>
-    products.filter(
-      (p) => productCategory(p.category).value === 'production-lines' && lines[p.id]?.category === c.id,
-    )
+    products.filter((p) => productCategory(p.category).value === 'production-lines' && lines[p.id]?.category === c.id)
+  const groups = current ? [current] : categories.filter((c) => !c.parent)
   const path: Category[] = []
   for (let node = current; node;) {
     path.unshift(node)
@@ -58,39 +57,49 @@ export async function LineDirectory({ slug }: { slug?: string }) {
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
       <h1>{current?.name ?? 'Production Lines'}</h1>
       {current?.description && <p>{current.description}</p>}
-      {current && (
-        <div className={styles.grid}>
-          {associated(current).map((p) => (
-            <Link key={p.id} className={styles.card} href={'/products/' + p.slug + '/'}>
-              <Img media={p.listImage || p.heroImage} sizes="(max-width: 720px) 100vw, 33vw" ratio="16/9" />
-              <strong>{p.name}</strong>
-              {p.listSummary && <p>{p.listSummary}</p>}
-            </Link>
-          ))}
-        </div>
-      )}
-      <div className={styles.grid}>
-        {children.map((c) => {
-          const items = associated(c)
-          const parent = categories.find((a) => a.id === c.parent)
-          const photo = image(c.image) ?? items[0]?.listImage ?? items[0]?.heroImage
-          return (
-            <article className={styles.card} key={c.id}>
-              {parent && <small>{parent.name}</small>}
-              <Link href={url(c)}>
-                {photo && <Img media={photo} ratio="16/9" sizes="(max-width: 720px) 100vw, 33vw" />}
-                <h2>{c.name}</h2>
+      {groups.map((group) => (
+        <div key={group.id} className={styles.group}>
+          {!current && (
+            <>
+              <h2>
+                <Link href={url(group)}>{group.name}</Link>
+              </h2>
+              {group.description && <p className={styles.description}>{group.description}</p>}
+            </>
+          )}
+          <div className={styles.grid}>
+            {associated(group).map((p) => (
+              <Link key={p.id} className={styles.card} href={'/products/' + p.slug + '/'}>
+                <Img media={p.listImage || p.heroImage} sizes="(max-width: 720px) 100vw, 33vw" ratio="16/9" />
+                <strong>{p.name}</strong>
+                {p.listSummary && <p>{p.listSummary}</p>}
               </Link>
-              {c.description && <p>{c.description}</p>}
-              {items.map((p) => (
-                <Link className={styles.link} key={p.id} href={'/products/' + p.slug + '/'}>
-                  {p.name} →
-                </Link>
-              ))}
-            </article>
-          )
-        })}
-      </div>
+            ))}
+          </div>
+          <div className={styles.grid}>
+            {activeCategories(children, group.id).map((c) => {
+              const items = associated(c)
+              const parent = categories.find((a) => a.id === c.parent)
+              const photo = image(c.image) ?? items[0]?.listImage ?? items[0]?.heroImage
+              return (
+                <article className={styles.card} key={c.id}>
+                  {parent && <small>{parent.name}</small>}
+                  <Link href={url(c)}>
+                    {photo && <Img media={photo} ratio="16/9" sizes="(max-width: 720px) 100vw, 33vw" />}
+                    <h2>{c.name}</h2>
+                  </Link>
+                  {c.description && <p>{c.description}</p>}
+                  {items.map((p) => (
+                    <Link className={styles.link} key={p.id} href={'/products/' + p.slug + '/'}>
+                      {p.name} →
+                    </Link>
+                  ))}
+                </article>
+              )
+            })}
+          </div>
+        </div>
+      ))}
     </Section>
   )
 }

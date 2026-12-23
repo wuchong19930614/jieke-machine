@@ -53,6 +53,8 @@ async function handle(request: Request) {
       const { state } = await current(files)
       return json({
         draft: state.revision ? state.draft : initial,
+        publishedIds: state.published?.categories.filter(c => !c.parent && c.enabled).map(c => c.id) ?? [],
+        publishedAssignments: Object.fromEntries(Object.entries(state.published?.lines ?? {}).map(([id, line]) => [id, line.category])),
         revision: state.revision,
         latest: state.receipts[0],
         products: options,
@@ -66,8 +68,15 @@ async function handle(request: Request) {
       return json({ error: issue.path.join('.') + ' ' + issue.message }, 400)
     }
     const { categories, lines } = parsed.data.catalog
+    if (parsed.data.scope === 'categories') {
+      const { state } = await current(files)
+      if (state.revision !== parsed.data.revision) return json({ error: '版本冲突，请刷新核对' }, 409)
+      parsed.data.catalog.lines = state.draft.lines
+      if (!command.safeParse(parsed.data).success) return json({ error: '分类仍有关联产品' }, 409)
+    }
     const refs = categories.map((c) => c.image)
     for (const [id, line] of Object.entries(lines)) {
+      if (parsed.data.scope === 'categories') continue
       if (!options.some((p) => !p.machine && p.id === Number(id)))
         return json({ error: '生产线不存在或已改为单机 #' + id }, 400)
       if (line.equipment.some((e) => e.machine && !options.some((p) => p.machine && p.id === e.machine)))

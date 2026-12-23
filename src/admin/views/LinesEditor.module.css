@@ -1,3 +1,79 @@
+.preview {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: 9px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  line-height: 2;
+}
+.preview > div + div {
+  border-left: 1px solid var(--theme-elevation-150);
+  padding-left: 1rem;
+}
+.assignment {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 0.5rem;
+}
+.assignment select {
+  width: 100%;
+  display: block;
+  margin-top: 0.4rem;
+  background: var(--theme-input-bg);
+  color: inherit;
+  border: 1px solid var(--theme-elevation-200);
+  padding: 0.7rem;
+  border-radius: 6px;
+}
+.editor .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 12px;
+  padding: 0;
+  border: none;
+}
+.tile {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  display: flex;
+  flex-direction: column;
+  padding: 14px;
+  border-radius: 9px;
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+}
+.tile strong {
+  flex: 1;
+  font-size: 1.05rem;
+}
+.tile .tile {
+  padding: 6px;
+  margin-top: 6px;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.controls small {
+  margin-right: auto;
+}
+.controls button {
+  border: 0;
+  padding: 3px;
+  margin: 1px;
+  color: var(--theme-success-600);
+  background: transparent;
+}
+.controls button:last-child {
+  color: var(--theme-error-600);
+}
+.controls button:hover {
+  text-decoration: underline;
+}
 .panel {
   scroll-margin-top: 6rem;
   margin: 1rem 0;
@@ -75,30 +151,30 @@
   overflow-wrap: anywhere;
 }
 .tree ul {
-  margin: .4rem 0;
+  margin: 0.4rem 0;
   padding-left: 1.25rem;
 }
 .tree > ul {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
-  gap: .75rem;
+  gap: 0.75rem;
   padding: 0;
   list-style: none;
 }
 .tree > ul > li {
-  padding: .8rem;
+  padding: 0.8rem;
   border-radius: 6px;
   background: var(--theme-elevation-50);
 }
 .tree li li {
-  margin-top: .35rem;
+  margin-top: 0.35rem;
 }
 .tree li li strong {
   font-weight: 400;
 }
 .tree a {
   display: inline-block;
-  margin-inline-start: .6rem;
+  margin-inline-start: 0.6rem;
   color: var(--theme-success-700);
   text-decoration: underline;
 }

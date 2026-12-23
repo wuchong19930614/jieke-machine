@@ -85,11 +85,17 @@ export function ProductPreviewSections({
     return () => controller.abort()
   }, [ids])
   const image = (id: number | null) => (id ? media[id] : undefined)
-  const order: Key[] = line?.layout
-    ? line.layout.filter((r) => r.visible).map((r) => r.key as Key)
-    : isLine
-      ? savedOrder
-      : (live?.order ?? savedOrder)
+  const order: Key[] = live?.line?.layout
+    ? live.line.layout.filter((r) => r.visible).map((r) => r.key as Key)
+    : [...(live?.order ?? savedOrder)]
+  if (live && !live.line && line) {
+    // The native editor sends only product rows. Keep existing line content in the saved layout's slots.
+    for (const [key, anchor] of [['materials', 'introduction'], ['equipment', 'process']] as const) {
+      if (!savedOrder.includes(key)) continue
+      const index = order.indexOf(anchor)
+      order.splice(index < 0 ? order.length : index + 1, 0, key)
+    }
+  }
   const render = (key: Key) => {
     if (isLine && key === 'process' && !hasProcessContent && !line?.steps.length) return null
     if (line) {
