@@ -31,7 +31,8 @@ import { overrideTexts } from '@/content/overrideFields'
 import { FORM_TEXTS } from '@/content/texts'
 import { PRODUCT_SECTION_DEFAULT_BACKGROUND, type ProductSectionKey } from '@/lib/constants'
 import { getCountries } from '@/lib/countries'
-import { getProducts, getProduct, getSettings, getTheme, getUiTexts, isDraft, isVisibleDoc, publishedSlugs } from '@/lib/data'
+import { groupFor, listRoots } from '@/lib/listGroups'
+import { getProductsPage, getProducts, getProduct, getSettings, getTheme, getUiTexts, isDraft, isVisibleDoc, publishedSlugs } from '@/lib/data'
 import { collectionDoc, globalDoc } from '@/lib/locate'
 import { getLocator, locateGroup, textStyleSheet } from '@/lib/locator'
 import { redirectOr404 } from '@/lib/redirectOr404'
@@ -93,7 +94,9 @@ export default async function ProductPage({ params }: Params) {
   const legacyGarlic = isLine && /garlic/i.test(product.name)
   const catalog = isLine ? await optionalLines() : null
   const line = catalog?.lines[product.id]
-  const category = catalog?.categories.find(c => c.id === line?.category)
+  const groupKey = groupFor(product, catalog)
+  const category = catalog && listRoots(catalog.categories, (await getProductsPage(draft)).listTexts?.productionLinesStyle)
+    .find(group => group.key === groupKey)
   const imageFor = await lineImages(line ? imageIds(line) : [])
   const relatedProducts = (product.relatedProducts ?? []).filter((p): p is Product => isVisibleDoc<Product>(p, draft) && p.id !== product.id && (!isLine || productCategory(p.category).value === 'production-lines'))
   const relatedCases = (product.relatedCases ?? []).filter((c): c is Case => isVisibleDoc<Case>(c, draft))
@@ -572,7 +575,7 @@ export default async function ProductPage({ params }: Params) {
       <div className="lp-detail-breadcrumb">
         <Breadcrumbs
           label={ui.common.breadcrumb}
-          items={[crumbHome(ui.common.home, L), crumbNav('/products/', settings.nav.products, 'products', L), ...(category ? [{ text: category.name, href: '/production-lines/' + category.slug + '/' }] : []), { text: product.name, attrs: L(P, 'name') }]}
+          items={[crumbHome(ui.common.home, L), crumbNav('/products/', settings.nav.products, 'products', L), ...(category ? [{ text: category.title, href: '/products/#' + category.key }] : []), { text: product.name, attrs: L(P, 'name') }]}
         />
       </div>
       {!draft && !sections.some(s => s.module === 'hero') && <h1 className="sr-only">{heading}</h1>}
@@ -589,7 +592,7 @@ export default async function ProductPage({ params }: Params) {
           breadcrumbJsonLd([
             { name: ui.common.home, path: '/' },
             { name: settings.nav.products, path: '/products/' },
-            ...(category ? [{ name: category.name, path: '/production-lines/' + category.slug + '/' }] : []),
+            ...(category ? [{ name: category.title, path: '/products/#' + category.key }] : []),
             { name: product.name, path: `/products/${product.slug}/` },
           ]),
           {

@@ -1,7 +1,8 @@
 import { randomUUID } from 'node:crypto'
-import { APIError, type CollectionBeforeValidateHook, type CollectionAfterChangeHook } from 'payload'
+import { APIError, type CollectionBeforeChangeHook, type CollectionBeforeValidateHook, type CollectionAfterChangeHook } from 'payload'
 import { z } from 'zod'
 import { hasRole } from '@/access'
+import { legacyGroupSlug, rootFor } from '@/lib/listGroups'
 import { blankLine, extension } from '@/lib/productionLines'
 import { current, lineFiles, commitCatalog, PublicationConflict } from '@/lib/server/lineStore'
 
@@ -61,6 +62,26 @@ export const prepareAssignment: CollectionBeforeValidateHook = async ({ data, re
   )
     return data
   context[key] = result.data
+  return data
+}
+
+// A slug-only edit may come from the API without the admin assignment field.
+// Pin the old public group by product ID before losing the legacy lookup key.
+export const preserveLegacyGroup: CollectionBeforeChangeHook = async ({ data, originalDoc, req, context }) => {
+  const id = originalDoc?.id
+  const pending = context[key] as Pending | undefined
+  if (!id || pending?.category || (data.category ?? originalDoc.category) === 'standalone-machine') return data
+  const old = (data._status === 'published' && req.context['publishedSlug:products:' + id]) || originalDoc.slug
+  if (!legacyGroupSlug(old) || old === (data.slug ?? originalDoc.slug)) return data
+  const { state } = await current(lineFiles() ?? fail('修改旧生产线网址前请先恢复分类存储'))
+  if (state.published?.lines[id]?.category) return data
+  const root = rootFor({ id, slug: old }, state.published)
+  if (!root?.enabled) return data
+  if (!hasRole(req, 'admin', 'developer')) throw new APIError('请管理员先确认旧生产线归属再修改网址', 403)
+  const draftId = state.draft.lines[id]?.category
+  if ((draftId && draftId !== root.id) || !state.draft.categories.some(c => c.id === root.id && c.enabled && !c.parent))
+    return fail('请先核对草稿与已发布的生产线归属')
+  context[key] = { revision: state.revision, ...pending, category: root.id }
   return data
 }
 

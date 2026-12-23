@@ -19,7 +19,7 @@ export function productSections<T extends Row>(rows: T[] | null | undefined, cat
   if (category === 'standalone-machine') {
     return rows?.length === LINE_SECTIONS.length ? defaults.map(d => kept.find(r => r.module === d.module) ?? d) : kept
   }
-  const full = kept.length === LINE_SECTIONS.length - 2
+  const full = rows?.length === MACHINE_SECTIONS.length && rows.every((r, i) => r.module === MACHINE_SECTIONS[i].value)
   if (full) return defaults.map(d => kept.find(r => r.module === d.module) ?? d)
   return kept.flatMap(row => {
     const extra = row.module === 'introduction' ? 'materials' : row.module === 'process' ? 'equipment' : null

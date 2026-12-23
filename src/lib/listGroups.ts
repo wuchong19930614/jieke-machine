@@ -40,14 +40,23 @@ const originalGroups: Record<string,string> = {
   garlic: 'garlic-processing-lines', produce: 'fruit-vegetable-processing-lines',
   drying: 'food-drying-production-lines', latiao: 'latiao-production-lines',
 }
-export function groupFor(product: { id: number; slug: string }, catalog?: Catalog | null) {
+type ProductRef = { id: number; slug?: string | null }
+export const legacyGroupSlug = (slug?: string | null) => originalGroups[HOME_PRODUCT_COPY.get(slug ?? '')?.image ?? '']
+export function rootFor(product: ProductRef, catalog?: Catalog | null) {
   const assigned = catalog?.lines[product.id]?.category
-  const legacy = originalGroups[HOME_PRODUCT_COPY.get(product.slug)?.image ?? '']
+  const legacy = legacyGroupSlug(product.slug)
   let node = catalog?.categories.find(c => assigned ? c.id === assigned : c.slug === legacy)
+  const seen = new Set<string>()
   while (node?.parent) {
+    if (seen.has(node.id)) return undefined
+    seen.add(node.id)
     const parent = node.parent
     node = catalog?.categories.find(c => c.id === parent)
   }
+  return node
+}
+export function groupFor(product: ProductRef, catalog?: Catalog | null) {
+  const node = rootFor(product, catalog)
   return node ? anchor(node.id) : otherKey
 }
 export const hiddenText = (style: unknown) => (style as { listHidden?: boolean } | null)?.listHidden === true

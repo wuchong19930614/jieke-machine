@@ -1,4 +1,4 @@
-import { prepareAssignment, saveAssignment } from '@/hooks/productAssignment'
+import { prepareAssignment, preserveLegacyGroup, saveAssignment } from '@/hooks/productAssignment'
 import { reuseTypographyFields } from '@/lib/editorTypographyStorage'
 // 产品（生产线）：一条生产线一条记录，共用同一个详情模板（技术方案 3.4）
 import { homeMedia, homeText } from '@/fields/homeMedia'
@@ -138,6 +138,7 @@ export const Products: CollectionConfig = {
       },
       rejectChineseOnPublish,
       rememberPublishedSlug,
+      preserveLegacyGroup,
     ],
     afterChange: [slugRedirectHook('/products'), saveAssignment, refresh],
     afterDelete: [refreshAfterDelete],

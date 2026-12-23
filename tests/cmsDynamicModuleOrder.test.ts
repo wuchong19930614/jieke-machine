@@ -62,6 +62,9 @@ it('converts the legacy layout once and respects later removals, visibility and 
   const line = productSections(old, 'production-lines')
   expect(line.map(r => r.module)).toEqual(['hero', 'introduction', 'materials', 'process', 'equipment', 'video', 'relatedProducts', 'relatedCases', 'faqs', 'inquiry'])
   expect(line[5]).toMatchObject({ visible: false, device: 'desktop' })
+  const custom = [...old].reverse()
+  expect(productSections(custom, 'production-lines').filter(r => !['materials','equipment'].includes(r.module!)))
+    .toEqual(custom.filter(r => line.some(item => item.module === r.module)))
   const selected = [line[4], line[0], line[5]]
   expect(productSections(selected, 'production-lines')).toEqual(selected)
   expect(orderedSections(selected, PRODUCT_SECTIONS).map(r => r.module)).toEqual(['equipment', 'hero'])
