@@ -118,7 +118,7 @@ const request = (body?: unknown, origin = 'https://example.com') =>
 it('keeps the initial tree visible without a storage binding but rejects all writes', async () => {
   vi.stubEnv('VERCEL', '1')
   vi.stubEnv('VERCEL_ENV', 'production')
-  for (const key of ['LINES_LOCAL_DIRECTORY', 'LINES_BLOB_STORE_ID', 'LINES_BLOB_READ_WRITE_TOKEN', 'BLOG_BLOB_STORE_ID', 'BLOG_BLOB_READ_WRITE_TOKEN']) vi.stubEnv(key, '')
+  for (const key of ['LINES_LOCAL_DIRECTORY', 'BACKUP_BLOB_STORE_ID', 'BACKUP_BLOB_READ_WRITE_TOKEN']) vi.stubEnv(key, '')
   expect((await GET(new Request('https://example.com'))).status).toBe(403)
   const result = await (await GET(request())).json()
   expect(result).toMatchObject({ readOnly: true, draft: { categories: seed, lines: {} }, products: [] })

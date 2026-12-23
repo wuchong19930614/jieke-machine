@@ -9,15 +9,17 @@ export function lineFiles(env: Record<string, string | undefined> = process.env)
   if (env.VERCEL && env.VERCEL_ENV !== 'production') return null
   if (!env.VERCEL && env.LINES_LOCAL_DIRECTORY) return localBlogFiles(join(env.LINES_LOCAL_DIRECTORY, prefix))
   if (env.VERCEL && env.LINES_LOCAL_DIRECTORY) throw Error('Local storage not allowed')
-  // Select one complete binding before any I/O. Never switch stores on a read or write failure.
-  const lineStore = env.LINES_BLOB_STORE_ID?.trim()
-  const lineToken = env.LINES_BLOB_READ_WRITE_TOKEN?.trim()
-  const dedicated = lineStore && lineToken
-  if (!dedicated && !env.VERCEL) return null
-  const token = dedicated ? lineToken : env.BLOG_BLOB_READ_WRITE_TOKEN?.trim()
-  const store = dedicated ? lineStore : env.BLOG_BLOB_STORE_ID?.trim()
-  const media = /^vercel_blob_rw_([a-z0-9]+)_/i.exec(env.BLOB_READ_WRITE_TOKEN ?? '')?.[1]
-  if (!token || !store || media?.toLowerCase() === store.toLowerCase()) return null
+  if (!env.VERCEL) return null
+
+  // Match the SDK's optional store_ prefix before checking both media identifiers.
+  const store = env.BACKUP_BLOB_STORE_ID?.trim().replace(/^store_/, '')
+  const token = env.BACKUP_BLOB_READ_WRITE_TOKEN?.trim()
+  if (!store || !token) return null
+  const mediaId = env.BLOB_STORE_ID?.trim().replace(/^store_/, '')
+  const mediaTokenId = /^vercel_blob_rw_([a-z0-9]+)_/i.exec(env.BLOB_READ_WRITE_TOKEN?.trim() ?? '')?.[1]
+  if ([mediaId, mediaTokenId].some(id => id?.toLowerCase() === store.toLowerCase())) return null
+
+  // The adapter validates the token's store ID before any private Blob request.
   return privateBlogFiles(token, store, prefix)
 }
 

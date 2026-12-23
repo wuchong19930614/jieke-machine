@@ -9,45 +9,56 @@ vi.mock('@vercel/blob', () => ({ get: vi.fn(), put: vi.fn() }))
 const binding = (id: string) => ['vercel', 'blob', 'rw', id, randomUUID()].join('_')
 const shared = {
   VERCEL: '1', VERCEL_ENV: 'production',
-  BLOG_BLOB_STORE_ID: 'shared', BLOG_BLOB_READ_WRITE_TOKEN: binding('shared'),
+  BACKUP_BLOB_STORE_ID: 'store_backup', BACKUP_BLOB_READ_WRITE_TOKEN: binding('backup'),
+  BLOB_STORE_ID: 'store_media', BLOB_READ_WRITE_TOKEN: binding('media'),
 }
-const dedicated = { LINES_BLOB_STORE_ID: 'lines', LINES_BLOB_READ_WRITE_TOKEN: binding('lines') }
 
-it.each([{}, { LINES_BLOB_STORE_ID: 'lines' }, { LINES_BLOB_READ_WRITE_TOKEN: binding('lines') },
-  { ...dedicated, LINES_BLOB_READ_WRITE_TOKEN: ' ' }, dedicated])('selects a complete private binding', async partial => {
+it.each(['backup', 'store_backup'])('uses the private backup binding for %s', async store => {
   vi.mocked(get).mockResolvedValueOnce(null)
-  await current(lineFiles({ ...shared, ...partial })!)
+  await current(lineFiles({ ...shared, BACKUP_BLOB_STORE_ID: store })!)
   expect(get).toHaveBeenLastCalledWith('production-lines/v1/current.json', {
-    access: 'private', useCache: false,
-    token: partial === dedicated ? dedicated.LINES_BLOB_READ_WRITE_TOKEN : shared.BLOG_BLOB_READ_WRITE_TOKEN,
+    access: 'private', useCache: false, token: shared.BACKUP_BLOB_READ_WRITE_TOKEN,
   })
 })
 
-it('keeps closed when unsafe and never retries another store on errors', async () => {
+it('rejects missing credentials, preview, local use and either media identifier', () => {
   expect(lineFiles({ ...shared, VERCEL_ENV: 'preview' })).toBeNull()
   expect(lineFiles({ ...shared, VERCEL: '' })).toBeNull()
-  expect(lineFiles({ ...shared, BLOB_READ_WRITE_TOKEN: shared.BLOG_BLOB_READ_WRITE_TOKEN })).toBeNull()
-  expect(lineFiles({ ...shared, BLOG_BLOB_STORE_ID: '', LINES_BLOB_STORE_ID: 'shared' })).toBeNull()
-  expect(() => lineFiles({ ...shared, ...dedicated, LINES_BLOB_STORE_ID: 'wrong' })).toThrow('MISMATCH')
+  expect(lineFiles({ ...shared, BACKUP_BLOB_STORE_ID: '' })).toBeNull()
+  expect(lineFiles({ ...shared, BACKUP_BLOB_READ_WRITE_TOKEN: ' ' })).toBeNull()
+  expect(lineFiles({ ...shared, BLOB_STORE_ID: 'store_BACKUP' })).toBeNull()
+  expect(lineFiles({ ...shared, BLOB_READ_WRITE_TOKEN: binding('backup') })).toBeNull()
+})
+
+it('stops before any I/O on a store mismatch', () => {
+  vi.clearAllMocks()
+  expect(() => lineFiles({ ...shared, BACKUP_BLOB_STORE_ID: 'wrong' })).toThrow('MISMATCH')
+  expect(get).not.toHaveBeenCalled()
+  expect(put).not.toHaveBeenCalled()
+})
+
+it('never retries another store on errors', async () => {
   vi.mocked(get).mockClear().mockRejectedValueOnce(new Error('offline'))
-  await expect(current(lineFiles({ ...shared, ...dedicated })!)).rejects.toThrow('offline')
+  await expect(current(lineFiles(shared)!)).rejects.toThrow('offline')
   expect(get).toHaveBeenCalledTimes(1)
 })
 
 it('reloads added, edited and deleted categories via the shared private Blob adapter', async () => {
   const files = new Map<string, { text: string; etag: string }>()
+  const paths = /^production-lines\/v1\/(current\.json|versions\/[a-f0-9-]+\.json)$/
   vi.mocked(get).mockImplementation(async path => {
+    expect(path).toMatch(paths)
     const file = files.get(String(path))
     return file ? { statusCode: 200, stream: new Response(file.text).body, blob: { etag: file.etag } } as Awaited<ReturnType<typeof get>> : null
   })
   vi.mocked(put).mockImplementation(async (path, body, options) => {
-    expect(path.startsWith('production-lines/v1/')).toBe(true)
-    expect(options).toMatchObject({ access: 'private', token: shared.BLOG_BLOB_READ_WRITE_TOKEN,
+    expect(path).toMatch(paths)
+    expect(options).toMatchObject({ access: 'private', token: shared.BACKUP_BLOB_READ_WRITE_TOKEN,
       allowOverwrite: files.has(path), ifMatch: files.get(path)?.etag })
     files.set(path, { text: String(body), etag: randomUUID() })
     return {} as Awaited<ReturnType<typeof put>>
   })
-  const connect = () => lineFiles({ ...shared, LINES_BLOB_STORE_ID: 'lines' })!
+  const connect = () => lineFiles(shared)!
   const added = { ...seed[0], id: 'extra', slug: 'extra', name: 'Extra' }
   const changes = [[...seed, added], [...seed, { ...added, name: 'Edited' }], seed]
   for (const [revision, categories] of changes.entries()) {
