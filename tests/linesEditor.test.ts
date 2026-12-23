@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
-import { LineCategories, ProductLineSettings } from '@/admin/views/LinesEditor'
+import { LineCategories } from '@/admin/views/LinesEditor'
 import { ProductPreviewSections, PreviewWorkflow } from '@/components/client/ProductPreviewSections'
 import { PRODUCT_PREVIEW_ORDER } from '@/lib/productPreviewOrder'
 import { blankLine, layoutFor } from '@/lib/productionLines'
@@ -33,7 +33,6 @@ it('shows the hierarchy immediately and never binds a placeholder to the product
     expect(container.querySelectorAll('li')).toHaveLength(11)
     expect(container.querySelectorAll('li li')).toHaveLength(8)
     expect(container.querySelector('button')).toBeNull()
-    await act(async () => root.render(createElement(ProductLineSettings)))
     expect(container.textContent).toContain('只读')
     expect(bind).not.toHaveBeenCalled()
   } finally {
@@ -42,7 +41,7 @@ it('shows the hierarchy immediately and never binds a placeholder to the product
   }
 })
 
-it('edits an ID association, reorders categories, and saves a draft without publishing', async () => {
+it('links to products, reorders categories and saves a draft without publishing', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   const initial = {
     revision: 2,
@@ -60,15 +59,6 @@ it('edits an ID association, reorders categories, and saves a draft without publ
   document.body.append(container)
   const root = createRoot(container)
   const button = (label: string) => [...container.querySelectorAll('button')].find((b) => b.textContent === label)!
-  const choose = async (label: string, value: string) => {
-    const control = [...container.querySelectorAll('label')]
-      .find((x) => x.textContent?.startsWith(label))!
-      .querySelector('select')!
-    await act(async () => {
-      control.value = value
-      control.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-  }
   try {
     const open = async (component: typeof LineCategories) => {
       await act(async () => root.render(createElement(component)))
@@ -84,15 +74,8 @@ it('edits an ID association, reorders categories, and saves a draft without publ
     const categories = JSON.parse(fetch.mock.calls[1][1].body)
     expect(categories.scope).toBe('categories')
     expect(categories.catalog.categories[0].id).toBe(seed[3].id)
-    await open(ProductLineSettings)
-    expect(container.textContent).not.toContain('生产线产品')
-    expect(container.querySelector('button:not([type=button])')).toBeNull()
-    await choose('所属分类', seed[3].id)
-    expect(button('保存设置草稿')).toBeUndefined()
-    const saved = bind.mock.calls.at(-1)![0]
-    expect(saved.id).toBe('15')
-    expect(saved.line.category).toBe(seed[3].id)
-    expect(saved.line.layout.some((row: { key: string }) => row.key === 'applications')).toBe(false)
+    expect(container.querySelector('#production-line-settings')).toBeNull()
+    expect(container.querySelector('a[href="/admin/collections/products/15/"]')).toBeTruthy()
   } finally {
     await act(async () => root.unmount())
     container.remove()
@@ -148,6 +131,13 @@ it('renders only the matching parent draft, in selected order with branches and 
     await send('15')
     expect(rootNode.textContent).toMatch(/Cutter.*Wash.*Peel.*Single/)
     expect(rootNode.textContent).not.toMatch(/Title|Legacy/)
+    await act(async () => {
+      window.dispatchEvent(new MessageEvent('message', {
+        source: parent, origin: window.location.origin,
+        data: { type: PRODUCT_PREVIEW_ORDER, id: '15', rows: [{ module: 'video', visible: true }, { module: 'hero', visible: true }] },
+      }))
+    })
+    expect(rootNode.textContent).toBe('SingleTitle')
   } finally {
     await act(async () => root.unmount())
     if (original) Object.defineProperty(window, 'parent', original)

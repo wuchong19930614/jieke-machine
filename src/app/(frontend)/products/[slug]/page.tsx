@@ -10,7 +10,7 @@ import React from 'react'
 import { notFoundMetadata } from '@/components/AuxPage'
 import { CaseCard } from '@/components/CaseCard'
 import { Equipment, Materials, Workflow, LineVideos } from '@/components/LineModules'
-import { imageIds, layoutFor, lineLayout } from '@/lib/productionLines'
+import { imageIds, layoutFor } from '@/lib/productionLines'
 import { productCategory } from '@/lib/productCategories'
 import { lineImages, optionalLines } from '@/lib/server/publicLines'
 import { GarlicWorkflow } from '@/components/GarlicWorkflow'
@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: Params) {
   const brochure = mediaOf(product.brochure)
   type Module = ProductSectionKey | 'materials' | 'equipment'
   const original = orderedSections(product.sections, PRODUCT_SECTIONS, PRODUCT_SECTION_DEFAULT_BACKGROUND)
-  const layout = isLine ? lineLayout(line?.layout ?? layoutFor(product.sections)) : null
+  const layout = line ? layoutFor(product.sections) : null
   const sections: { module: Module; background: BackgroundSpec }[] = layout ? layout.filter(r => r.visible).map(r => {
     const module = r.key as Module
     const row = product.sections?.find(s => s.module === module)
@@ -210,7 +210,6 @@ export default async function ProductPage({ params }: Params) {
         )
       }
       case 'applications': {
-        if (isLine) return null
         const items = visible(product.applications).filter(({ item }) => item.name)
         if (!items.length) return null
         const isProduce = slug === '3123'
