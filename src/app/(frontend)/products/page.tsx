@@ -46,7 +46,7 @@ export default async function ProductsListPage() {
   const categories = (await optionalLines())?.categories ?? []
   const directory = categories.length ? <nav className={styles.directory} aria-label="Production line categories">
     <Link href="/production-lines/">Production Lines →</Link>
-    {catalogLinks(categories).map(c => <Link key={c.href} href={c.href} data-parent={!c.depth}>{c.label}</Link>)}
+    {catalogLinks(categories.filter(c => !c.parent)).map(c => <Link key={c.href} href={c.href} data-parent={!c.depth}>{c.label}</Link>)}
   </nav> : null
   const lineImageRatio = pickRatio(page, 'listImage')
   return (

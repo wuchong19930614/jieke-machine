@@ -1,3 +1,4 @@
+import { prepareAssignment, saveAssignment } from '@/hooks/productAssignment'
 import { reuseTypographyFields } from '@/lib/editorTypographyStorage'
 // 产品（生产线）：一条生产线一条记录，共用同一个详情模板（技术方案 3.4）
 import { homeMedia, homeText } from '@/fields/homeMedia'
@@ -108,6 +109,7 @@ export const Products: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
+    beforeValidate: [prepareAssignment],
     beforeChange: [
       ({ data }) => {
         if (data && 'specTable' in data) data.specTable = normalizeSpecTable(data.specTable)
@@ -116,7 +118,7 @@ export const Products: CollectionConfig = {
       rejectChineseOnPublish,
       rememberPublishedSlug,
     ],
-    afterChange: [slugRedirectHook('/products'), refresh],
+    afterChange: [slugRedirectHook('/products'), saveAssignment, refresh],
     afterDelete: [refreshAfterDelete],
   },
   fields: reuseTypographyFields('products', [
@@ -147,7 +149,10 @@ export const Products: CollectionConfig = {
               label: '产品归属',
               defaultValue: 'production-lines',
               options: PRODUCT_CATEGORIES.map(({ value, adminLabel: label }) => ({ value, label })),
-              admin: { width: '50%', description: at('产品导航和产品列表', '首页按类别分别展示生产线和单机') },
+              admin: { width: '50%', components: {
+                Field: '@/admin/views/LinesEditor#ProductAssignment',
+                Cell: '@/admin/views/LinesEditor#AssignmentCell',
+              } },
             },
           ],
         },

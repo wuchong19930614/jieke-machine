@@ -103,7 +103,7 @@ export async function SiteHeader({ settings, ui, L, products }: ChromeProps & { 
     { href: '/contact/', key: 'contact' as const },
   ].map((item) => ({ href: item.href, label: settings.nav[item.key], locate: L(S, `navLabels.${item.key}`) }))
   const categories = (await optionalLines())?.categories ?? []
-  const productGroups = groupProducts(products).map(({ value, label, products: entries }) => value === "production-lines" && categories.length ? { label, href: "/production-lines/", products: catalogLinks(categories) } : ({
+  const productGroups = groupProducts(products).map(({ value, label, products: entries }) => value === "production-lines" && categories.length ? { label, href: "/production-lines/", products: catalogLinks(categories.filter(c => !c.parent)) } : ({
     label,
     href: `/products/#${value}`,
     products: entries.map(({ slug, name }) => ({ href: `/products/${slug}/`, label: name })),

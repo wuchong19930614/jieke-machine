@@ -5,15 +5,9 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { prepareAssignment, saveAssignment } from '@/hooks/productAssignment'
 import { stageLine, storeLine } from '@/hooks/lineSettings'
-import {
-  catalogLinks,
-  lineLayout,
-  activeCategories,
-  blankLine,
-  catalogSchema,
-  layoutFor,
-} from '@/lib/productionLines'
+import { catalogLinks, lineLayout, activeCategories, blankLine, catalogSchema, layoutFor } from '@/lib/productionLines'
 import seed from '@/lib/server/lineSeed.json'
 import { current, lineFiles, commitCatalog } from '@/lib/server/lineStore'
 import { GET, POST } from '@/app/api/production-lines/route'
@@ -35,14 +29,60 @@ vi.mock('@/lib/payload', () => ({
 vi.mock('@/lib/staffAuth', () => ({
   checkStaff: async (_: unknown, headers: Headers, roles: string[]) => {
     const role = headers.get('test-user') === '1' ? 'admin' : headers.get('test-user')
-    return role && roles.includes(role) ? { ok: true, user: { id: 1, role } } : { ok: false, code: 'FORBIDDEN', status: 403 }
+    return role && roles.includes(role)
+      ? { ok: true, user: { id: 1, role } }
+      : { ok: false, code: 'FORBIDDEN', status: 403 }
   },
 }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
 vi.mock('@/components/client/VideoEmbed', () => ({ VideoEmbed: ({ title }: { title: string }) => title }))
 vi.mock('@/lib/seo', () => ({ breadcrumbJsonLd: vi.fn(), JsonLd: () => null }))
-const catalog = () =>
-  catalogSchema.parse({ categories: seed, lines: { 11: { ...blankLine(), category: seed[0].id } } })
+it('groups the public directory without replacing the original child links', async () => {
+  const initial = command()
+  initial.catalog.categories[0].description = 'Fresh produce description'
+  await commitCatalog(lineFiles()!, '1', initial)
+  const html = renderToStaticMarkup(await LineDirectory({}))
+  expect(html).toContain('Fresh produce description')
+  expect(html.indexOf(seed[1].slug)).toBeGreaterThan(html.indexOf(seed[0].slug))
+  expect(html.indexOf(seed[1].slug)).toBeLessThan(html.indexOf(seed[3].slug))
+  expect(html).toContain('/products/renamed')
+  expect(html).not.toContain('/products/cutter')
+})
+
+it('assigns new product IDs, keeps drafts private, and clears machine membership', async () => {
+  const files = lineFiles()!
+  const first = command()
+  first.catalog.lines[11].steps = [{ name: 'Private', image: null, description: '', branches: [] }]
+  await commitCatalog(files, '1', { ...first, scope: 'categories' })
+  const assign = async (revision: number, category: string | null, status: string, id = 11, create = false) => {
+    const context = {}
+    const req = { user: { collection: 'users', role: 'admin', id: 1 } }
+    const data = {
+      category: category ? 'production-lines' : 'standalone-machine',
+      lineAssignment: { revision, category },
+    }
+    await prepareAssignment({ data, context, req, originalDoc: create ? undefined : { id } } as unknown as Parameters<
+      typeof prepareAssignment
+    >[0])
+    expect(data).not.toHaveProperty('lineAssignment')
+    await saveAssignment({ doc: { id, _status: status }, context, req } as unknown as Parameters<
+      typeof saveAssignment
+    >[0])
+  }
+  await assign(1, seed[3].id, 'draft')
+  expect((await current(files)).state.published?.lines[11]).toBeUndefined()
+  await expect(assign(1, seed[3].id, 'published')).rejects.toThrow()
+  await assign(2, seed[3].id, 'published')
+  const { state } = await current(files)
+  expect(state.published?.lines[11]).toMatchObject({ category: seed[3].id, steps: [] })
+  expect(state.draft.lines[11].steps[0].name).toBe('Private')
+  await assign(3, null, 'published')
+  expect((await current(files)).state.published?.lines[11].category).toBeNull()
+  await assign(4, seed[0].id, 'published', 33, true)
+  expect((await current(files)).state.published?.lines[33].category).toBe(seed[0].id)
+})
+
+const catalog = () => catalogSchema.parse({ categories: seed, lines: { 11: { ...blankLine(), category: seed[0].id } } })
 const command = () => ({ revision: 0, key: randomUUID(), publish: true, catalog: catalog() })
 let dir: string
 beforeEach(async () => {
@@ -118,7 +158,8 @@ const request = (body?: unknown, origin = 'https://example.com') =>
 it('keeps the initial tree visible without a storage binding but rejects all writes', async () => {
   vi.stubEnv('VERCEL', '1')
   vi.stubEnv('VERCEL_ENV', 'production')
-  for (const key of ['LINES_LOCAL_DIRECTORY', 'BACKUP_BLOB_STORE_ID', 'BACKUP_BLOB_READ_WRITE_TOKEN']) vi.stubEnv(key, '')
+  for (const key of ['LINES_LOCAL_DIRECTORY', 'BACKUP_BLOB_STORE_ID', 'BACKUP_BLOB_READ_WRITE_TOKEN'])
+    vi.stubEnv(key, '')
   expect((await GET(new Request('https://example.com'))).status).toBe(403)
   const result = await (await GET(request())).json()
   expect(result).toMatchObject({ readOnly: true, draft: { categories: seed, lines: {} }, products: [] })
@@ -218,9 +259,7 @@ it('stores product edits in a separate draft, preserves the tree and publishes o
     const data = { category: 'production-lines', _status: status, lineSettings: { id: '11', line, revision } }
     await stageLine({ data, originalDoc: { id: 11 }, context, req } as unknown as Parameters<typeof stageLine>[0])
     expect(data).not.toHaveProperty('lineSettings')
-    await storeLine({ doc: { id: 11, _status: status }, context, req } as unknown as Parameters<
-      typeof storeLine
-    >[0])
+    await storeLine({ doc: { id: 11, _status: status }, context, req } as unknown as Parameters<typeof storeLine>[0])
   }
   await stage(1, 'draft')
   const state = (await current(files)).state

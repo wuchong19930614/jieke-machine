@@ -2,21 +2,47 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
-import { LineCategories } from '@/admin/views/LinesEditor'
+import { LineCategories, ProductAssignment } from '@/admin/views/LinesEditor'
 import { ProductPreviewSections, PreviewWorkflow } from '@/components/client/ProductPreviewSections'
 import { PRODUCT_PREVIEW_ORDER } from '@/lib/productPreviewOrder'
 import { blankLine, layoutFor } from '@/lib/productionLines'
 import seed from '@/lib/server/lineSeed.json'
 
+const chooseType = vi.hoisted(() => vi.fn())
 const bind = vi.hoisted(() => vi.fn())
 vi.mock('@payloadcms/ui', () => ({
   useConfig: () => ({}),
   useFormFields: () => undefined,
-  useField: () => ({ setValue: bind }),
+  useField: ({ path }: { path: string }) => path === 'category'
+    ? { value: 'production-lines', setValue: chooseType }
+    : { setValue: bind },
   useAuth: () => ({ user: { role: 'admin' } }),
   useDocumentInfo: () => ({ id: 15 }),
   useListDrawer: () => [() => null, null, {}],
 }))
+
+it('offers only published roots and standalone in a single product dropdown', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const value = { draft: { categories: seed, lines: {} }, publishedIds: [seed[0].id, seed[1].id], revision: 3 }
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(value)))
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  try {
+    await act(async () => root.render(createElement(ProductAssignment, {})))
+    const select = container.querySelector('select')!
+    expect([...select.options].map(o => o.value)).toEqual(['', 'id:' + seed[0].id, 'machine'])
+    select.value = 'id:' + seed[0].id
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(bind).toHaveBeenLastCalledWith({ category: seed[0].id, revision: 3 })
+    select.value = 'machine'
+    select.dispatchEvent(new Event('change', { bubbles: true }))
+    expect(chooseType).toHaveBeenLastCalledWith('standalone-machine')
+    expect(bind).toHaveBeenLastCalledWith({ category: null, revision: 3 })
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
 
 it('shows the hierarchy immediately and never binds a placeholder to the product form', async () => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
@@ -74,6 +100,12 @@ it('links to products, reorders categories and saves a draft without publishing'
     const categories = JSON.parse(fetch.mock.calls[1][1].body)
     expect(categories.scope).toBe('categories')
     expect(categories.catalog.categories[0].id).toBe(seed[3].id)
+    await act(async () => button('补齐五大类（草稿）').click())
+    expect(container.textContent).toContain('Onion Processing Lines')
+    expect(container.textContent).toContain('Latiao Production Lines')
+    expect(container.textContent).toContain('Fresh-Cut Vegetable Processing Lines')
+    expect(container.textContent).toContain(seed[1].name)
+    expect(button('补齐五大类（草稿）')).toBeUndefined()
     expect(container.querySelector('#production-line-settings')).toBeNull()
     expect(container.querySelector('a[href="/admin/collections/products/15/"]')).toBeTruthy()
   } finally {
