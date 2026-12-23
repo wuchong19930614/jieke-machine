@@ -23,7 +23,7 @@ async function handle(request: Request) {
     if (!files) {
       const reason = process.env.VERCEL && process.env.VERCEL_ENV !== 'production'
         ? '当前为受保护的预览环境'
-        : '未连接生产线私有存储，请管理员核对 LINES_BLOB_STORE_ID 和 LINES_BLOB_READ_WRITE_TOKEN，或复用完整的文章私有存储配置'
+        : '生产线私有存储不可用，请核对 BACKUP_BLOB_STORE_ID 和 BACKUP_BLOB_READ_WRITE_TOKEN，并确保与媒体库分离'
       if (write) return json({ error: reason }, 503)
       return json({ readOnly: true, warning: reason + '。仅展示初始分类，未读取实际配置。', draft: initial, products: [] })
     }
