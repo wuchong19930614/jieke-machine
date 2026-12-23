@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { prepareAssignment, saveAssignment } from '@/hooks/productAssignment'
+import { prepareAssignment, preserveLegacyGroup, saveAssignment } from '@/hooks/productAssignment'
 import { stageLine, storeLine } from '@/hooks/lineSettings'
 import { catalogLinks, lineLayout, activeCategories, blankLine, catalogSchema, layoutFor } from '@/lib/productionLines'
 import seed from '@/lib/server/lineSeed.json'
@@ -22,6 +22,9 @@ vi.mock('@/lib/data', () => ({ getProducts: async () => fixtures }))
 vi.mock('@/lib/payload', () => ({
   getPayloadClient: async () => ({
     config: { serverURL: 'https://example.com' },
+    findGlobal: async () => ({ listTexts: { productionLinesStyle: {
+      listGroups: { 'line-garlic-processing-lines': { title: 'Garlic Systems' } },
+    } } }),
     find: async () => ({ docs: fixtures }),
     count: async () => ({ totalDocs: 0 }),
   }),
@@ -275,4 +278,46 @@ it('stores product edits in a separate draft, preserves the tree and publishes o
     depth: 1,
     href: '/production-lines/' + seed[1].slug + '/',
   })
+})
+
+it('publishes equipment and materials without publishing unrelated drafts', async () => {
+  const files = lineFiles()!
+  const first = command()
+  first.catalog.lines[11].steps = [{ name: 'Private', image: null, description: '', branches: [] }]
+  await commitCatalog(files, '1', { ...first, scope: 'categories' })
+  const cards = {
+    materials: [{ name: 'Garlic', image: null, description: '' }],
+    equipment: [{ name: 'Washer', image: null, description: '', model: 'A', machine: null, visible: true }],
+  }
+  for (const [revision, status] of [[1, 'draft'], [2, 'published']] as const) {
+    const context = {}
+    const req = { user: { collection: 'users', role: 'admin', id: 1 } }
+    const data = { category: 'production-lines', lineAssignment: { revision, category: seed[0].id, cards } }
+    await prepareAssignment({ data, context, req, originalDoc: { id: 11 } } as unknown as Parameters<typeof prepareAssignment>[0])
+    await saveAssignment({ doc: { id: 11, _status: status }, context, req } as unknown as Parameters<typeof saveAssignment>[0])
+    const { state } = await current(files)
+    expect(state.draft.lines[11]).toMatchObject(cards)
+    if (status === 'draft') expect(state.published?.lines[11]).toBeUndefined()
+    else expect(state.published?.lines[11]).toMatchObject({ ...cards, steps: [] })
+  }
+})
+
+it('pins legacy membership across draft and publication and returns the navigation override', async () => {
+  const files = lineFiles()!
+  await commitCatalog(files, '1', command())
+  const id = 33
+  for (const status of ['draft', 'published']) {
+    const context = { ['publishedSlug:products:' + id]: '123' }
+    const req = { user: { collection: 'users', role: 'admin', id: 1 }, context }
+    const originalDoc = { id, slug: status === 'draft' ? '123' : 'new-name', category: 'production-lines' }
+    const data = { slug: 'new-name', _status: status }
+    await preserveLegacyGroup({ data, originalDoc, req, context } as unknown as Parameters<typeof preserveLegacyGroup>[0])
+    await saveAssignment({ doc: { id, ...data }, req, context } as unknown as Parameters<typeof saveAssignment>[0])
+    const { state } = await current(files)
+    expect(state.draft.lines[id].category).toBe('garlic-processing-lines')
+    expect(state.published?.lines[id]?.category).toBe(status === 'draft' ? undefined : 'garlic-processing-lines')
+  }
+  const result = await (await GET(request())).json()
+  expect(result.titleOverrides['garlic-processing-lines']).toBe('Garlic Systems')
+  expect(result.products[0].slug).toBe('renamed')
 })

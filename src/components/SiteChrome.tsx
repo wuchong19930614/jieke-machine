@@ -1,5 +1,6 @@
 import { optionalLines } from '@/lib/server/publicLines'
-import { catalogLinks } from '@/lib/productionLines'
+import { listRoots } from '@/lib/listGroups'
+import { getProductsPage, isDraft } from '@/lib/data'
 // 全站公共组件：顶栏、页头、报价引导条、页脚、手机底部按钮条（技术方案 4.2）
 import { ChevronRight, Cog, Factory, Layers, Mail, MapPin, MessageCircle, Phone } from 'lucide-react'
 import Link from 'next/link'
@@ -103,7 +104,8 @@ export async function SiteHeader({ settings, ui, L, products }: ChromeProps & { 
     { href: '/contact/', key: 'contact' as const },
   ].map((item) => ({ href: item.href, label: settings.nav[item.key], locate: L(S, `navLabels.${item.key}`) }))
   const categories = (await optionalLines())?.categories ?? []
-  const productGroups = groupProducts(products).map(({ value, label, products: entries }) => value === "production-lines" && categories.length ? { label, href: "/production-lines/", products: catalogLinks(categories.filter(c => !c.parent)) } : ({
+  const roots = listRoots(categories, categories.length ? (await getProductsPage(await isDraft())).listTexts?.productionLinesStyle : null)
+  const productGroups = groupProducts(products).map(({ value, label, products: entries }) => value === "production-lines" && roots.length ? { label, href: '/products/#production-lines', products: roots.map(g => ({ href: '/products/#' + g.key, label: g.title })) } : ({
     label,
     href: `/products/#${value}`,
     products: entries.map(({ slug, name }) => ({ href: `/products/${slug}/`, label: name })),

@@ -1,5 +1,6 @@
 'use client'
 
+import { rootFor } from '@/lib/listGroups'
 import { useListQuery } from '@payloadcms/ui'
 import { PRODUCT_CATEGORIES } from '@/lib/productCategories'
 import { useLineList } from '../views/LinesEditor'
@@ -19,7 +20,7 @@ export function ProductCategoryTabs() {
   const catalog = useLineList()
   const groups = catalog?.draft.categories.filter((c) => !c.parent) ?? []
   const members = (id: string) =>
-    catalog?.products.filter((p) => !p.machine && catalog.draft.lines[p.id]?.category === id).map((p) => p.id) ?? []
+    catalog?.products.filter((p) => !p.machine && rootFor(p, catalog.draft)?.id === id).map((p) => p.id) ?? []
   return (
     <div className="jk-product-tabs" role="group" aria-label="按产品归属筛选">
       {tabs.map(({ value, label }) => (

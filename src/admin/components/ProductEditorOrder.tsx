@@ -5,12 +5,16 @@ import { useEffect } from 'react'
 
 import type { UIFieldClientComponent } from 'payload'
 
+import { sectionOptions } from '@/lib/productSections'
 import { ABOUT_SECTIONS, PRODUCT_SECTIONS } from '@/lib/constants'
 import { PRODUCT_PREVIEW_ORDER } from '@/lib/productPreviewOrder'
 
 export const ProductEditorOrder: UIFieldClientComponent = (props) => {
   const about = (props as { sectionKind?: string }).sectionKind === 'about'
-  const sections = about ? ABOUT_SECTIONS : PRODUCT_SECTIONS
+  const category = useFormFields(([fields]) => fields.category?.value as string | undefined)
+  const sections = about ? ABOUT_SECTIONS : sectionOptions(category)
+  const cards = useFormFields(([fields]) => about ? undefined :
+    (fields.lineAssignment?.value as { cards?: unknown } | undefined)?.cards)
   const { id } = useDocumentInfo()
   const serialized = useFormFields(([fields]) => JSON.stringify(
     Object.keys(fields)
@@ -27,7 +31,7 @@ export const ProductEditorOrder: UIFieldClientComponent = (props) => {
     if (about || id == null) return
     const send = () => {
       const frame = document.querySelector<HTMLIFrameElement>('.live-preview-window--is-live-previewing iframe')
-      frame?.contentWindow?.postMessage({ type: PRODUCT_PREVIEW_ORDER, id: String(id), rows: JSON.parse(serialized) }, window.location.origin)
+      frame?.contentWindow?.postMessage({ type: PRODUCT_PREVIEW_ORDER, id: String(id), rows: JSON.parse(serialized), cards }, window.location.origin)
     }
     const onReady = (event: MessageEvent) => {
       const frame = document.querySelector<HTMLIFrameElement>('.live-preview-window--is-live-previewing iframe')
@@ -37,7 +41,7 @@ export const ProductEditorOrder: UIFieldClientComponent = (props) => {
     window.addEventListener('message', onReady)
     send()
     return () => window.removeEventListener('message', onReady)
-  }, [about, id, serialized])
+  }, [about, id, serialized, cards])
 
   const rows = JSON.parse(serialized) as { module: string }[]
   const order = [...new Set([...rows.map((row) => row.module), ...sections.map((section) => section.value)])]
@@ -48,6 +52,8 @@ export const ProductEditorOrder: UIFieldClientComponent = (props) => {
   return <style>{[
     `${scope} { display: flex; flex-direction: column; reading-flow: flex-visual; }`,
     ...rules,
+    ...(about ? [] : PRODUCT_SECTIONS.filter(s => !order.includes(s.value))
+      .map(s => `${scope} > .jk-product-module-${s.value} { display: none !important; }`)),
     `${scope} > ${ancillary} { order: ${order.length + 1}; }`,
   ].join('\n')}</style>
 }

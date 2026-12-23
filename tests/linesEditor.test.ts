@@ -2,17 +2,19 @@
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { expect, it, vi } from 'vitest'
-import { LineCategories, ProductAssignment } from '@/admin/views/LinesEditor'
+import { LineCategories, ProductAssignment, ProductCards, switchSections } from '@/admin/views/LinesEditor'
 import { ProductPreviewSections, PreviewWorkflow } from '@/components/client/ProductPreviewSections'
 import { PRODUCT_PREVIEW_ORDER } from '@/lib/productPreviewOrder'
 import { blankLine, layoutFor } from '@/lib/productionLines'
 import seed from '@/lib/server/lineSeed.json'
 
+const dispatch = vi.hoisted(() => vi.fn())
 const chooseType = vi.hoisted(() => vi.fn())
 const bind = vi.hoisted(() => vi.fn())
 vi.mock('@payloadcms/ui', () => ({
   useConfig: () => ({}),
-  useFormFields: () => undefined,
+  useForm: () => ({ getFields: () => ({}), dispatchFields: dispatch, setModified: vi.fn() }),
+  useFormFields: (select: Function) => select([{ lineAssignment: { value: { revision: 5, category: 'garlic', cards: { materials: [], equipment: [] } } } }]),
   useField: ({ path }: { path: string }) => path === 'category'
     ? { value: 'production-lines', setValue: chooseType }
     : { setValue: bind },
@@ -177,4 +179,40 @@ it('renders only the matching parent draft, in selected order with branches and 
     frame.remove()
     vi.unstubAllGlobals()
   }
+})
+
+it('adds cards to the same product form and retains its category and revision', async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  const container = document.createElement('div')
+  const root = createRoot(container)
+  try {
+    for (const kind of ['materials', 'equipment'] as const) {
+      await act(async () => root.render(createElement(ProductCards, { kind })))
+      await act(async () => container.querySelector('button')!.click())
+      expect(dispatch).toHaveBeenLastCalledWith(expect.objectContaining({
+        path: 'lineAssignment', value: expect.objectContaining({
+          revision: 5, category: 'garlic',
+          cards: expect.objectContaining({ [kind]: [expect.objectContaining({ name: '', image: null })] }),
+        }),
+      }))
+    }
+  } finally {
+    await act(async () => root.unmount())
+    vi.unstubAllGlobals()
+  }
+})
+
+it('switches the native form between ten line rows and the full machine set', async () => {
+  const { LINE_SECTIONS } = await import('@/lib/constants')
+  const fields = {
+    sections: { rows: LINE_SECTIONS.map(({ value }) => ({ id: value })) },
+    ...Object.fromEntries(LINE_SECTIONS.map(({ value }, i) => ['sections.' + i + '.module', { value }])),
+    'sections.5.visible': { value: false },
+  }
+  const machine = switchSections(fields, 'standalone-machine')
+  expect(machine.sections.rows).toHaveLength(14)
+  expect(machine['sections.8.visible'].value).toBe(false)
+  const line = switchSections(machine, 'production-lines')
+  expect(line.sections.rows).toHaveLength(10)
+  expect(line['sections.5.visible'].value).toBe(false)
 })

@@ -62,7 +62,7 @@ export async function current(files: BlogFiles) {
   if (state.published) catalogSchema.parse(state.published)
   return { state, etag: head.etag, path: path as string }
 }
-export async function commitCatalog(files: BlogFiles, actor: string, input: z.infer<typeof command>, options?: { assignmentOnly: true }) {
+export async function commitCatalog(files: BlogFiles, actor: string, input: z.infer<typeof command>, options?: { assignmentOnly: true; includeCards?: boolean }) {
   const { state, etag, path } = await current(files)
   const hash = digest(JSON.stringify(input))
   const receipt = state.receipts.find((r) => r.actor === actor && r.key === input.key)
@@ -89,7 +89,8 @@ export async function commitCatalog(files: BlogFiles, actor: string, input: z.in
       const line = input.catalog.lines[input.scope]
       if (!line) throw new PublicationConflict('请先设置当前生产线')
       const nextLine = options?.assignmentOnly
-        ? { ...(published?.lines[input.scope] ?? blankLine()), category: line.category }
+        ? { ...(published?.lines[input.scope] ?? blankLine()), category: line.category,
+            ...(options.includeCards ? { materials: line.materials, equipment: line.equipment } : {}) }
         : line
       published = { categories: published?.categories ?? [], lines: { ...published?.lines, [input.scope]: nextLine } }
     }

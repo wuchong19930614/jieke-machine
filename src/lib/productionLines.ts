@@ -1,9 +1,9 @@
 import { z } from 'zod'
-import { PRODUCT_SECTIONS } from './constants'
+import { MACHINE_SECTIONS } from './constants'
 import { youtubeId } from './youtube'
 
 export const modules = [
-  ...PRODUCT_SECTIONS.map((m) => ({ key: String(m.value), title: m.label.replace(/^\d+ /, '') })),
+  ...MACHINE_SECTIONS.map((m) => ({ key: String(m.value), title: m.label.replace(/^\d+ /, '') })),
 ]
 modules.splice(3, 0, { key: 'materials', title: '适用物料' })
 modules.splice(6, 0, { key: 'equipment', title: '设备配置' })

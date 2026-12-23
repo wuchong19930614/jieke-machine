@@ -1,3 +1,4 @@
+import { anchor, displaySettings } from '@/lib/listGroups'
 import { revalidatePath } from 'next/cache'
 import { getPayloadClient } from '@/lib/payload'
 import { checkStaff } from '@/lib/staffAuth'
@@ -41,17 +42,24 @@ async function handle(request: Request) {
       pagination: false,
       depth: 0,
       draft: true,
-      select: { name: true, category: true, sections: true },
+      select: { name: true, slug: true, category: true, sections: true },
     })
     const options = products.docs.map((p) => ({
       id: p.id,
       name: p.name,
+      slug: p.slug,
       machine: productCategory(p.category).value === 'standalone-machine',
       layout: layoutFor(p.sections),
     }))
     if (!write) {
       const { state } = await current(files)
+      const page = await payload.findGlobal({
+        slug: 'products-page', draft: false, depth: 0, select: { listTexts: { productionLinesStyle: true } },
+      }).catch(() => null)
+      const stored = page?.listTexts?.productionLinesStyle
       return json({
+        titleOverrides: Object.fromEntries(state.draft.categories.filter(c => !c.parent)
+          .map(c => [c.id, displaySettings(stored, anchor(c.id)).title?.trim() || ''])),
         draft: state.revision ? state.draft : initial,
         publishedIds: state.published?.categories.filter(c => !c.parent && c.enabled).map(c => c.id) ?? [],
         publishedAssignments: Object.fromEntries(Object.entries(state.published?.lines ?? {}).map(([id, line]) => [id, line.category])),

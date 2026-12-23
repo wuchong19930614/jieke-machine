@@ -24,7 +24,13 @@ export function TextStyleEditor({ path, target, opacity = true }: { path: string
     setStored(writeStoredStyle(getField(storedPath)?.value, style, storage))
   }
   const reference = useTextDefaults(path)
-  return <StylePanel {...reference} {...{ path, target, opacity, value, setValue, showError }} />
+  const panel = <StylePanel {...reference} {...{ path, target, opacity, value, setValue, showError }} />
+  if (globalSlug !== 'products-page' || !/^cards\.\d+\.(title|summary)Style$/.test(path)) return panel
+  return <>{panel}<label>
+    <input type="checkbox" checked={!!(stored as { listHidden?:boolean })?.listHidden}
+      onChange={e=>setStored({ ...getField(storedPath)?.value as object, listHidden:e.target.checked })} />
+    隐藏{target}
+  </label></>
 }
 
 export function FileTextStyle({ path, target, value, onChange }: { path: string; target: string; value?: TextStyle; onChange: (value: TextStyle | null) => void }) {

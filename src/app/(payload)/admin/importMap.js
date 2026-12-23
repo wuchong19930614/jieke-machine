@@ -1,3 +1,4 @@
+import { ListGroups as ListGroups_f0f88f1e76ae711028aad5aa6c9860a8 } from '@/admin/components/ListGroups'
 import { TextStyleField as TextStyleField_54b291b1e743e51c38fe93e073d9d564 } from '@/admin/components/TextStyleField'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -68,6 +69,8 @@ import { LocateProvider as LocateProvider_f723b9312a09cd75ce7de3f082a87b44 } fro
 import { ImportExportProvider as ImportExportProvider_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { LinesView as LinesView_95f0a30841a6d42e65d1d29e4f9746c2 } from '@/admin/views/LinesView'
 import { LineCategories as LineCategories_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
+import { ProductModuleSelect as ProductModuleSelect_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
+import { ProductCards as ProductCards_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
 import { ProductAssignment as ProductAssignment_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
 import { AssignmentCell as AssignmentCell_beaa3627cf0d2c53ba5677d734099ebb } from '@/admin/views/LinesEditor'
 import { BlogView as BlogView_fd98cf4f16de06c4ea594fb57dc80d66 } from '@/admin/views/BlogView'
@@ -80,6 +83,7 @@ import { VercelBlobClientUploadHandler as VercelBlobClientUploadHandler_16c82c5e
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "@/admin/components/ListGroups#ListGroups": ListGroups_f0f88f1e76ae711028aad5aa6c9860a8,
   "@/admin/components/TextStyleField#TextStyleField": TextStyleField_54b291b1e743e51c38fe93e073d9d564,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
@@ -150,6 +154,8 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ImportExportProvider": ImportExportProvider_cdf7e044479f899a31f804427d568b36,
   "@/admin/views/LinesView#LinesView": LinesView_95f0a30841a6d42e65d1d29e4f9746c2,
   "@/admin/views/LinesEditor#LineCategories": LineCategories_beaa3627cf0d2c53ba5677d734099ebb,
+  "@/admin/views/LinesEditor#ProductModuleSelect": ProductModuleSelect_beaa3627cf0d2c53ba5677d734099ebb,
+  "@/admin/views/LinesEditor#ProductCards": ProductCards_beaa3627cf0d2c53ba5677d734099ebb,
   "@/admin/views/LinesEditor#ProductAssignment": ProductAssignment_beaa3627cf0d2c53ba5677d734099ebb,
   "@/admin/views/LinesEditor#AssignmentCell": AssignmentCell_beaa3627cf0d2c53ba5677d734099ebb,
   "@/admin/views/BlogView#BlogView": BlogView_fd98cf4f16de06c4ea594fb57dc80d66,

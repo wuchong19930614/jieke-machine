@@ -99,8 +99,8 @@ export const ABOUT_SECTION_DEFAULT_BACKGROUND: Record<AboutSectionKey, SectionBa
   capabilities: 'default',
 }
 
-// 产品详情 14 个模块（需求书第三部分）
-export const PRODUCT_SECTIONS = [
+// 单机设备保持原有模块。生产线的顺序和可选范围独立维护。
+export const MACHINE_SECTIONS = [
   { label: '1 横幅与简介', value: 'hero' },
   { label: '2 可生产成品', value: 'applications' },
   { label: '3 图文介绍', value: 'introduction' },
@@ -116,11 +116,26 @@ export const PRODUCT_SECTIONS = [
   { label: '13 客户案例', value: 'relatedCases' },
   { label: '14 询盘表单', value: 'inquiry' },
 ] as const
+export const LINE_SECTIONS = [
+  { label: '横幅与简介', value: 'hero' },
+  { label: '图文介绍', value: 'introduction' },
+  { label: '适用物料', value: 'materials' },
+  { label: '工艺流程', value: 'process' },
+  { label: '设备配置', value: 'equipment' },
+  { label: '运行视频', value: 'video' },
+  { label: '相关生产线', value: 'relatedProducts' },
+  { label: '客户案例', value: 'relatedCases' },
+  { label: 'FAQ', value: 'faqs' },
+  { label: '询盘表单', value: 'inquiry' },
+] as const
+export const PRODUCT_SECTIONS = [...MACHINE_SECTIONS, LINE_SECTIONS[2], LINE_SECTIONS[4]] as const
 export type ProductSectionKey = (typeof PRODUCT_SECTIONS)[number]['value']
 
 // 原型 v18 中各产品模块的默认背景，保证上线效果与原型一致
 export const PRODUCT_SECTION_DEFAULT_BACKGROUND: Record<ProductSectionKey, SectionBackground> = {
   hero: 'light',
+  materials: 'default',
+  equipment: 'default',
   applications: 'default',
   introduction: 'light',
   features: 'light',

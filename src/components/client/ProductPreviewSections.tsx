@@ -2,7 +2,7 @@
 
 import { EquipmentCards, LineVideos, Materials, Workflow, type Machine } from '../LineCards'
 import { Section } from '../Section'
-import { imageIds, type Line } from '@/lib/productionLines'
+import { blankLine, imageIds, type Line } from '@/lib/productionLines'
 import type { Media } from '@/payload-types'
 import {
   createContext,
@@ -24,6 +24,7 @@ export function PreviewWorkflow({ children }: { children: ReactNode }) {
 }
 type Props = {
   hasProcessContent?: boolean
+  cardBackgrounds?: Partial<Record<'materials' | 'equipment', ComponentProps<typeof Section>['background']>>
   videoBackground?: ComponentProps<typeof Section>['background']
   initialLine?: Line
   machines?: Machine[]
@@ -41,11 +42,12 @@ export function ProductPreviewSections({
   initialLine,
   hasProcessContent,
   videoBackground,
+  cardBackgrounds,
   machines = [],
   texts,
   isLine,
 }: Props) {
-  const [pending, setPending] = useState<{ id: string; line?: Line; order: ProductSectionKey[] }>()
+  const [pending, setPending] = useState<{ id: string; line?: Line; cards?: Pick<Line, 'materials' | 'equipment'>; order: ProductSectionKey[] }>()
   useEffect(() => {
     if (window.parent === window) return
     const onOrder = (event: MessageEvent) => {
@@ -56,7 +58,7 @@ export function ProductPreviewSections({
       for (const row of data.rows) {
         if (row?.visible === true && isProductSection(row.module)) order.add(row.module)
       }
-      setPending({ id, line: data.line, order: [...order] })
+      setPending({ id, line: data.line, cards: data.cards, order: [...order] })
     }
     window.addEventListener('message', onOrder)
     window.parent.postMessage({ type: PRODUCT_PREVIEW_ORDER, id }, window.location.origin)
@@ -64,7 +66,9 @@ export function ProductPreviewSections({
   }, [id])
 
   const live = pending?.id === id ? pending : undefined
-  const line = isLine ? (live?.line ?? initialLine) : undefined
+  const base = live?.line ?? initialLine
+  const line = !isLine ? undefined : live?.cards
+    ? { ...blankLine(), ...base, ...live.cards } : base
   const [media, setMedia] = useState<Record<number, Media>>({})
   const ids = line ? [...new Set(imageIds(line).filter(Boolean))].join(',') : ''
   useEffect(() => {
@@ -88,26 +92,18 @@ export function ProductPreviewSections({
   const order: Key[] = live?.line?.layout
     ? live.line.layout.filter((r) => r.visible).map((r) => r.key as Key)
     : [...(live?.order ?? savedOrder)]
-  if (live && !live.line && line) {
-    // The native editor sends only product rows. Keep existing line content in the saved layout's slots.
-    for (const [key, anchor] of [['materials', 'introduction'], ['equipment', 'process']] as const) {
-      if (!savedOrder.includes(key)) continue
-      const index = order.indexOf(anchor)
-      order.splice(index < 0 ? order.length : index + 1, 0, key)
-    }
-  }
   const render = (key: Key) => {
     if (isLine && key === 'process' && !hasProcessContent && !line?.steps.length) return null
     if (line) {
       if (key === 'materials')
         return line.materials.length ? (
-          <Section background={{ value: 'default' }}>
+          <Section background={cardBackgrounds?.materials ?? { value: 'default' }}>
             <Materials line={line} image={image} />
           </Section>
         ) : null
       if (key === 'equipment')
         return line.equipment.some((e) => e.visible) ? (
-          <Section background={{ value: 'default' }}>
+          <Section background={cardBackgrounds?.equipment ?? { value: 'default' }}>
             <EquipmentCards line={line} machines={machines} image={image} />
           </Section>
         ) : null
