@@ -1,3 +1,5 @@
+import { featuredProducts, groupFor, groupAnchor } from '@/lib/listGroups'
+import { optionalLines } from '@/lib/server/publicLines'
 import { blogTextAttrs, blogTextCss } from '@/lib/blogTypography'
 import { ArrowRight, Factory, Globe, Handshake, MapPin, UsersRound } from 'lucide-react'
 import type { Metadata } from 'next'
@@ -141,11 +143,13 @@ function BannerSlide({ slide, index, position, L, draft }: { slide: Slide; index
 
 export default async function HomePageView() {
   const draft = await isDraft()
-  const [home, settings, ui, L, catalog, homeCases, guides] = await Promise.all([
+  const [home, settings, ui, L, catalog, homeCases, guides, lineCatalog] = await Promise.all([
     getHomePage(draft), getSettings(draft), getUiTexts(draft), getLocator(),
-    getProducts(draft), getHomeCases(draft), getHomeGuides(),
+    getProducts(draft), getHomeCases(draft), getHomeGuides(), optionalLines(),
   ])
-  const featuredLines = catalog.filter((product) => product.showOnHome !== false && HOME_PRODUCT_COPY.has(product.slug) && productCategory(product.category).value === 'production-lines')
+  const featuredLines = featuredProducts(
+    catalog.filter(product => productCategory(product.category).value === 'production-lines'), lineCatalog,
+  )
   const machines = catalog.filter((product) => productCategory(product.category).value === 'standalone-machine' &&
     machineOnHome(product.slug, product.homeCard?.featuredMachine))
   // Register styles before constructing blocks: L() reads the registry immediately.
@@ -228,9 +232,10 @@ export default async function HomePageView() {
     const image = card?.asset?.status === 'approved' ? versionedImage(card.asset.image) : null
     const photo = fallback && HOME_DEFAULTS[fallback.image]
     const media = customImage ?? image ?? (!photo ? versionedImage(product.listImage) ?? versionedImage(product.heroImage) : null)
-    const href = `/products/${product.slug}/`
+    const group = line ? groupFor(product, lineCatalog) : null
+    const href = group ? `/products/#${groupAnchor(group)}` : `/products/${product.slug}/`
     const attrs = L(doc, 'homeCard.asset.image')
-    const locateCard = (field: 'title' | 'button') => line && draft ? {
+    const locateCard = (field: 'title' | 'button') => line && fallback && draft ? {
       'data-locate': `${H}#${lineCardPath(product.slug, field)}`,
       'data-locate-label': `首页 › 核心生产线 › ${fallback?.title ?? product.name} › ${field === 'title' ? '卡片标题' : '按钮文字'}`,
     } : {}

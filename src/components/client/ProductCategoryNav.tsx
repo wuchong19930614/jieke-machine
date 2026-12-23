@@ -1,7 +1,8 @@
 'use client'
 
-import { useSyncExternalStore, type ReactNode } from 'react'
+import { useEffect, useSyncExternalStore, type ReactNode } from 'react'
 
+import styles from '../ListGrid.module.css'
 import type { LocateAttrs } from '@/lib/locator'
 
 function subscribe(onChange: () => void) {
@@ -11,6 +12,14 @@ function subscribe(onChange: () => void) {
 
 const currentHash = () => window.location.hash.slice(1)
 const serverHash = () => null
+
+export function GroupLinks({ links, label }: { links: { key: string; title: string }[]; label: string }) {
+  const hash = useSyncExternalStore(subscribe, currentHash, serverHash)
+  const active = links.find(g => g.key === hash) ?? links[0]
+  return <nav className={styles.links} aria-label={label}>
+    {links.map(g => <a key={g.key} href={'#' + g.key} aria-current={active === g ? 'location' : undefined}>{g.title}</a>)}
+  </nav>
+}
 
 export function ProductCategoryNav({
   groups,
@@ -22,6 +31,9 @@ export function ProductCategoryNav({
   empty: ReactNode
 }) {
   const hash = useSyncExternalStore(subscribe, currentHash, serverHash)
+  useEffect(() => {
+    if (hash?.startsWith('line-')) document.getElementById(hash)?.scrollIntoView()
+  }, [hash])
   const waitingForHash = hash === null
   const selected = groups.find(({ value }) => value === hash) ?? groups[0]
 

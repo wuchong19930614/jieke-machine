@@ -37,12 +37,12 @@ export function typographyStorage(scope: string | undefined, path: string) {
 }
 
 type StyleMap = Record<string, TextStyle | null>
-type StoredStyle = TextStyle & { caseOrder?: string[]; gallery?: CaseGallery; companionLabel?: string; extraStyles?: StyleMap; lineCards?: Record<string, unknown>; rowStyles?: StyleMap }
+type StoredStyle = TextStyle & { listGroups?: Record<string,unknown>; listHidden?: boolean; caseOrder?: string[]; gallery?: CaseGallery; companionLabel?: string; extraStyles?: StyleMap; lineCards?: Record<string, unknown>; rowStyles?: StyleMap }
 
 export function readStoredStyle(value: unknown, storage: ReturnType<typeof typographyStorage>): TextStyle | null {
   const record = (value ?? {}) as StoredStyle
   if (storage) return (storage.relative ? record.rowStyles : record.extraStyles)?.[storage.key] ?? null
-  const { caseOrder: _order, gallery: _gallery, extraStyles: _extra, rowStyles: _row, lineCards: _cards, companionLabel: _label, ...style } = record
+  const { listGroups: _groups, listHidden: _hidden, caseOrder: _order, gallery: _gallery, extraStyles: _extra, rowStyles: _row, lineCards: _cards, companionLabel: _label, ...style } = record
   return Object.keys(style).length ? style : null
 }
 
@@ -56,7 +56,7 @@ export function writeStoredStyle(value: unknown, style: TextStyle | null, storag
     if (!Object.keys(next[map]!).length) delete next[map]
     return Object.keys(next).length ? next : null
   }
-  const next = { ...style, ...(record.caseOrder && { caseOrder: record.caseOrder }), ...(record.gallery && { gallery: record.gallery }), ...(typeof record.companionLabel === 'string' && { companionLabel: record.companionLabel }), ...(record.lineCards && { lineCards: record.lineCards }), ...(record.extraStyles && { extraStyles: record.extraStyles }), ...(record.rowStyles && { rowStyles: record.rowStyles }) }
+  const next = { ...style, ...(record.listGroups && { listGroups:record.listGroups }), ...(record.listHidden && { listHidden:true }), ...(record.caseOrder && { caseOrder: record.caseOrder }), ...(record.gallery && { gallery: record.gallery }), ...(typeof record.companionLabel === 'string' && { companionLabel: record.companionLabel }), ...(record.lineCards && { lineCards: record.lineCards }), ...(record.extraStyles && { extraStyles: record.extraStyles }), ...(record.rowStyles && { rowStyles: record.rowStyles }) }
   return Object.keys(next).length ? next : null
 }
 
