@@ -513,6 +513,8 @@ export interface Product {
           | 'faqs'
           | 'video'
           | 'advantages'
+          | 'materials'
+          | 'equipment'
           | 'processSteps'
           | 'relatedProducts'
           | 'relatedCases'

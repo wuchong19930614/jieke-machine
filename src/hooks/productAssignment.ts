@@ -2,10 +2,14 @@ import { randomUUID } from 'node:crypto'
 import { APIError, type CollectionBeforeValidateHook, type CollectionAfterChangeHook } from 'payload'
 import { z } from 'zod'
 import { hasRole } from '@/access'
-import { blankLine } from '@/lib/productionLines'
+import { blankLine, extension } from '@/lib/productionLines'
 import { current, lineFiles, commitCatalog, PublicationConflict } from '@/lib/server/lineStore'
 
-const selection = z.object({ revision: z.number().int(), category: z.string().min(1).nullable() })
+const selection = z.object({
+  revision: z.number().int(),
+  category: z.string().min(1).nullable(),
+  cards: extension.pick({ materials: true, equipment: true }).optional(),
+})
 const fail = (why: string): never => {
   throw new APIError(why, 409, undefined, true)
 }
@@ -18,11 +22,12 @@ export const prepareAssignment: CollectionBeforeValidateHook = async ({ data, re
   delete data.lineAssignment
   if (!hasRole(req, 'admin', 'developer')) throw new APIError('无权修改生产线归属', 403)
   const result = selection.safeParse(raw)
-  if (!result.success) return fail('请重新选择产品归属')
+  if (!result.success) return fail('请检查产品归属、物料与设备的英文名称及图片')
   const { category, revision } = result.data
   const machine = (data.category ?? originalDoc?.category) === 'standalone-machine'
-  if (!machine && !category) return data
-  if (machine !== (category === null)) return fail('产品类型和归属不一致，请重新选择')
+  if (machine) delete result.data.cards
+  if (!machine && !category && !result.data.cards) return data
+  if (machine && category !== null) return fail('产品类型和归属不一致，请重新选择')
   const { state } = await current(lineFiles() ?? fail('生产线存储不可用'))
   if (revision !== state.revision) return fail('分类版本已更新，请刷新后核对')
   if (
@@ -34,7 +39,23 @@ export const prepareAssignment: CollectionBeforeValidateHook = async ({ data, re
   )
     return fail('请先发布并启用所属生产线大类')
   const id = originalDoc?.id
+  const cards = result.data.cards
+  const matches = (line = blankLine()) => !cards ||
+    (JSON.stringify(cards.materials) === JSON.stringify(line.materials) &&
+     JSON.stringify(cards.equipment) === JSON.stringify(line.equipment))
+  if (!machine && !category && state.draft.lines[id]?.category) return fail('请选择生产线大类')
+  if (cards && (!matches(state.draft.lines[id]) || !matches(state.published?.lines[id]))) {
+    const images = [...new Set([...cards.materials, ...cards.equipment].map(c => c.image).filter(Boolean))]
+    const machines = [...new Set(cards.equipment.map(c => c.machine).filter(Boolean))]
+    if (images.length && (await req.payload.count({ req, collection: 'media',
+      where: { id: { in: images }, mimeType: { like: 'image/' } } })).totalDocs !== images.length)
+      return fail('物料或设备图片已失效')
+    if (machines.length && (await req.payload.count({ req, collection: 'products',
+      where: { id: { in: machines }, category: { equals: 'standalone-machine' } } })).totalDocs !== machines.length)
+      return fail('关联设备必须为单机')
+  } else delete result.data.cards
   if (
+    !result.data.cards &&
     (state.draft.lines[id]?.category ?? null) === category &&
     (state.published?.lines[id]?.category ?? null) === category
   )
@@ -52,7 +73,7 @@ export const saveAssignment: CollectionAfterChangeHook = async ({ doc, context, 
   if (pending.revision !== state.revision) return fail('分类版本冲突，请刷新核对产品归属')
   const id = String(doc.id)
   const draft = state.draft
-  const line = { ...(draft.lines[id] ?? blankLine()), category: pending.category }
+  const line = { ...(draft.lines[id] ?? blankLine()), category: pending.category, ...pending.cards }
   // Publishing a product assignment must never publish unrelated draft extensions.
   try {
     const receipt = await commitCatalog(
@@ -65,7 +86,7 @@ export const saveAssignment: CollectionAfterChangeHook = async ({ doc, context, 
         scope: id,
         catalog: { ...draft, lines: { ...draft.lines, [id]: line } },
       },
-      { assignmentOnly: true },
+      { assignmentOnly: true, includeCards: !!pending.cards },
     )
     if (!receipt) return fail('分类版本冲突，请刷新核对产品归属')
   } catch (e) {

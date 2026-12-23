@@ -276,3 +276,25 @@ it('stores product edits in a separate draft, preserves the tree and publishes o
     href: '/production-lines/' + seed[1].slug + '/',
   })
 })
+
+it('publishes equipment and materials without publishing unrelated drafts', async () => {
+  const files = lineFiles()!
+  const first = command()
+  first.catalog.lines[11].steps = [{ name: 'Private', image: null, description: '', branches: [] }]
+  await commitCatalog(files, '1', { ...first, scope: 'categories' })
+  const cards = {
+    materials: [{ name: 'Garlic', image: null, description: '' }],
+    equipment: [{ name: 'Washer', image: null, description: '', model: 'A', machine: null, visible: true }],
+  }
+  for (const [revision, status] of [[1, 'draft'], [2, 'published']] as const) {
+    const context = {}
+    const req = { user: { collection: 'users', role: 'admin', id: 1 } }
+    const data = { category: 'production-lines', lineAssignment: { revision, category: seed[0].id, cards } }
+    await prepareAssignment({ data, context, req, originalDoc: { id: 11 } } as unknown as Parameters<typeof prepareAssignment>[0])
+    await saveAssignment({ doc: { id: 11, _status: status }, context, req } as unknown as Parameters<typeof saveAssignment>[0])
+    const { state } = await current(files)
+    expect(state.draft.lines[11]).toMatchObject(cards)
+    if (status === 'draft') expect(state.published?.lines[11]).toBeUndefined()
+    else expect(state.published?.lines[11]).toMatchObject({ ...cards, steps: [] })
+  }
+})

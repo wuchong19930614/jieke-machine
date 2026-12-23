@@ -1,7 +1,9 @@
 'use client'
 
-import { useAuth, useDocumentInfo, useField } from '@payloadcms/ui'
+import { useAuth, useDocumentInfo, useField, useFormFields, useForm, useListDrawer, SelectField } from '@payloadcms/ui'
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from 'react'
+import type { FormState, SelectFieldClientComponent } from 'payload'
+import { productSections, sectionOptions } from '@/lib/productSections'
 import type { Catalog, Line, Category } from '@/lib/productionLines'
 import styles from './LinesEditor.module.css'
 
@@ -56,10 +58,48 @@ export function AssignmentCell({ rowData, cellData }: { rowData: { id: number };
   return <>生产线{name ? ' · ' + name : data && !data.readOnly ? ' · 未分类' : ''}</>
 }
 
+export const ProductModuleSelect: SelectFieldClientComponent = props => {
+  const category = useFormFields(([fields]) => fields.category?.value as string | undefined)
+  const options = sectionOptions(category).map(({ label, value }) => ({ value, label: label.replace(/^\d+ /, '') }))
+  return <SelectField {...props} field={{ ...props.field, options }} />
+}
+
+type Cards = Pick<Line, 'materials' | 'equipment'>
+type Assignment = { revision: number; category: string | null; cards?: Cards; machines?: Pick<Option, 'id' | 'name'>[] }
+
+// Keep the native array and its per-row appearance fields in sync on a type switch.
+export function switchSections(fields: FormState, category: string) {
+  const rows = fields.sections?.rows
+  if (!rows?.length) return fields
+  const state = Object.fromEntries(Object.entries(fields).filter(([path]) => !path.startsWith('sections.')))
+  const source = rows.map((row, index) => ({
+    module: fields[`sections.${index}.module`]?.value as string, row, index,
+  }))
+  const next = productSections(source, category)
+  const updated = next.map((item, index) => {
+    const prefix = `sections.${index}.`
+    if ('row' in item) {
+      const from = `sections.${item.index}.`
+      for (const [path, field] of Object.entries(fields)) {
+        if (path.startsWith(from)) state[prefix + path.slice(from.length)] = field
+      }
+      return item.row
+    }
+    const id = crypto.randomUUID().replaceAll('-', '').slice(0, 24)
+    for (const [key, value] of Object.entries({ id, ...item, device: 'all' })) {
+      state[prefix + key] = { value, valid: true }
+    }
+    return { id, collapsed: true }
+  })
+  state.sections = { ...fields.sections, rows: updated, value: updated.length }
+  return state
+}
+
 export function ProductAssignment({ readOnly, path = 'category' }: { readOnly?: boolean; path?: string }) {
   const { id, lastUpdateTime } = useDocumentInfo()
+  const { getFields, dispatchFields } = useForm()
   const type = useField<string>({ path })
-  const assignment = useField<{ revision: number; category: string | null }>({ path: 'lineAssignment' })
+  const assignment = useField<Assignment>({ path: 'lineAssignment' })
   const [data, set] = useState<Data>()
   const [warning, warn] = useState('')
   useEffect(() => {
@@ -72,9 +112,14 @@ export function ProductAssignment({ readOnly, path = 'category' }: { readOnly?: 
         if (!active) return
         if (!r.ok || value.readOnly) return warn(value.warning || value.error || '无权修改归属')
         set(value)
-        const saved = value.draft.lines[String(id)]?.category ?? null
+        const line = value.draft.lines[String(id)]
+        const saved = line?.category ?? null
         assignment.setValue(
-          { revision: value.revision, category: type.value === 'standalone-machine' ? null : saved },
+          {
+            revision: value.revision, category: type.value === 'standalone-machine' ? null : saved,
+            cards: { materials: line?.materials ?? [], equipment: line?.equipment ?? [] },
+            machines: (value.products ?? []).filter((p: Option) => p.machine).map(({ id, name }: Option) => ({ id, name })),
+          },
           true,
         )
       })
@@ -98,8 +143,10 @@ export function ProductAssignment({ readOnly, path = 'category' }: { readOnly?: 
           onChange={(e) => {
             if (!data) return
             const standalone = e.target.value === 'machine'
-            type.setValue(standalone ? 'standalone-machine' : 'production-lines')
-            assignment.setValue({ revision: data.revision, category: standalone ? null : e.target.value.slice(3) })
+            const category = standalone ? 'standalone-machine' : 'production-lines'
+            if (standalone !== machine) dispatchFields({ type: 'REPLACE_STATE', state: switchSections(getFields(), category) })
+            type.setValue(category)
+            assignment.setValue({ ...assignment.value, revision: data.revision, category: standalone ? null : e.target.value.slice(3) })
           }}
         >
           <option value="" disabled>
@@ -462,4 +509,76 @@ function LinesEditor() {
       </details>
     </div>
   )
+}
+
+function Picture({ id, set }: { id: number | null; set: (value: number | null) => void }) {
+  const [Drawer, , { openDrawer, closeDrawer }] = useListDrawer({
+    collectionSlugs: ['media'],
+    selectedCollection: 'media',
+    uploads: true,
+    filterOptions: { media: { mimeType: { like: 'image/' } } },
+  })
+  return (
+    <div>
+      <button type="button" onClick={openDrawer}>
+        {id ? '更换图片 #' + id : '选择或上传图片'}
+      </button>
+      {id && (
+        <button type="button" onClick={() => set(null)}>
+          移除图片
+        </button>
+      )}
+      <Drawer
+        allowCreate
+        onSelect={({ doc }) => {
+          if (String(doc.mimeType).startsWith('image/')) set(Number(doc.id))
+          closeDrawer()
+        }}
+      />
+    </div>
+  )
+}
+
+export function ProductCards({ kind, readOnly }: { kind: keyof Cards; readOnly?: boolean }) {
+  const { dispatchFields, setModified } = useForm()
+  const assignment = useFormFields(([fields]) => fields.lineAssignment?.value as Assignment | undefined)
+  const cards = assignment?.cards
+  if (!cards) return <p>请先确认产品归属已加载并且有编辑权限。</p>
+  const items = cards[kind]
+  const label = kind === 'equipment' ? '设备' : '物料'
+  function edit(change: (rows: (Cards['materials'][number] | Cards['equipment'][number])[]) => void) {
+    const rows = [...items]
+    change(rows)
+    dispatchFields({ type: 'UPDATE', path: 'lineAssignment', value: {
+      ...assignment, cards: { ...cards, [kind]: rows },
+    } })
+    setModified(true)
+  }
+  return <fieldset className={styles.editor} disabled={readOnly}>
+    {items.map((item, index) => {
+      const patch = (values: Partial<Cards['equipment'][number]>) =>
+        edit(rows => { rows[index] = { ...item, ...values } })
+      return <fieldset key={index}>
+        <legend>{label} {index + 1}</legend>
+        <Picture id={item.image} set={image => patch({ image })} />
+        <label>英文名称 *<input value={item.name} onChange={e => patch({ name: e.target.value })} /></label>
+        <label>说明<textarea value={item.description} onChange={e => patch({ description: e.target.value })} /></label>
+        {'machine' in item && <>
+          <label>型号或相关信息<input value={item.model} onChange={e => patch({ model: e.target.value })} /></label>
+          <label>关联单机<select value={item.machine ?? ''} onChange={e => patch({ machine: Number(e.target.value) || null })}>
+            <option value="">无</option>
+            {assignment.machines?.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select></label>
+          <label><input type="checkbox" checked={item.visible} onChange={e => patch({ visible: e.target.checked })} /> 显示</label>
+        </>}
+        <button type="button" disabled={!index} onClick={() => edit(rows => rows.splice(index - 1, 0, ...rows.splice(index, 1)))}>上移</button>
+        <button type="button" disabled={index === items.length - 1} onClick={() => edit(rows => rows.splice(index + 1, 0, ...rows.splice(index, 1)))}>下移</button>
+        <button type="button" onClick={() => edit(rows => rows.splice(index, 1))}>移除</button>
+      </fieldset>
+    })}
+    <button type="button" onClick={() => edit(rows => rows.push({
+      name: '', description: '', image: null,
+      ...(kind === 'equipment' ? { visible: true, machine: null, model: '' } : {}),
+    }))}>添加{label}</button>
+  </fieldset>
 }

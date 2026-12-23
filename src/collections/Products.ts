@@ -12,12 +12,26 @@ import { productListCardFields } from '@/fields/productListCard'
 import { rejectChineseOnPublish } from '@/hooks/publishChecks'
 import { PATHS, revalidate } from '@/hooks/revalidate'
 import { rememberPublishedSlug, slugRedirectHook } from '@/hooks/slugRedirect'
-import { PRODUCT_SECTION_DEFAULT_BACKGROUND, PRODUCT_SECTIONS } from '@/lib/constants'
+import { productSections, sectionOptions } from '@/lib/productSections'
+import { PRODUCT_SECTION_DEFAULT_BACKGROUND, PRODUCT_SECTIONS, LINE_SECTIONS } from '@/lib/constants'
 import { machineOnHome, PRODUCT_CATEGORIES, productCategory } from '@/lib/productCategories'
 import { defaultSpecTable, normalizeSpecTable, validateSpecTable } from '@/lib/specTable'
 import { validateYoutubeUrl } from '@/lib/youtube'
 
 const D = '产品详情'
+const order = sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true })
+order.defaultValue = productSections([], 'production-lines')
+for (const row of order.fields) {
+  if (row.type !== 'row') continue
+  for (const field of row.fields) {
+    if (field.type === 'select' && field.name === 'module') {
+      field.admin = { ...field.admin, components: { Field: '@/admin/views/LinesEditor#ProductModuleSelect' } }
+      field.filterOptions = ({ data }) => sectionOptions(data.category).map(({ label, value }) => ({
+        label: label.replace(/^\d+ /, ''), value,
+      }))
+    }
+  }
+}
 
 // 横幅小标题、报价入口、视频标题、询盘区已有独立字段，覆盖组里不再重复
 const OWN_FIELDS = ['heroKicker', 'proposalTitle', 'proposalButton', 'videoTitle', 'inquiryTitle', 'inquiryIntro']
@@ -109,7 +123,14 @@ export const Products: CollectionConfig = {
     maxPerDoc: 50,
   },
   hooks: {
-    beforeValidate: [prepareAssignment],
+    afterRead: [({ doc }) => {
+      if ('sections' in doc && 'category' in doc) doc.sections = productSections(doc.sections, doc.category)
+      return doc
+    }],
+    beforeValidate: [({ data, originalDoc }) => {
+      if (data?.sections?.length) data.sections = productSections(data.sections, data.category ?? originalDoc?.category)
+      return data
+    }, prepareAssignment],
     beforeChange: [
       ({ data }) => {
         if (data && 'specTable' in data) data.specTable = normalizeSpecTable(data.specTable)
@@ -206,7 +227,14 @@ export const Products: CollectionConfig = {
       textStyleField('application', '加工对象与适用场景'),
     ] },
     { name: 'productEditorOrder', type: 'ui', admin: { components: { Field: '@/admin/components/ProductEditorOrder#ProductEditorOrder' } } },
-    sectionsField(PRODUCT_SECTIONS, D, PRODUCT_SECTION_DEFAULT_BACKGROUND, { removable: true }),
+    order,
+    ...LINE_SECTIONS.filter(({ value }) => value === 'materials' || value === 'equipment').map(({ label, value }) => ({
+      type: 'collapsible' as const, label,
+      admin: { className: 'jk-product-module-' + value, initCollapsed: true },
+      fields: [{ type: 'ui' as const, name: value + 'Editor', admin: { components: {
+        Field: { path: '@/admin/views/LinesEditor#ProductCards', clientProps: { kind: value } },
+      } } }],
+    })),
     {
       type: 'collapsible',
       label: '横幅与简介',

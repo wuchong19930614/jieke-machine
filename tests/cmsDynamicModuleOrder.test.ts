@@ -53,3 +53,17 @@ describe('dynamic module order in CMS', () => {
     expect(editorOrder('about', rows).filter(module => visible.some(item => item === module))).toEqual(visible)
   })
 })
+
+it('converts the legacy layout once and respects later removals, visibility and order', async () => {
+  const { MACHINE_SECTIONS } = await import('@/lib/constants')
+  const { productSections } = await import('@/lib/productSections')
+  const old = MACHINE_SECTIONS.map(({ value }) => ({ module: value, visible: value !== 'video', device: 'desktop' }))
+  expect(productSections(old, 'standalone-machine')).toEqual(old)
+  const line = productSections(old, 'production-lines')
+  expect(line.map(r => r.module)).toEqual(['hero', 'introduction', 'materials', 'process', 'equipment', 'video', 'relatedProducts', 'relatedCases', 'faqs', 'inquiry'])
+  expect(line[5]).toMatchObject({ visible: false, device: 'desktop' })
+  const selected = [line[4], line[0], line[5]]
+  expect(productSections(selected, 'production-lines')).toEqual(selected)
+  expect(orderedSections(selected, PRODUCT_SECTIONS).map(r => r.module)).toEqual(['equipment', 'hero'])
+  expect(editorOrder('product', line)).toEqual(line.map(r => r.module))
+})
