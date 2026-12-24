@@ -91,7 +91,7 @@ export const ProductsPage = editableGlobal({
       label: '产品列表卡片',
       admin: {
         components: { RowLabel: titleRowLabel('title') },
-        description: '拖动卡片调整同一分类内的顺序。未添加卡片的产品按「产品管理」顺序排在本组末尾。留空标题时显示产品名称。此处不影响产品详情页。',
+        description: '拖动卡片调整产品列表页顺序。生产线大类按各自第一张有效卡片的位置排列，同类产品集中展示，组内按拖动顺序排列。单机设备单独排序。未添加卡片的产品按「产品管理」顺序排在本组末尾。留空标题时显示产品名称。此处不影响产品详情页。',
       },
       validate: (rows) => {
         if (!Array.isArray(rows)) return true

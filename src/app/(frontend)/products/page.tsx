@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { listRoots, groupFor, groupAnchor, otherKey, machineKey, listGroup, hiddenText } from '@/lib/listGroups'
+import { listRoots, orderLineGroups, groupAnchor, otherKey, machineKey, listGroup, hiddenText } from '@/lib/listGroups'
 import styles from '@/components/ListGrid.module.css'
 import type { Metadata } from 'next'
 import { optionalLines } from '@/lib/server/publicLines'
@@ -51,13 +51,7 @@ export default async function ProductsListPage() {
   const sections = Object.fromEntries([...roots, other, machines].map(g => [g.key, g]))
   const textStyles = textStyleSheet(G, { ...page, sections })
   const tabs = groupProducts(orderByListCards(products, cards))
-  const grouped = new Map<string, typeof products>()
-  for (const product of tabs[0].products) {
-    const key = groupFor(product, catalog)
-    const rows = grouped.get(key) ?? []
-    rows.push(product)
-    grouped.set(key, rows)
-  }
+  const { groups, grouped } = orderLineGroups(tabs[0].products, catalog, cards, roots, other)
   grouped.set(machineKey, tabs[1].products)
   const renderGroup = (group: typeof other) => {
     const rows = grouped.get(group.key) ?? []
@@ -114,9 +108,8 @@ export default async function ProductsListPage() {
             label: value === 'production-lines' ? labels.productionLines : labels.standaloneMachines,
             attrs: L(G, value === 'production-lines' ? 'listTexts.productionLines' : 'listTexts.standaloneMachines'),
             content: value === otherKey ? (roots.length || entries.length ? <>
-              {!!roots.length && <GroupLinks links={roots.map(({ key, title }) => ({ key, title }))} label={labels.productionLines} />}
-              {roots.map(renderGroup)}
-              {!!grouped.get(otherKey)?.length && renderGroup(other)}
+              {!!roots.length && <GroupLinks links={groups.map(({ key, title }) => ({ key: groupAnchor(key), title }))} label={labels.productionLines} />}
+              {groups.map(renderGroup)}
             </> : null) : entries.length ? renderGroup(machines) : null,
           }))}
         />
