@@ -59,6 +59,30 @@ export function groupFor(product: ProductRef, catalog?: Catalog | null) {
   const node = rootFor(product, catalog)
   return node ? anchor(node.id) : otherKey
 }
+// Rows are already ordered by the list editor. Only configured, visible cards
+// move a section. Unranked sections keep the catalog's relative order.
+export function orderLineGroups<T extends ProductRef, G extends { key: string }>(
+  products: T[], catalog: Catalog | null | undefined, cards: ReadonlyMap<number, { cardIndex: number }>,
+  roots: G[], other: G,
+) {
+  const grouped = new Map<string, T[]>()
+  const ranks = new Map<string, number>()
+  const keys = new Set(roots.map(g => g.key))
+  for (const product of products) {
+    const group = groupFor(product, catalog)
+    const key = keys.has(group) ? group : other.key
+    const rows = grouped.get(key) ?? []
+    rows.push(product)
+    grouped.set(key, rows)
+    const card = cards.get(product.id)
+    if (card && !ranks.has(key)) ranks.set(key, card.cardIndex)
+  }
+  const groups = grouped.has(other.key) ? [...roots, other] : [...roots]
+  const rank = (g: G) => ranks.get(g.key) ?? Number.MAX_SAFE_INTEGER
+  groups.sort((a, b) => rank(a) - rank(b))
+  return { groups, grouped }
+}
+
 export const hiddenText = (style: unknown) => (style as { listHidden?: boolean } | null)?.listHidden === true
 
 export function featuredProducts<T extends { id: number; slug: string; showOnHome?: boolean | null }>(

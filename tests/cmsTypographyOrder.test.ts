@@ -163,3 +163,13 @@ it('keeps the native product editor and list-level category management', () => {
   expect(names).not.toContain('lineSettings')
   expect(Products.admin?.components?.beforeList).toContain('@/admin/views/LinesEditor#LineCategories')
 })
+
+it('hides only the empty-list button controls while keeping the stored fields', () => {
+  const fields = children(ProductsPage.fields, 'listTexts')
+  const visible = shown(fields).map(fieldName)
+  expect(visible).toContain('emptyText')
+  for (const name of ['emptyButton', 'emptyButtonStyle']) {
+    expect(fields.map(fieldName)).toContain(name)
+    expect(visible).not.toContain(name)
+  }
+})
