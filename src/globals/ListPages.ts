@@ -39,6 +39,7 @@ export const ProductsPage = editableGlobal({
     ...textFields(PRODUCTS_PAGE_TEXTS, '产品列表 › 页头', { styled: true }),
     textGroup('listTexts', '分类与空列表文案', '产品列表 › 分类和空列表', {
       ...PRODUCT_LIST_CARD_TEXTS,
+      emptyButton: [...PRODUCT_LIST_CARD_TEXTS.emptyButton, { retired: true }],
       inquiry: ['默认询价按钮','Get a Quote',{retired:true}],
       whatsapp: ['默认 WhatsApp 按钮','WhatsApp',{retired:true}],
       viewDetails: ['默认详情按钮','Learn More',{retired:true,hideable:true}],
